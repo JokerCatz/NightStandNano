@@ -2,7 +2,8 @@
 // NightStand Nano: the memory-card page (Settings > Memory card), and the banner under the header that warns when the card is missing or
 // unreadable. An ES module exporting mount(opts).
 //
-// Box commands used: `card`, `cardtest [raw|file|cancel]`, `cardfmt [<code>|cancel|status]` (see the firmware's cmd.c / card_test.c).
+// Box commands used: `card`, `cardtest [raw|file|cancel]`, `cardfmt [<code>|cancel|status]`, `cardcheck [run]` (see the firmware's cmd.c / card_test.c / cardcheck.c).
+// The content check runs on the box after every mount; st.cc is its problem count (-1 = not checked yet) and the banner names it when it is above 0.
 // Formatting is offered ONLY while the box reports the card as unreadable (st.card === "bad"); while it is ok or none nothing about it
 // is in the DOM. The two confirmation codes are shown by the page and must be TYPED back by the user (never prefilled): the box sends
 // the codes to whoever asked, so the typing is what makes it a real decision. Whatever is typed is sent as typed; a wrong entry makes
@@ -11,6 +12,7 @@
 // opts: { box, banner, send(cmd) -> Promise<lines>, getState() -> st|null, isOn() -> bool, tabOpen() -> bool, openTab(), log(s) }
 // returns: { onState(st), load(), reset() }   (texts follow a language change by themselves: they are all set with setT)
 import { I18N } from "../core/i18n.js";
+import { cardProblem } from "./events.js";
 
 const I = I18N, t = I.t, setT = I.setT, setRaw = I.setRaw;
 const TTL = 30;   // seconds the box keeps a format request alive
@@ -43,6 +45,11 @@ export function parseTest(lines) {
   }
   return r;
 }
+export function parseCheck(lines) {   // `cardcheck` -> { state, problems: [text] } | null
+  const h = lines.find(x => /^cardcheck state /.test(x)); if (!h) return null;
+  const m = /^cardcheck state (\w+)/.exec(h);
+  return { state: m[1], problems: lines.filter(x => /^cardcheck problem /.test(x)).map(x => x.replace(/^cardcheck problem /, "").trim()) };
+}
 export function fmtBytes(n) {
   if (n === null) return null;
   if (n >= 1e12) return (n / 1e12).toFixed(2) + " TB";
@@ -64,13 +71,13 @@ function fmtWhy(r) {   // a refusal of the format request
 
 export function mount(o) {
   const { box, banner, send, getState, isOn, tabOpen } = o;
-  const S = { card: null, test: null, testMsg: null, fmt: { phase: "idle", plan: null, code: "", deadline: 0, msg: null, result: null } };
-  let loading = null, lastCard = null, testTimer = 0, fmtTimer = 0, cdTimer = 0, polling = false, fmtPolling = false, fmtBusy = false, fmtSig = "";
+  const S = { card: null, test: null, testMsg: null, check: null, checkBusy: false, fmt: { phase: "idle", plan: null, code: "", deadline: 0, msg: null, result: null } };
+  let loading = null, lastCard = null, lastCc = null, testTimer = 0, fmtTimer = 0, cdTimer = 0, polling = false, fmtPolling = false, fmtBusy = false, fmtSig = "";
 
   // ---- layout ----
-  const factsEl = el("div", "cfacts"), testEl = el("div"), fmtEl = el("div");
+  const factsEl = el("div", "cfacts"), checkEl = el("div"), testEl = el("div"), fmtEl = el("div");
   box.textContent = "";
-  box.append(factsEl, testEl, fmtEl);
+  box.append(factsEl, checkEl, testEl, fmtEl);
   const bn = { text: el("span", "grow"), btn: elT("button", "", "card.warn.open") };
   banner.textContent = ""; banner.append(bn.text, bn.btn);
   bn.btn.onclick = () => o.openTab();
@@ -86,9 +93,33 @@ export function mount(o) {
   // ---- banner ----
   function renderBanner() {
     const st = getState(), k = st && st.card;
-    const show = !!st && (k === "none" || k === "bad");
+    const cc = !!st && k === "ok" && st.cc > 0;
+    const show = !!st && (k === "none" || k === "bad" || cc);
     banner.hidden = !show;
-    if (show) setT(bn.text, k === "none" ? "card.warn.none" : "card.warn.bad");
+    if (show) setT(bn.text, k === "none" ? "card.warn.none" : k === "bad" ? "card.warn.bad" : "card.warn.content", cc ? { n: st.cc } : undefined);
+  }
+
+  // ---- content check (cardcheck.c): what on the card needs fixing ----
+  function renderCheck() {
+    checkEl.textContent = "";
+    if (kind() !== "ok" || !S.check) return;
+    const C = S.check;
+    checkEl.append(elT("h4", "", "card.cc.title"));
+    if (C.state === "running") checkEl.append(elT("div", "mut", "card.cc.running"));
+    else if (C.state === "none") checkEl.append(elT("div", "mut", "card.checking"));
+    else if (!C.problems.length) checkEl.append(elT("div", "mut", "card.cc.ok"));
+    else {
+      const ul = el("ul", "cclist");
+      for (const p of C.problems) { const li = el("li"), d = cardProblem(p); if (d) setT(li, d.key, d.p); else li.textContent = p; ul.append(li); }
+      checkEl.append(ul);
+    }
+    const b = elT("button", "", "card.cc.run"); b.type = "button"; b.disabled = S.checkBusy || !isOn() || C.state === "running";
+    b.onclick = async () => {
+      S.checkBusy = true; renderCheck();
+      try { await send("cardcheck run"); await new Promise(r => setTimeout(r, 1500)); const c = parseCheck(await send("cardcheck")); if (c) S.check = c; }
+      finally { S.checkBusy = false; renderAll(); }
+    };
+    const row = el("div", "row"); row.append(b); checkEl.append(row);
   }
 
   // ---- facts ----
@@ -326,7 +357,7 @@ export function mount(o) {
   }
 
   // ---- loading ----
-  function renderAll() { renderBanner(); renderFacts(); renderTest(); renderFmt(); schedule(); }
+  function renderAll() { renderBanner(); renderFacts(); renderCheck(); renderTest(); renderFmt(); schedule(); }
   function load() {
     if (loading) return loading;
     loading = (async () => {
@@ -337,6 +368,7 @@ export function mount(o) {
         lastCard = (getState() || {}).card || lastCard;
         if (S.card && S.card.state === "mounted") {
           const p = parseTest(await send("cardtest")); if (p.seen) S.test = p;
+          const c = parseCheck(await send("cardcheck")); if (c) S.check = c;
         }
         if (F.phase === "running" || (S.card && (S.card.state === "unreadable" || S.card.fmt === "running"))) {
           const r = await send("cardfmt status");
@@ -350,13 +382,13 @@ export function mount(o) {
 
   function onState(st) {
     const k = st ? st.card : null;
-    if (st && k !== lastCard) { lastCard = k; if (isOn()) load(); }
+    if (st && (k !== lastCard || st.cc !== lastCc)) { lastCard = k; lastCc = st.cc; if (isOn()) load(); }
     // a confirmation in progress is void as soon as the card is no longer the unreadable one
     if ((F.phase === "plan1" || F.phase === "plan2") && k !== "bad") { clearInterval(cdTimer); cdTimer = 0; Object.assign(F, { phase: "idle", plan: null, code: "", msg: null }); }
     renderAll();
   }
   function reset() {
-    lastCard = null; S.card = null; S.test = null; S.testMsg = null;
+    lastCard = null; lastCc = null; S.card = null; S.test = null; S.testMsg = null; S.check = null;
     clearInterval(cdTimer); cdTimer = 0; Object.assign(F, { phase: "idle", plan: null, code: "", msg: null, result: null });
     renderAll();
   }

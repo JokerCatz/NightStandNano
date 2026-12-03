@@ -2,6 +2,7 @@
 /* Formatting the TF card: see cardfmt.h. Plan logic (pc_fmt_plan), the MBR and the f_mkfs parameters are JukeDial's (player_core pc_fmtguard.c,
  * app/main/sd_hw.c, the BSP's bsp_sdcard.c); what is Nano's: the two-code confirmation, the worker, and the drive being a parameter. */
 #include "cardfmt.h"
+#include "cardcheck.h"
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -81,7 +82,7 @@ static esp_err_t format_drive(BYTE pdrv, const pc_fmt_plan_t *p, uint32_t disk_s
 
 static void make_skeleton(const char *base)
 {
-    static const char *const dirs[] = { "/_player", "/_player/config", "/_player/logs", "/_player/scenes" };
+    static const char *const dirs[] = { "/_player", "/_player/config", "/_player/logs", "/_player/sleep" };
     char path[48];
     for (int i = 0; i < 4; i++) { snprintf(path, sizeof path, "%s%s", base, dirs[i]); mkdir(path, 0777); }
 }
@@ -115,7 +116,7 @@ static bool check_ramdisk(BYTE pdrv, bool exfat, char *why, size_t n)
     if (strcmp(lab, NSN_FMT_LABEL)) { snprintf(why, n, "label=\"%s\"", lab); goto unmount; }
     make_skeleton("/ramx");
     struct stat st;
-    if (stat("/ramx/_player/config", &st) || stat("/ramx/_player/logs", &st) || stat("/ramx/_player/scenes", &st)) { snprintf(why, n, "skeleton missing"); goto unmount; }
+    if (stat("/ramx/_player/config", &st) || stat("/ramx/_player/logs", &st) || stat("/ramx/_player/sleep", &st)) { snprintf(why, n, "skeleton missing"); goto unmount; }
     FILE *f = fopen("/ramx/_player/config/t.txt", "w");
     if (f) { fputs("hello format", f); fclose(f); }
     char buf[32] = "";
@@ -343,7 +344,7 @@ static esp_err_t job_real(const pc_fmt_plan_t *plan, uint32_t serial, uint8_t *w
     if (e == ESP_OK) {
         *stage = PC_FMT_STAGE_MOUNT;
         e = nsn_storage_mount_now();
-        if (e == ESP_OK) make_skeleton("/sdcard");             /* config / logs / scenes; the Wi-Fi settings file is gone with the card's contents */
+        if (e == ESP_OK) { make_skeleton("/sdcard"); nsn_cardcheck_start(); }   /* config / logs / sleep; the Wi-Fi settings file is gone with the card's contents */
     }
     return e;
 }

@@ -44,6 +44,7 @@ function evText(text) {
     return t("ev.bt", { k: d.name && d.a === "ignored" ? k + " (" + d.code + ")" : k, a: evAction(d.a) });
   }
   if (d.kind === "skip") { const v = skipView(d, t("list.sep")); return t(v.key, v.p); }
+  if (d.kind === "card") return t("ev.card", { x: { t: d.key, p: d.p } });
   return d.text;
 }
 function renderEvents() {

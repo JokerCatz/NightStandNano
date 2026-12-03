@@ -47,6 +47,7 @@ function render() {
   if (!on_) ent("card", off);
   else if (ck === "none") ent("card", ["ent.card.none"], "warn");
   else if (ck === "bad") ent("card", ["ent.card.bad"], "bad");
+  else if (st.cc > 0) ent("card", ["ent.card.cc", { n: st.cc }], "warn");
   else if (c && c.state === "mounted" && c.free !== null) ent("card", ["ent.card.free", { free: fmtBytes(c.free) }]);
   else ent("card", ck === "ok" ? ["card.checking"] : null);
   const km = keysMatch();

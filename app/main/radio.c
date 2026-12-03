@@ -22,7 +22,7 @@
 
 static const char *TAG = "radio";
 #define LIST_PATH "/sdcard/_player/config/radio.txt"
-#define MAX_ST 40
+#define MAX_ST 40                                    /* cardcheck.c RADIO_STATIONS says when a list is longer */
 static pc_station_t *s_list; static int s_list_n;
 static char s_alt[1 + PC_STATION_ALTS][256]; static int s_alt_n;   /* the addresses of the station being played, main first */
 

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 import test from 'node:test';
 import assert from 'node:assert';
-import { parseEvents, describeEvent, newEventState, eventsCmd, applyEvents, MAX_EVENTS } from '../src/js/lib/events.js';
+import { parseEvents, describeEvent, newEventState, eventsCmd, applyEvents, MAX_EVENTS, cardProblem } from '../src/js/lib/events.js';
+import { parseCheck } from '../src/js/lib/card.js';
 import { boxUrl, toRow } from '../src/js/lib/radio.js';
 import { STRINGS } from '../src/js/core/strings.js';
 
@@ -92,4 +93,23 @@ test('events: skip lines are described and rendered in three languages', async (
   assert.deepStrictEqual(describeEvent('skip weird text'), { kind: 'raw', text: 'skip weird text' });   // unknown: shown as received
   assert.strictEqual(describeEvent('skip a.vgm: chip ').kind, 'raw');
   assert.ok(STRINGS['ev.skip.chip'] && STRINGS['list.sep']);
+});
+
+// every wording of the firmware's cardcheck.c (keep in step with its add() calls) maps to a text the page has in all three languages
+test('card content check: every firmware problem has a text', () => {
+  const fw = ['dir /_player/logs is a file', 'dir cannot make /_player/sleep', 'wifi wifi.txt has no ssid= line', 'wifi wifi.txt: ssid over 32 bytes',
+    'wifi wifi.txt: pass not empty or 8-63 bytes', 'radio radio.txt: 3 bad line(s), first 7', 'radio radio.txt: 52 stations, 40 used',
+    'radio radio.txt over 16383 bytes, end not read', 'scenes library.muk cannot be opened', 'scenes library.muk is not a zip',
+    'scenes library.muk: no default_scenes.json', 'rom ym2608 rom 100 bytes, not 8192'];
+  for (const f of fw) {
+    const c = cardProblem(f); assert.ok(c, f);
+    for (const l of ['en', 'zh-TW', 'zh-CN']) assert.strictEqual(typeof STRINGS[c.key][l], 'string', c.key + ' ' + l);
+  }
+  assert.deepStrictEqual(cardProblem('radio radio.txt: 3 bad line(s), first 7').p, { n: 3, l: 7 });
+  assert.strictEqual(cardProblem('something new'), null);
+  assert.deepStrictEqual(describeEvent('card: rom ym2608 rom 100 bytes, not 8192'), { kind: 'card', key: 'card.cc.rom', p: { n: 100 } });
+  assert.strictEqual(describeEvent('card: something new').kind, 'raw');
+  assert.deepStrictEqual(parseCheck(['cardcheck state done problems=1', 'cardcheck problem wifi wifi.txt has no ssid= line']),
+    { state: 'done', problems: ['wifi wifi.txt has no ssid= line'] });
+  assert.strictEqual(parseCheck(['?']), null);
 });

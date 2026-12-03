@@ -104,6 +104,8 @@ export function startDemo() {
   // the memory card: ?demo&card=bad|none starts without a readable card (a successful demo format makes it ok). `cardtest` runs ~6 s with
   // moving percentages; the demo box is slower than the sample so the ladder shows a "marginal" and a "slow" row. ?demo&refuse=<reason> makes
   // `cardtest raw|file` refuse, ?demo&testfail=<reason> makes a run fail. `cardfmt`: three steps with two random codes, 30 s each.
+  // ?demo&cc=1: the content check finds two things to fix (cardcheck.c wording)
+  const CC_DEMO = q.get("cc") ? ["wifi wifi.txt has no ssid= line", "radio radio.txt: 2 bad line(s), first 4"] : [];
   let cardSt = q.get("card") === "bad" ? "bad" : q.get("card") === "none" ? "none" : "ok", cardName = "SL16G", cardFs = "FAT32";
   const ctest = { run: null, fail: "", raw: null, file: null, basis: "", t0: 0 };
   const CT_FMTS = [["WAV 384k/32", 4.61], ["FLAC 384k/24", 2.60], ["WAV 192k/24", 1.15], ["WAV 96k/24", 0.58], ["FLAC 96k/24", 0.33], ["MP3 320k", 0.04]];
@@ -302,12 +304,14 @@ export function startDemo() {
       fake.cpu = n === 0 ? [-1, -1] : [Math.round(10 + 6 * Math.sin(n / 5) + 4 * Math.random()), Math.round(18 + 10 * Math.sin(n / 3.3 + 1) + 5 * Math.random())];
       fake.mem = 101000 - ((n * 700) % 9000) + Math.round(300 * Math.random());
       if (ctest.run && Date.now() - ctest.t0 >= 6000) ctFinish();
-      rtTick(); fake.card = cardSt;
+      rtTick(); fake.card = cardSt; fake.cc = cardSt === "ok" ? CC_DEMO.length : -1;
       return [JSON.stringify(fake)];
     }
     if (cmd === "card") return cardReply();
     if (cmd === "cardtest" || cmd.startsWith("cardtest ")) return ctReply(cmd);
     if (cmd === "cardfmt" || cmd.startsWith("cardfmt ")) return cfReply(cmd);
+    if (cmd === "cardcheck run") return cardSt === "ok" ? ["cardcheck: started"] : ["cardcheck: refused no card"];
+    if (cmd === "cardcheck") return cardSt !== "ok" ? ["cardcheck state none problems=0"] : [`cardcheck state done problems=${CC_DEMO.length}`, ...CC_DEMO.map(p => "cardcheck problem " + p)];
     if (cmd.startsWith("rg ")) { const m = cmd.slice(3); fake.rg = Math.max(0, ["off", "track", "album"].indexOf(m)); return ["rg: " + m]; }
     if (cmd === "pause") { if (fake.st === "playing") fake.st = "paused"; return []; }
     if (cmd === "stop") { if (fake.st !== "idle") { fake.bm = fake.len > 0 ? 1 : 0; fake.st = "idle"; } return []; }
@@ -351,7 +355,7 @@ export function startDemo() {
       return out.concat("lrc end");
     }
     if (/^radio \d+$/.test(cmd) || /^radio https?:/.test(cmd)) { fake.rstate = /owl/.test(cmd) ? "HLS: AC-3 not supported" : /master\.m3u8/.test(cmd) ? "https: low memory" : "buffering"; return ["ok"]; }
-    if (cmd === "scene") return ["1 Cooling Summer Nap", "2 Soothing Colored Noise", "3 Campfire Rain"];
+    if (cmd === "scene") return ["1 Cooling Summer Nap|涼夏午睡", "2 Soothing Colored Noise|舒緩色彩噪音", "3 Campfire Rain"];
     return ["ok"];
   };
   const fakeCh = { writeValueWithResponse: b => {

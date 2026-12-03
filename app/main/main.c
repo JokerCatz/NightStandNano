@@ -12,6 +12,7 @@
 #include "cmd.h"
 #include "spectrum.h"
 #include "storage.h"
+#include "cardcheck.h"
 #include "uac_host.h"
 #include "wifi.h"
 #include "clock.h"
@@ -79,6 +80,7 @@ void app_main(void)
     ESP_LOGI(TAG, "storage: %s", nsn_storage_mount() == ESP_OK ? "mounted" : nsn_storage_why());
     memlog("storage");
     nsn_card_svc_start();
+    if (nsn_storage_mounted()) nsn_cardcheck_start();
     nsn_player_follow_phone();
     nsn_keys_start();
     ESP_LOGI(TAG, "bt_init: %s", esp_err_to_name(nsn_bt_init()));
@@ -122,6 +124,6 @@ void app_main(void)
                 if (want && ++quiet >= 3) { quiet = 0; ESP_LOGI(TAG, "reconnecting to the last BT device"); nsn_bt_connect(g_set.bt_addr); }
             }
         }
-        if (!nsn_storage_mounted() && nsn_storage_mount() == ESP_OK) { ESP_LOGI(TAG, "card mounted"); nsn_wifi_start(); }
+        if (!nsn_storage_mounted() && nsn_storage_mount() == ESP_OK) { ESP_LOGI(TAG, "card mounted"); nsn_wifi_start(); nsn_cardcheck_start(); }
     }
 }

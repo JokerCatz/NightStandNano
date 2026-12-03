@@ -55,7 +55,8 @@ BLE 沒有加密，範圍內的任何人都能連線與控制播放，這是設�
 | `radio <N>` | 播放第 N 個收藏 |
 | `radio add <名稱>\|<網址>`、`radio del <N>` | 改收藏。**這是 BLE 唯一能改卡上檔案的路徑**：固定檔案 `radio.txt`、只收 http(s) 網址、長度與數量有限 |
 | `noise [顏色]` | 白噪音：white pink brown blue violet grey green velvet |
-| `scene`、`scene <N>` | 列出／播放場景（最多 3 層環境音循環混音，由 `tools/make_scenes.py` 產生在 `/sdcard/_player/scenes/`） |
+| `cardcheck`、`cardcheck run` | 卡片內容檢查（每次掛卡後自動在背景跑）：`cardcheck state running\|done\|none problems=N`，接著每個問題一行 `cardcheck problem <種類> <說明>`（種類：dir wifi radio scenes rom）；`run` 再檢查一次。唯讀，BLE 可用。`st` 的 `cc` = 問題數（-1 = 還沒檢查） |
+| `scene`、`scene <N>` | 列出／播放場景（最多 3 層環境音循環混音），來自卡上的場景包 `/sdcard/_player/sleep/library.muk`；列出時每行 `N 英文名\|繁中名`（沒有中文名時只有英文） |
 
 ## 輸出與藍牙
 

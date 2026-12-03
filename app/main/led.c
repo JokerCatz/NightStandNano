@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #include "led.h"
+#include "cardcheck.h"
 #include <string.h>
 #include "crashlog.h"
 #include "radio.h"
@@ -48,6 +49,8 @@ static void put(int r, int g, int b)
  *   red blinks every 4 s = something is missing (count the blinks)
  *     1  no output (no USB DAC and no Bluetooth device)      2  no TF card
  *     3  radio cannot connect                                4  safe mode after repeated crashes
+ *     5  a card is in but cannot be read (no FAT / exFAT volume: the page offers to format it; 2 = no card at all)
+ *   yellow pulse for a few seconds after a mount = the card content check found something to fix (the page lists it: cardcheck.h)
  *   While something plays, a fault shows as one short red blip every 4 s instead of taking the LED over.
  *   Card jobs take the LED over (checked before everything above):
  *     red / white alternation  a card format is waiting for its confirmation code (cardfmt): 6 Hz while the first code is pending, 12 Hz for the second;
@@ -58,7 +61,7 @@ static int fault_code(const nsn_player_info_t *p, bool have_out)
     if (nsn_crash_safe_mode()) return 4;
     const char *rs = nsn_radio_state();
     if (p->active && rs[0] && strcmp(rs, "connecting") && strcmp(rs, "buffering") && strcmp(rs, "reconnecting")) return 3;
-    if (!nsn_storage_mounted()) return 2;
+    if (!nsn_storage_mounted()) return nsn_storage_state() == NSN_CARD_BAD ? 5 : 2;
     if (!have_out) return 1;
     return 0;
 }
@@ -96,7 +99,10 @@ static void led_task(void *arg)
         bool playing = p.active && !p.paused;
         int fault = fault_code(&p, u.present || nsn_bt_connected());
         float ph = fmodf(t, 4.0f);
-        if (fault && !playing) {                                             /* count the red blinks */
+        if (nsn_cardcheck_led() && !fault) {                                 /* the card content check found something: yellow pulse */
+            float k = 0.3f + 0.7f * (0.5f + 0.5f * sinf(t * 2.0f * 3.14159265f * 1.0f));
+            r = k; g = 0.8f * k;
+        } else if (fault && !playing) {                                      /* count the red blinks */
             for (int i = 0; i < fault; i++) if (ph >= i * 0.4f && ph < i * 0.4f + 0.15f) r = 1.0f;
         } else if (fault && ph < 0.12f) {
             r = 1.0f;                                                        /* playing with a fault: one red blip */

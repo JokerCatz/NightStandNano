@@ -2,3 +2,4 @@ dependencies:
   espressif/usb: "^1.0.0"
   espressif/led_strip: "^3.0.0"
   espressif/esp_audio_codec: "^2.4.0"
+  espressif/cjson: "^1.7.19"

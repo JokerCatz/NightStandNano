@@ -1,4 +1,14 @@
 dependencies:
+  espressif/cjson:
+    component_hash: e788323270d90738662d66fffa910bfe1fba019bba087f01557e70c40485b469
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.7.19~2
   espressif/esp_audio_codec:
     component_hash: a5b9275af74247e3ce536d16a7080e4d77207a185b63e1bea368eb4d57176c2b
     dependencies:
@@ -41,9 +51,10 @@ dependencies:
       type: idf
     version: 6.1.0
 direct_dependencies:
+- espressif/cjson
 - espressif/esp_audio_codec
 - espressif/led_strip
 - espressif/usb
-manifest_hash: 76c8a9d6777a831ffd42d8ecdedf011218da49cfbe0a1c9776433c1d12f0b73c
+manifest_hash: e2ad55b17c7d202fb172c9b7ca69c663a571eb3d6405a5c0db1e378a0473d875
 target: esp32s31
 version: 3.0.0

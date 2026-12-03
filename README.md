@@ -34,6 +34,23 @@ never run on real hardware (listed under "還沒實測過" below).
 4. 設定 Wi-Fi（電台與校時用）：在控制頁的「設定 › Wi-Fi」輸入，或在卡上放 `/sdcard/_player/config/wifi.txt`（兩行：`ssid=名稱`、`pass=密碼`）。
 5. 把音樂放進 TF 卡（任何資料夾），插進盒子，在控制頁的「音樂」頁選資料夾播放。
 
+## 卡片內容
+
+你的音樂放在卡的最上層（任何資料夾）；盒子自己的東西都在 `_player/` 裡（備份＝複製它），排法與 JukeDial 相同。
+
+| 路徑 | 內容 |
+|---|---|
+| `_player/config/wifi.txt` | Wi-Fi（兩行 `ssid=…`、`pass=…`）。不要分享 |
+| `_player/config/radio.txt` | 電台收藏，一行一台 `名稱\|網址` |
+| `_player/sleep/library.muk` | 場景包（sleepmixer 的 `library.muk`，不壓縮的 zip，裡面的 `default_scenes.json` 是場景清單）；沒有它就沒有場景，噪音照常 |
+| `_player/roms/ym2608_adpcm_rom.bin` | 選用：YM2608 節奏聲部的 ROM（自備，本專案不提供） |
+| `_player/logs/`、`_player/cardtest.txt` | 機器寫的檔，可以刪 |
+| `_player/test/` | 開發測試資料（晶片樂收藏、`tools/hosttest` 產生的合成檔）；一般使用不需要 |
+
+每次掛上卡片，盒子會在背景檢查（約 20 ms，不讀大檔）：缺少的 `_player/` 資料夾會自動補建；`wifi.txt`、`radio.txt`（格式 `名稱|http(s)://網址`，最多 40 台）、場景包（只看 zip 目錄與 `default_scenes.json`）、YM2608 ROM（8192 位元組）有問題時，LED 黃色脈動，控制頁列出原因。
+
+格式化（`cardfmt`）後會重建 `_player/`、`config/`、`logs/`、`sleep/` 這幾個空資料夾。
+
 也可以不用燒錄頁：`python -m esptool --chip esp32s31 -b 460800 --before default-reset --after hard-reset --no-stub write-flash --flash-mode dio --flash-size 16MB --flash-freq 80m 0x0 NightStandNano-<版本>-full.bin`
 （會連設定區一起清掉）。每個 release 的說明檔有完整指令與 SHA-256。
 
@@ -44,7 +61,7 @@ never run on real hardware (listed under "還沒實測過" below).
 - 晶片音樂：GME（nsf nsfe gbs gym hes kss sap spc ay vgm vgz）、FM 晶片（ymfm 與兩個 MAME 衍生核心，`components/fmvgm`：YM2151、YM2203、YM2608、YM2610／B、YM2612、AY8910、SN76489、OKIM6295 的 vgm／vgz，單或雙晶片，晶片依負載表分到兩顆核心；s98 v0–v3 的 YM2203／YM2608／YM2612／YM2151／AY／SN76489 裝置；YM2610／YM2608 的 ADPCM 資料取自 VGM 資料區塊，原地參照（大檔 .vgz 在原地展開，上限依剩餘 PSRAM，最多 24 MB）；YM2608 節奏聲部要使用者自備選配檔 `/sdcard/_player/roms/ym2608_adpcm_rom.bin`（8192 位元組，ymfm 範例用的 ADPCM-A 影像；本專案不含也不提供），沒有時節奏靜音；缺取樣晶片的檔在 `partial on`（預設）時播其餘部分；一個 VGM 由標頭決定交給 GME 或 FM 後端，兩者的晶片混在同一檔、或含任何一邊都不會播的晶片就拒絕並說出晶片名；晶片合成可放在核心 0 的工作者，太重的組合在該輸出下會被跳過並寫下原因，換輕的輸出就能播。**沒有真的 YM2151／YM2203 曲子可測，只有合成的暫存器流：音色與音高正不正確沒驗過，只驗了與 ymfm 在 PC 上逐位元相同、以及時間／CPU**）、tracker（libxmp：mod xm s3m it 等）、AdLib（AdPlug：rad hsc d00 a2m amd sa2 等）、sid、ym、ahx／hvl、PICO-8。2026-11-25 逐格式用真檔實測過 nsf（含 VRC6 / VRC7 / N163 / MMC5 / FDS / 5B）gbs hes kss sap sid ay ym ahx hvl vgz mod xm s3m it rad hsc d00 a2m amd sa2 與 zip 內的檔（表在 `docs/requirements.md` 文末）。VGM 若含 GME 不會播的晶片（YM2151、YM2203 …）會被拒絕並說出晶片名，不再無聲地播。
 - 網路電台：http／https，MP3／AAC／Ogg，ICY 歌名，`.pls`／`.m3u`，HLS（`.m3u8`：TS／AAC 與 packed AAC／MP3 分段，直播與已結束的清單，母清單自動選音訊版本；fMP4（CMAF）、AC-3／E-AC-3、加密（AES-128／SAMPLE-AES）的串流會被拒絕，狀態欄寫明原因）。控制頁可以搜尋電台（radio-browser），收藏存在卡上的 `radio.txt`。
 - 手機藍牙串流進來，播到小尾巴（喇叭模式，SBC／AAC）。
-- 白噪音 8 種；場景（最多 3 層環境音循環混音；場景檔要自己用 `tools/make_scenes.py` 從自己的素材庫產生，repo 不附）。
+- 白噪音 8 種；場景（最多 3 層環境音循環混音）：直接讀卡上的 sleepmixer 場景包 `_player/sleep/library.muk`（與 JukeDial 同一個檔與路徑，不解開；repo 不附）。
 
 **輸出**
 - USB-C DAC「小尾巴」（自寫 UAC2 主機，8–384 kHz）。
@@ -83,7 +100,7 @@ never run on real hardware (listed under "還沒實測過" below).
 - **燒錄頁**：頁面邏輯與單元測試通過，但**真的把韌體燒進板子的流程（Web Serial）尚未實測**。
 - **藍牙耳機輸出**：A2DP（AAC）只對另一塊 JukeDial 當對端驗證過；SBC 與 **LDAC 沒有對真耳機測過**（LDAC 只有離線編碼檢查，JukeDial 上的 LDAC 用真耳機測過）。耳機按鍵（AVRCP）、線控按鍵的**真實按鍵沒按過**。
 - **Auracast**：廣播由 JukeDial 當接收端收過；**沒有對真正的 Auracast 耳機或接收器測過**。
-- **exFAT**：只在記憶體磁碟上驗過，**沒有用真的 exFAT 卡測過**。**SPI 模式的 TF 卡沒有實體測過**。**格式化「讀不到的卡」**的確認流程與格式化在模擬環境驗過，真的「讀不到→格式化→可用」沒在硬體上跑過。
+- **exFAT 與格式化**：2026-12-03 用一張真的 256 GB 卡（MBR 先在 PC 上清掉）在板上走完「讀不到→`cardfmt` 三步確認→exFAT＋MBR→自動掛載」，掛載、列目錄與 `cardtest` 都正常；**還沒在 exFAT 卡上長時間播放或大量寫入**，只測過這一張卡。**SPI 模式的 TF 卡沒有實體測過**。
 - **USB DAC**：只有一種 DAC（CX31993）；聲音正不正確沒有用耳朵聽過（只確認資料送得出去、沒有斷音）。
 - 手機串流進來（喇叭模式）：以 JukeDial 當手機驗證，**真手機沒測過**。
 - 用正確的新密碼經控制頁設定 Wi-Fi 成功的路徑沒有第二個已知網路可測（密碼錯、找不到網路、忘記等路徑通過）。
@@ -97,7 +114,8 @@ never run on real hardware (listed under "還沒實測過" below).
 
 - **顏色＝在做什麼**：綠 播放到小尾巴／青 播放到藍牙耳機／紫 手機串流進來／琥珀 暫停／藍 待機。
 - **動態＝怎麼做**：恆亮 播放中／快速脈動 電台連線或緩衝／慢呼吸 睡眠計時進行中（最後 30 秒隨聲音淡出）／藍色快閃 搜尋藍牙裝置。
-- **紅燈每 4 秒閃幾下＝缺什麼**：1 沒有輸出／2 沒有 TF 卡／3 電台連不上／4 安全模式。播放中有故障時只插一下短紅光。
+- **紅燈每 4 秒閃幾下＝缺什麼**：1 沒有輸出／2 沒有 TF 卡／3 電台連不上／4 安全模式／5 有卡但讀不到（控制頁可以格式化）。播放中有故障時只插一下短紅光。
+- **黃色脈動約 8 秒＝卡上內容有東西要修**：每次掛上卡片（開機、之後插卡、格式化後）會在背景做一次便宜的檢查，不影響播放；問題列在控制頁「設定 › 記憶卡」與「最近的事件」，`st` 的 `cc` 是問題數。
 - 亮度 `led 0-255`（0 關閉）；夜間模式會把亮度上限壓低。
 
 ## 瀏覽器支援
@@ -129,7 +147,7 @@ idf.py --preview -p <序列埠> flash
 ```
 
 - 建置時會自動執行兩個產生器：`tools/fatfs_exfat/make_fatfs.sh`（打開 exFAT 的 FatFs 副本，`.local/fatfs_exfat`）與 `tools/bt_ldac/make_bt.sh`（打過補丁的 Bluedroid，LDAC 端點，`.local/bt_ldac`，約 100 MB，不進版控）。IDF 升級後補丁對不上會直接讓設定階段失敗。
-- 元件管理員會下載 `espressif/usb`、`espressif/led_strip`、`espressif/esp_audio_codec`（版本鎖在 `app/dependencies.lock`）。
+- 元件管理員會下載 `espressif/usb`、`espressif/led_strip`、`espressif/esp_audio_codec`、`espressif/cjson`（版本鎖在 `app/dependencies.lock`）。
 - 建置可重現（`CONFIG_APP_REPRODUCIBLE_BUILD`，原始碼路徑以 `/NSN` 取代）：相同原始碼、相同 IDF、相同 `-DPROJECT_VER`，得到相同的 `.bin`。版本字串：`-DPROJECT_VER`，否則 `git describe --tags --dirty`，否則 `version.txt`＋commit。
 - 網頁：`cd web && npm ci && npm run build && npm test && npm run check`，燒錄頁同理（`cd flash`）。`dist/` 是提交進 git 的建置結果，GitHub Pages 直接發布它。細節見 `web/README.md`、`flash/README.md`。
 - 測試板輔助腳本：`NSN_PORT=/dev/ttyUSB0 tools/board.sh flash`、`tools/board.sh log 8 "st"`（重開機、送指令、讀 8 秒輸出）。沒有設 `NSN_PORT` 時，只有一個序列裝置才會自動使用，否則停下來要你指定。

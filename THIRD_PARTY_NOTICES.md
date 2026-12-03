@@ -66,6 +66,7 @@ Points that the component notes themselves raise:
 |---|---|---|---|
 | `espressif/usb` | 1.6.0 | Apache-2.0 | `LICENSE` inside the component (`app/managed_components/espressif__usb/`, after a build) |
 | `espressif/led_strip` | 3.1.1 | Apache-2.0 | `app/managed_components/espressif__led_strip/LICENSE` |
+| `espressif/cjson` | 1.7.19~2 | MIT | `app/managed_components/espressif__cjson/cJSON/LICENSE` (reads the scene list of the scene pack) |
 | `espressif/esp_audio_codec` | 2.6.2 | "Espressif Modified MIT" (`LicenseRef-Espressif-Modified-MIT`) | `app/managed_components/espressif__esp_audio_codec/LICENSE` |
 
 The `esp_audio_codec` licence text says: "Permission is hereby granted for use EXCLUSIVELY with Espressif Systems products", requires that the
@@ -98,6 +99,6 @@ The built pages (`web/dist/`, `flash/dist/`) are committed and served by GitHub 
 
 ## 5. Data
 
-No music, scene library or sample is in the repository or in a release. `tools/make_scenes.py` reads the owner's own sleepmixer scene library
-(a file that is **not** in the repository) and writes scene files for a TF card; running it needs that library. Radio stations come from the public
+No music, scene library or sample is in the repository or in a release. The firmware reads a sleepmixer scene pack (`library.muk`) that the user
+puts on the TF card (`/sdcard/_player/sleep/library.muk`); that file is **not** in the repository. Radio stations come from the public
 radio-browser service at run time, in the user's browser; the repository ships no station list.

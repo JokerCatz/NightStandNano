@@ -30,6 +30,7 @@ export function describeEvent(text) {
     const n = parseInt(m[1], 16);
     return { kind: "bt", code: "0x" + n.toString(16).toUpperCase().padStart(2, "0"), name: AVRCP_NAMES[n] || null, a: m[2] };
   }
+  if ((m = /^card: (.+)$/.exec(text))) { const c = cardProblem(m[1]); return c ? { kind: "card", key: c.key, p: c.p } : { kind: "raw", text }; }
   return { kind: "raw", text };
 }
 
@@ -55,4 +56,25 @@ export function applyEvents(st, lines, now) {
   if (st.list.length > MAX_EVENTS) st.list.length = MAX_EVENTS;
   st.next = next;
   return { added: entries.length, restart: false };
+}
+
+// A card content check problem as the box words it ("<kind> <detail>", cardcheck.c), -> { key, p } for t(key, p); null when the page does not know the wording
+// (then it is shown as sent). Used for the `cardcheck` list and for the "card: ..." events.
+const CC = [
+  [/^dir (\S+) is a file$/, "card.cc.dirFile", m => ({ f: m[1] })],
+  [/^dir cannot make (\S+)$/, "card.cc.dirMake", m => ({ f: m[1] })],
+  [/^wifi wifi\.txt has no ssid= line$/, "card.cc.wifiSsid"],
+  [/^wifi wifi\.txt: ssid over 32 bytes$/, "card.cc.wifiLong"],
+  [/^wifi wifi\.txt: pass not empty or 8-63 bytes$/, "card.cc.wifiPass"],
+  [/^radio radio\.txt: (\d+) bad line\(s\), first (\d+)$/, "card.cc.radioBad", m => ({ n: +m[1], l: +m[2] })],
+  [/^radio radio\.txt: (\d+) stations, (\d+) used$/, "card.cc.radioMany", m => ({ n: +m[1], u: +m[2] })],
+  [/^radio radio\.txt over (\d+) bytes, end not read$/, "card.cc.radioBig", m => ({ n: +m[1] })],
+  [/^scenes library\.muk cannot be opened$/, "card.cc.scenesOpen"],
+  [/^scenes library\.muk is not a zip$/, "card.cc.scenesZip"],
+  [/^scenes library\.muk: no default_scenes\.json$/, "card.cc.scenesJson"],
+  [/^rom ym2608 rom (\d+) bytes, not 8192$/, "card.cc.rom", m => ({ n: +m[1] })],
+];
+export function cardProblem(text) {
+  for (const [re, key, f] of CC) { const m = re.exec(text); if (m) return { key, p: f ? f(m) : {} }; }
+  return null;
 }

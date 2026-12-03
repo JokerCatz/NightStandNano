@@ -8,68 +8,153 @@
 #include "esp_heap_caps.h"
 #include "pc/pc_io.h"
 #include "pc/pc_loop.h"
+#include <sys/stat.h>
+#include "cJSON.h"
+#include "pc/pc_zip.h"
 #include "backend_sdec.h"
 
 static const char *TAG = "scene";
-#define DIR "/sdcard/_player/scenes/"
-#define MAX_SCENES 24
 #define MAX_LAYERS 3
 #define MAXF 4096
-typedef struct { char name[48]; int n; struct { char file[72]; float vol; } l[MAX_LAYERS]; } scene_t;
+#define MEM_MAX (6u * 1024 * 1024)                /* a layer up to this size is loaded into PSRAM; a bigger one is read from the pack while it plays */
+typedef struct { uint32_t local_off, size; float vol; char ext[6]; } layer_ref_t;
+typedef struct { char name[64]; char zh[64]; int n; layer_ref_t l[MAX_LAYERS]; } scene_t;
 static scene_t *s_sc; static int s_nsc;
+static pc_zip_entry_t *s_ents; static int s_nents;
+static long s_pack_size; static time_t s_pack_mtime;   /* the pack that s_sc came from (reloaded when either changes) */
 
-/* "name|file.ogg:vol|file.ogg:vol" -> one scene (line is edited in place); false when it has no layer */
-static bool parse_scene(char *line, scene_t *s)
+static void *ps_malloc(size_t n) { return heap_caps_malloc(n, MALLOC_CAP_SPIRAM); }
+static void ps_free(void *p) { heap_caps_free(p); }
+
+/* "<sha>.<ext>" of the pack (or the debug scene's unique prefix of one) -> its stored entry; ogg / mp3 / flac only */
+static bool find_sound(const char *sha, layer_ref_t *out)
 {
-    memset(s, 0, sizeof *s);
+    size_t k = strlen(sha);
+    if (k < 8) return false;
+    const pc_zip_entry_t *hit = NULL;
+    for (int i = 0; i < s_nents; i++) {
+        const char *nm = s_ents[i].name, *dot = strrchr(nm, '.');
+        if (!dot || strncmp(nm, sha, k) || (dot - nm) < (long)k) continue;
+        if (strcasecmp(dot, ".ogg") && strcasecmp(dot, ".mp3") && strcasecmp(dot, ".flac")) continue;
+        if (s_ents[i].method != 0) continue;           /* the pack is stored; a compressed sound cannot be read in place */
+        if (hit) return false;                          /* a prefix that names two sounds */
+        hit = &s_ents[i];
+    }
+    if (!hit) return false;
+    out->local_off = hit->local_off; out->size = hit->usize;
+    snprintf(out->ext, sizeof out->ext, "%s", strrchr(hit->name, '.'));
+    return true;
+}
+
+static void set_str(char *dst, size_t n, const cJSON *o, const char *k)
+{
+    const cJSON *v = cJSON_GetObjectItemCaseSensitive(o, k);
+    snprintf(dst, n, "%s", cJSON_IsString(v) && v->valuestring ? v->valuestring : "");
+}
+
+/* default_scenes.json: {"scenes":[{"en_name","zh_tw_name","resolved_sounds":[{"sha256","volume"}...]}...]} -> s_sc (scenes without a playable layer dropped) */
+static void parse_scenes(const char *json, uint32_t len)
+{
+    cJSON_Hooks h = { .malloc_fn = ps_malloc, .free_fn = ps_free };
+    cJSON_InitHooks(&h);                                /* thousands of small nodes: PSRAM, never the internal heap */
+    cJSON *root = cJSON_ParseWithLength(json, len);
+    const cJSON *arr = root ? cJSON_GetObjectItemCaseSensitive(root, "scenes") : NULL;
+    int cap = cJSON_IsArray(arr) ? cJSON_GetArraySize(arr) : 0;
+    s_sc = cap ? heap_caps_calloc((size_t)cap + 1, sizeof *s_sc, MALLOC_CAP_SPIRAM) : NULL;   /* + 1: room for the debug scene */
+    const cJSON *sc;
+    if (s_sc) cJSON_ArrayForEach(sc, arr) {
+        scene_t *s = &s_sc[s_nsc]; memset(s, 0, sizeof *s);
+        set_str(s->name, sizeof s->name, sc, "en_name");
+        set_str(s->zh, sizeof s->zh, sc, "zh_tw_name");
+        if (!s->name[0]) snprintf(s->name, sizeof s->name, "%s", s->zh[0] ? s->zh : "?");
+        const cJSON *res = cJSON_GetObjectItemCaseSensitive(sc, "resolved_sounds"), *snd;
+        cJSON_ArrayForEach(snd, res) {
+            if (s->n >= MAX_LAYERS) break;
+            const cJSON *sha = cJSON_GetObjectItemCaseSensitive(snd, "sha256"), *vol = cJSON_GetObjectItemCaseSensitive(snd, "volume");
+            if (!cJSON_IsString(sha) || !find_sound(sha->valuestring, &s->l[s->n])) continue;
+            s->l[s->n].vol = cJSON_IsNumber(vol) ? (float)vol->valuedouble : 1.0f;
+            s->n++;
+        }
+        if (s->n) s_nsc++;
+    }
+    cJSON_Delete(root);
+}
+
+static char s_dbg_scene[200];                    /* UART test scene (RAM only): appended after the pack's */
+void nsn_scene_debug_add(const char *spec) { snprintf(s_dbg_scene, sizeof s_dbg_scene, "%s", spec); s_pack_size = -1; }
+
+/* "name|<sha prefix>:vol|..." -> one more scene */
+static void add_debug_scene(void)
+{
+    if (!s_dbg_scene[0] || !s_sc) return;
+    char line[sizeof s_dbg_scene]; snprintf(line, sizeof line, "%s", s_dbg_scene);
+    scene_t *s = &s_sc[s_nsc]; memset(s, 0, sizeof *s);
     char *sv, *t = strtok_r(line, "|", &sv);
-    if (!t) return false;
+    if (!t) return;
     snprintf(s->name, sizeof s->name, "%s", t);
     while ((t = strtok_r(NULL, "|", &sv)) && s->n < MAX_LAYERS) {
         char *c = strrchr(t, ':');
-        s->l[s->n].vol = c ? (float)atof(c + 1) : 1.0f;
+        float v = c ? (float)atof(c + 1) : 1.0f;
         if (c) *c = 0;
-        snprintf(s->l[s->n].file, sizeof s->l[s->n].file, "%s", t);
-        s->n++;
+        if (!find_sound(t, &s->l[s->n])) { ESP_LOGW(TAG, "debug scene: no single sound %s in the pack", t); continue; }
+        s->l[s->n++].vol = v;
     }
-    return s->n > 0;
+    if (s->n) s_nsc++;
 }
 
-static char s_dbg_scene[200];                    /* UART test scene (RAM only): appended after the card's */
-void nsn_scene_debug_add(const char *spec) { snprintf(s_dbg_scene, sizeof s_dbg_scene, "%s", spec); }
+static void drop_all(void)
+{
+    heap_caps_free(s_sc); s_sc = NULL; s_nsc = 0;
+    if (s_ents) pc_zip_free(s_ents, s_nents);
+    s_ents = NULL; s_nents = 0;
+}
 
 int nsn_scene_load(void)
 {
-    if (!s_sc) s_sc = heap_caps_calloc(MAX_SCENES, sizeof(scene_t), MALLOC_CAP_SPIRAM);
-    s_nsc = 0;
-    if (!s_sc) return 0;
-    FILE *f = fopen(DIR "scenes.txt", "rb");
-    char line[512];
-    while (f && s_nsc < MAX_SCENES && fgets(line, sizeof line, f)) {
-        line[strcspn(line, "\r\n")] = 0;
-        if (!line[0] || line[0] == '#') continue;
-        if (parse_scene(line, &s_sc[s_nsc])) s_nsc++;
-    }
-    if (f) fclose(f);
-    if (s_dbg_scene[0] && s_nsc < MAX_SCENES) {
-        snprintf(line, sizeof line, "%s", s_dbg_scene);
-        if (parse_scene(line, &s_sc[s_nsc])) s_nsc++;
-    }
+    struct stat st;
+    if (stat(NSN_SCENE_PACK, &st) != 0) { drop_all(); s_pack_size = 0; return 0; }
+    if (s_sc && st.st_size == s_pack_size && st.st_mtime == s_pack_mtime) return s_nsc;
+    drop_all();
+    s_pack_size = st.st_size; s_pack_mtime = st.st_mtime;
+    FILE *f = fopen(NSN_SCENE_PACK, "rb");
+    pc_reader_t r;
+    if (!f || pc_reader_file(&r, f) != 0) { if (f) fclose(f); ESP_LOGW(TAG, "cannot open %s", NSN_SCENE_PACK); return 0; }
+    uint8_t *json = NULL; uint32_t len = 0;
+    if (pc_zip_open(&r, &s_ents, &s_nents) != 0) { s_ents = NULL; s_nents = 0; ESP_LOGW(TAG, "%s is not a zip", NSN_SCENE_PACK); }
+    const pc_zip_entry_t *e = s_ents ? pc_zip_find(s_ents, s_nents, "default_scenes.json") : NULL;
+    if (e && pc_zip_extract(&r, e, &json, &len) == 0) parse_scenes((const char *)json, len);
+    else if (s_ents) ESP_LOGW(TAG, "no default_scenes.json in the pack");
+    free(json);
+    fclose(f);
+    if (!s_sc && s_dbg_scene[0]) s_sc = heap_caps_calloc(1, sizeof *s_sc, MALLOC_CAP_SPIRAM);
+    add_debug_scene();
+    ESP_LOGI(TAG, "pack: %d entries, %d scene(s)", s_nents, s_nsc);
     return s_nsc;
 }
 const char *nsn_scene_name(int i) { return i >= 0 && i < s_nsc ? s_sc[i].name : NULL; }
+const char *nsn_scene_name_zh(int i) { return i >= 0 && i < s_nsc ? s_sc[i].zh : NULL; }
 
 /* Each layer loops through JukeDial's pc_loop: the output runs a crossfade behind the decoder and the end of a pass is blended into the start of the next
- * one, so the seam is a short equal-power crossfade instead of a cut. The file is in PSRAM, so "starting over" is an open from memory at offset 0.
+ * one, so the seam is a short equal-power crossfade instead of a cut. A small sound is in PSRAM, so "starting over" is an open from memory at offset 0; a big one
+ * is read from the pack (its own FILE per scene, only the audio thread reads it).
  * Two ways to get the next pass, chosen by s_spare:
  *   rewind (default): the ended decoder is closed and reopened in place; one decoder per layer exists at any time (no extra internal RAM).
  *   spare: pc_loop keeps a second decoder open around the seam and swaps (no open on the audio thread at the seam, but two decoders per layer). */
 #define XFADE_MS 50
 static volatile int s_xfade_ms = XFADE_MS;       /* debug: 0 = a hard cut (what the old close-and-reopen did), to compare */
 void nsn_scene_debug_xfade(int ms) { s_xfade_ms = ms >= 0 ? ms : XFADE_MS; }
-typedef struct { uint8_t *mem; size_t len; const pc_backend_t *be; pc_reader_t r; float vol; pc_loop_t *loop; int seams, dead; } layer_t;
+typedef struct { uint8_t *mem; size_t len; const pc_backend_t *be; pc_reader_t r, pack; uint32_t base; float vol; pc_loop_t *loop; int seams, dead; } layer_t;
 typedef struct { void *h; layer_t *l; uint32_t rate; uint64_t played; } dec_t;
-typedef struct { int n; uint32_t rate; uint64_t frames; layer_t l[MAX_LAYERS]; float *tmp; } mix_t;
+typedef struct { int n; uint32_t rate; uint64_t frames; layer_t l[MAX_LAYERS]; float *tmp; FILE *pack; } mix_t;
+
+/* a big layer: its bytes are [base, base + len) of the pack */
+static int pack_read(void *u, uint32_t off, void *buf, uint32_t n)
+{
+    layer_t *l = u;
+    if (off >= l->len) return 0;
+    if (n > l->len - off) n = (uint32_t)(l->len - off);
+    return l->pack.read(l->pack.u, l->base + off, buf, n);
+}
 static volatile int s_looplen_ms;               /* debug: a pass ends after this long (0 = at the end of the file) */
 static volatile bool s_spare;                   /* debug: use pc_loop's second decoder instead of the rewind */
 void nsn_scene_debug_looplen(int ms) { s_looplen_ms = ms > 0 ? ms : 0; }
@@ -127,28 +212,35 @@ static int scene_open(void **h, const pc_reader_t *r, uint32_t off)
     if (!m) return -1;
     m->tmp = heap_caps_malloc(MAXF * 2 * sizeof(float), MALLOC_CAP_SPIRAM);
     scene_t *s = &s_sc[idx];
+    pc_reader_t pack;
+    m->pack = fopen(NSN_SCENE_PACK, "rb");
+    if (!m->pack || pc_reader_file(&pack, m->pack) != 0) { ESP_LOGW(TAG, "cannot open %s", NSN_SCENE_PACK); if (m->pack) fclose(m->pack); heap_caps_free(m->tmp); heap_caps_free(m); return -1; }
     for (int i = 0; i < s->n && m->tmp; i++) {
-        layer_t *l = &m->l[m->n];
-        char path[128]; snprintf(path, sizeof path, DIR "%s", s->l[i].file);
-        const char *e = strrchr(path, '.');
-        l->be = e && !strcasecmp(e, ".mp3") ? &pc_backend_mp3 : &backend_ogg;
-        FILE *f = fopen(path, "rb");
-        if (!f) { ESP_LOGW(TAG, "missing %s", path); continue; }
-        fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET);
-        if (sz <= 0 || sz > 6 * 1024 * 1024 || !(l->mem = heap_caps_malloc((size_t)sz, MALLOC_CAP_SPIRAM))) { fclose(f); continue; }
-        l->len = fread(l->mem, 1, (size_t)sz, f); fclose(f);
-        pc_reader_mem(&l->r, l->mem, l->len);
-        pc_reader_set_ext(&l->r, path);
-        l->vol = s->l[i].vol;
+        layer_t *l = &m->l[m->n]; memset(l, 0, sizeof *l);
+        const layer_ref_t *ref = &s->l[i];
+        pc_zip_entry_t ze = { .local_off = ref->local_off, .csize = ref->size, .usize = ref->size };
+        uint32_t base;
+        if (pc_zip_data_offset(&pack, &ze, &base) != 0) { ESP_LOGW(TAG, "layer %d: bad entry in the pack", i); continue; }
+        l->be = !strcasecmp(ref->ext, ".mp3") ? &pc_backend_mp3 : !strcasecmp(ref->ext, ".flac") ? &pc_backend_flac : &backend_ogg;
+        l->len = ref->size; l->base = base; l->pack = pack;
+        if (ref->size <= MEM_MAX && (l->mem = heap_caps_malloc(ref->size ? ref->size : 1, MALLOC_CAP_SPIRAM))) {
+            if (pack.read(pack.u, base, l->mem, ref->size) != (int)ref->size) { ESP_LOGW(TAG, "layer %d: read failed", i); heap_caps_free(l->mem); l->mem = NULL; continue; }
+            pc_reader_mem(&l->r, l->mem, ref->size);
+        } else {
+            l->r = (pc_reader_t){ .read = pack_read, .size = ref->size, .u = l };   /* bigger than MEM_MAX (or no PSRAM): straight from the pack */
+        }
+        pc_reader_set_ext(&l->r, ref->ext);
+        l->vol = ref->vol;
         pc_layer_src_t src = { .open = src_open, .read = src_read, .close = src_close, .rewind = s_spare ? NULL : src_rewind, .ctx = l };
         l->loop = pc_loop_create(&src, (uint32_t)s_xfade_ms);
-        if (!l->loop) { ESP_LOGW(TAG, "cannot decode %s", path); heap_caps_free(l->mem); l->mem = NULL; continue; }
+        if (!l->loop) { ESP_LOGW(TAG, "layer %d (%s, %lu bytes): cannot decode", i, ref->ext, (unsigned long)ref->size); heap_caps_free(l->mem); l->mem = NULL; continue; }
         uint32_t rt = pc_loop_rate(l->loop);
         if (!m->rate) m->rate = rt;
-        if (rt != m->rate) { ESP_LOGW(TAG, "%s is %lu Hz, scene is %lu Hz: skipped", path, (unsigned long)rt, (unsigned long)m->rate); pc_loop_destroy(l->loop); l->loop = NULL; heap_caps_free(l->mem); l->mem = NULL; continue; }
+        if (rt != m->rate) { ESP_LOGW(TAG, "layer %d is %lu Hz, scene is %lu Hz: skipped", i, (unsigned long)rt, (unsigned long)m->rate); pc_loop_destroy(l->loop); l->loop = NULL; heap_caps_free(l->mem); l->mem = NULL; continue; }
+        ESP_LOGI(TAG, "layer %d: %s %lu bytes %s, vol %.2f", i, ref->ext, (unsigned long)ref->size, l->mem ? "in PSRAM" : "from the pack", (double)l->vol);
         m->n++;
     }
-    if (!m->n) { heap_caps_free(m->tmp); heap_caps_free(m); return -1; }
+    if (!m->n) { fclose(m->pack); heap_caps_free(m->tmp); heap_caps_free(m); return -1; }
     ESP_LOGI(TAG, "scene \"%s\": %d layer(s) at %lu Hz, %s", s->name, m->n, (unsigned long)m->rate, s_spare ? "spare decoder" : "rewind");
     *h = m;
     return 0;
@@ -177,6 +269,7 @@ static void scene_close(void *h)
 {
     mix_t *m = h;
     for (int i = 0; i < m->n; i++) { pc_loop_destroy(m->l[i].loop); heap_caps_free(m->l[i].mem); }
+    if (m->pack) fclose(m->pack);
     heap_caps_free(m->tmp); heap_caps_free(m);
 }
 const pc_backend_t nsn_scene_backend = { .open = scene_open, .render = scene_render, .rate = scene_rate, .length_ms = scene_len, .position_ms = scene_pos, .close = scene_close, .name = "Scene" };

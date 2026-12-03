@@ -32,6 +32,7 @@
 #include "bt_ctl.h"
 #include "card_svc.h"
 #include "cardfmt.h"
+#include "cardcheck.h"
 #include "outcheck.h"
 #include "zipfs.h"
 #include "ratetest.h"
@@ -253,13 +254,13 @@ static void json_status(o_t *o)
     int cpu[2]; cpu_load(cpu);
     say(o, "{\"st\":\"%s\",\"card\":\"%s\",\"fmt\":\"%s\",\"rate\":%lu,\"pos\":%ld,\"len\":%ld,\"vol\":%d,\"trk\":%d,\"n\":%d,\"sub\":%d,\"subn\":%d,"
            "\"sleep\":%d,\"cpu\":[%d,%d],\"mode\":%d,\"und\":%lu,\"out\":\"%s\",\"dac\":%d,\"bt\":%d,\"wifi\":%d,\"mem\":%u,"
-           "\"title\":\"%s\",\"rstate\":\"%s\",\"file\":\"%s\",\"bm\":%d,\"artist\":\"%s\",\"album\":\"%s\",\"rg\":%d,\"fxshed\":%d,\"big\":%u,\"psram\":%u,\"gapless\":%d,\"vmax\":%d,\"dacmax\":%lu}",
+           "\"title\":\"%s\",\"rstate\":\"%s\",\"file\":\"%s\",\"bm\":%d,\"artist\":\"%s\",\"album\":\"%s\",\"rg\":%d,\"fxshed\":%d,\"big\":%u,\"psram\":%u,\"gapless\":%d,\"vmax\":%d,\"dacmax\":%lu,\"cc\":%d}",
         !p.active ? "idle" : p.paused ? "paused" : "playing", card_word(), p.fmt ? p.fmt : "", (unsigned long)p.rate, (long)p.pos_ms, (long)p.len_ms,
         p.volume, p.index, p.count, p.sub, p.subn, p.sleep_left_s, cpu[0], cpu[1], nsn_player_mode(), (unsigned long)p.underruns,
         nsn_sink_name(nsn_player_sink()), u.present, nsn_bt_connected(), nsn_wifi_connected(),
         (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), tesc, nsn_radio_state(), esc, nsn_player_bookmark()[0] ? 1 : 0, aesc, lesc, nsn_player_rg(), nsn_fx_shed() ? 1 : 0,
         (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
-        nsn_player_gapless() ? 1 : 0, nsn_player_vollimit(), (unsigned long)nsn_player_dacmax());
+        nsn_player_gapless() ? 1 : 0, nsn_player_vollimit(), (unsigned long)nsn_player_dacmax(), nsn_cardcheck_count());
 }
 
 /* ---- command handlers ----------------------------------------------------------------------------------------------------------
@@ -432,8 +433,8 @@ static void h_scene(o_t *o, char *args)
 {
     int n = nsn_scene_load();
     if (!args) {
-        if (!n) { say(o, "scene: none (tools/make_scenes.py builds /sdcard/_player/scenes/)"); return; }
-        for (int i = 0; i < n; i++) say(o, "%d %s", i + 1, nsn_scene_name(i));
+        if (!n) { say(o, "scene: none (put sleepmixer's library.muk at " NSN_SCENE_PACK ")"); return; }
+        for (int i = 0; i < n; i++) { const char *zh = nsn_scene_name_zh(i); if (zh && zh[0]) say(o, "%d %s|%s", i + 1, nsn_scene_name(i), zh); else say(o, "%d %s", i + 1, nsn_scene_name(i)); }
         return;
     }
     int k = atoi(args);
@@ -654,7 +655,7 @@ static void oc_line(void *ctx, const char *s) { say((o_t *)ctx, "%s", s); }
  *   dbg oc arm|off|show       output check (outcheck.h): counts jumps / dropouts / inserted silence in the PCM the sink pulls
  *   dbg vol                   per-output volumes, limit, effective          dbg vol forget bt|cast   forget that output's own volume
  *   dbg ramp                  the soft start's output peaks                 dbg looplen MS   scene layers loop after MS ms (0 = off)
- *   dbg scene NAME|file.ogg:vol|...   adds a test scene (RAM only, until reboot) after those of scenes.txt */
+ *   dbg scene NAME|<sha prefix>:vol|...   adds a test scene (RAM only, until reboot) after those of the pack, from the pack's sounds */
 static void h_dbg(o_t *o, char *args)
 {
     if (!args) { say(o, "dbg oc|vol|ramp|looplen|scene|trim|fm"); return; }
@@ -680,7 +681,7 @@ static void h_dbg(o_t *o, char *args)
     else if (!strncmp(args, "fm", 2) && (args[2] == 0 || args[2] == ' ')) nsn_fm_dbg(args + 2, oc_line, o);
     else if (!strcmp(args, "spare 0") || !strcmp(args, "spare 1")) { nsn_scene_debug_spare(args[6] == '1'); say(o, "scene loop: %s", args[6] == '1' ? "spare decoder" : "rewind"); }
     else if (!strncmp(args, "scene ", 6)) { nsn_scene_debug_add(args + 6); say(o, "scenes: %d", nsn_scene_load()); }
-    else say(o, "dbg oc arm|off|show | vol [forget bt|cast] | ramp | looplen MS | scene NAME|file:vol | fm ...");
+    else say(o, "dbg oc arm|off|show | vol [forget bt|cast] | ramp | looplen MS | scene NAME|sha:vol | fm ...");
 }
 
 static void h_spec(o_t *o, char *args)
@@ -859,6 +860,21 @@ static void h_cardtest(o_t *o, char *args)
     if (why) say(o, "cardtest: refused %s", why); else say(o, "cardtest: started %s", args);
 }
 
+/* cardcheck: the card content check (cardcheck.h)
+ *   cardcheck       ->  "cardcheck state running|done|none problems=<N>"  then  "cardcheck problem <kind> <detail>"  per problem
+ *   cardcheck run   ->  "cardcheck: started"  (or "cardcheck: refused no card") */
+static void h_cardcheck(o_t *o, char *args)
+{
+    if (args && !strcmp(args, "run")) {
+        if (!nsn_storage_mounted()) { say(o, "cardcheck: refused no card"); return; }
+        nsn_cardcheck_start(); say(o, "cardcheck: started"); return;
+    }
+    if (args) { say(o, "?"); return; }
+    int n = nsn_cardcheck_count();
+    say(o, "cardcheck state %s problems=%d", nsn_cardcheck_running() ? "running" : n < 0 ? "none" : "done", n < 0 ? 0 : n);
+    for (int i = 0; i < n; i++) say(o, "cardcheck problem %s", nsn_cardcheck_problem(i));
+}
+
 /* cardfmt: format the TF card. ONLY for a card that answers but whose file system cannot be mounted (card state=unreadable), through three steps with two codes.
  *   cardfmt                 ->  cardfmt plan fs=exFAT|FAT32|FAT16 label="NIGHTSTAND" size=<bytes>
  *                               cardfmt warn everything on the card is erased, including the Wi-Fi settings file
@@ -959,6 +975,7 @@ static const cmd_t k_cmds[] = {
     { "ls",      h_ls,      false },
     { "card",    h_card,    false },
     { "cardtest", h_cardtest, false },
+    { "cardcheck", h_cardcheck, false },   /* read only: what the content check found; `cardcheck run` checks again */
     { "cardfmt", h_cardfmt, false },     /* only for an unreadable card, two codes; selftest / sim are UART-only inside the handler */
     { "sdpins",  h_sdpins,  false },     /* read: everyone; setters checked inside the handler */
     { "hw",      h_hw,      false },     /* the same */

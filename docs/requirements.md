@@ -8,7 +8,7 @@
 ## A. 輸入來源（音樂從哪來）
 | ID | 需求 | 來源 | 優先 | 狀態 | 驗證 |
 |---|---|---|---|---|---|
-| A1 | TF 卡檔案播放，FAT32 與 exFAT，資料夾連續播放、上一首／下一首 | round, nightstand | P1 | 部分：FAT32 完成；exFAT 只有 RAM disk 實測 | 自動；真 exFAT 卡要人插卡 |
+| A1 | TF 卡檔案播放，FAT32 與 exFAT，資料夾連續播放、上一首／下一首 | round, nightstand | P1 | FAT32 完成；exFAT 在真卡（256 GB）上掛載、列目錄、測速通過（2026-12-03），播放尚未在該卡上測 | 自動 |
 | A2 | 格式：mp3 flac wav aiff mpc tta | round, chipchill | P1 | 完成（wav mp3 flac aiff 用 ffmpeg 產生的檔案實測，0 underrun；mpc tta 未測） | 自動（需要測試檔） |
 | A3 | 格式：aac / m4a / ogg / opus | round (`backend_sdec`), chipchill | P1 | 完成（.aac .ogg .opus .m4a 用 ffmpeg 產生的檔案實測，0 underrun） | 自動 |
 | A4 | 晶片音樂：gme（NES/GB/SNES…）、xmp tracker、sid、opl、hvl、ym、vgm | round, chipchill, JukeChip | **P1（主人 2026-11-24）** | **完成（2026-11-25 逐格式實測，表見文末「晶片／tracker 格式實測」）：nsf（含 VRC6 / VRC7 / N163 / MMC5 / FDS / 5B）gbs hes kss sap sid ay ym ahx hvl vgz mod xm s3m it rad hsc d00 a2m amd sa2 都用真檔播過；nsfe 只有合成檔；沒有測試檔所以沒測：spc gym p8 與大部分冷門 tracker／AdLib 副檔名。已知不能播：SAP TYPE D、A2M v9–11、RSID 中靠真 C64 時序的曲子、含 GME 不支援晶片的 VGM（現在明確拒絕並說出晶片）** | 自動（已做）；聽感要人 |
@@ -17,7 +17,7 @@
 | A7 | **手機藍牙串流進來，輸出到小尾巴**（A2DP sink → USB DAC），SBC / AAC | round（喇叭模式） | P1 | **完成（以 round 當手機，AAC，串流 92 秒 0 underrun；真手機未測）** | 自動（對 round）；真手機要人 |
 | A8 | 手機串流中繼到藍牙耳機（sink + source 同時，不經小尾巴） | 主人新提出 | 不做 | **做不到**：板上實驗 `esp_a2d_sink_init()` 在 source 已初始化時回 `ESP_ERR_INVALID_STATE`（2026-11-24），Bluedroid 一次只能一種 A2DP 角色 | — |
 | A9 | 白噪音：8 種顏色噪音 | nightstand, JukeChip, round | P1 | 完成 | 自動 |
-| A10 | 白噪音場景：多層環境音混音（雨、海浪…，`library.muk`） | nightstand (sleepmix), round | P2 | 部分：`scene` / `scene N` 已寫（最多 3 層循環混音，PSRAM），`tools/make_scenes.py` 由 library.muk + default_scenes.json 產生卡上檔案；兩個場景上板實測（2 層混音、44.1／48 kHz、循環）；完整 695 MB 資料庫要把卡取出複製 | 自動 |
+| A10 | 白噪音場景：多層環境音混音（雨、海浪…，`library.muk`） | nightstand (sleepmix), round | P2 | 部分：`scene` / `scene N`（最多 3 層循環混音）；2026-12-03 起直接讀卡上的 `_player/sleep/library.muk`（同 JukeDial，不解開：≤6 MB 的層載入 PSRAM，更大的從包裡邊播邊讀；ogg／mp3／flac）；先前以解開的檔案上板實測兩個場景（2 層混音、44.1／48 kHz、循環） | 自動 |
 | A11 | 電腦用 USB 線把 Nano 當音效卡 | round（外接模式） | P3 | 未做 | 人 |
 | A12 | Auracast 收聽（LE Audio 廣播接收） | round | 不做 | 主人裁定只要廣播出去（2026-11-25） | — |
 
@@ -141,6 +141,8 @@
 - **原則（主人 2026-11-25）**：Nano 只是沒有螢幕；round 能支援、不靠螢幕的項目都該支援，便宜的優先。
 - TF 卡測速（沿用 round 的 `card_test.c`）：`cardtest raw|file`、`cardtest`（結果與可支援格式的判定）、`card`（大小、剩餘、檔案系統、序號、狀態）；`st` 有 `card: ok|bad|none`。板上實測這張 16 GB 卡：原始讀取平均 7.95 MB/s、檔案寫入 6.08、讀回 7.76、驗證通過，七種格式全部足夠。
 - TF 卡格式化：只在「有卡但掛載失敗」時提供，三步兩組確認碼；能讀取的卡一律拒絕（板上驗過）。確認流程用只有序列埠能開、且綁在記憶體磁碟上的模擬驗過；實際的 f_mkfs＋重新掛載＋重建目錄在記憶體磁碟上驗過（exFAT、FAT16）。**真的「讀不到的卡→格式化→可用」沒在硬體上跑過**，需要一張分割表被清掉的備用卡來驗。
+  - **板上實測（2026-12-03）**：256 GB 卡（`USDU1`，252,874,588,160 位元組），PC 上把開頭 16 MiB 清成 0 → 開機 `card state=unreadable`、`st` 的 `card:bad` → `cardfmt` 給出 `plan fs=exFAT label="NIGHTSTAND"` → 兩組確認碼 → `started` → 3 秒內 `done` → 自動掛載 `fs=exFAT free=252822421504`，`_player/` 已重建。分割表內容（0x07）未在 PC 上回讀核對。
+  - 同一張卡的 `cardtest`（exFAT）：原始讀取 avg16 8.20、slow16 8.15、max64 9.29 MB/s，最差 2.2 ms；檔案寫入 4.13、讀回 7.98 MB/s、驗證通過；七種格式（到 WAV 384k/32，需要 4.61 MB/s）全部 ok。
 - 經 BLE 設定 Wi-Fi（主人 2026-11-25）：`wifi set 名稱|密碼`（存 NVS、立刻重連、密碼不可讀回也不進日誌）、`wifi forget`、`wifi scan`（最多 20 個、強到弱）、`wifi` 回報狀態（connected／connecting／wrong password／not found／off／no credentials）與來源（nvs／card／none）。經網頁設定的優先於卡上的 `wifi.txt`。板上實測：密碼錯、找不到網路、忘記後回到卡上設定並重新對時、重開機後仍保留，都通過；「用正確的新密碼設定成功」這一條沒有第二個已知網路可測。BLE 沒有加密，密碼以明文經 BLE 傳送，這是開放控制的既定取捨。
 - 網頁校時與時區：`time`、`time set <秒> [時區]`、`time tz <時區>`；NTP 已同步時只套用時區；時區存 NVS（預設 CST-8）。板上實測：沒 Wi-Fi 時由用戶端設定時間後夜間排程會動作；NTP 回來後以 NTP 為準。
 - **控制介面的方向（主人 2026-11-25）**：
@@ -214,3 +216,17 @@ Owner direction (binding): "support everything; use both cores; exclude only wha
 Done: chips split over both cores (lanes, bit-identical for every assignment, TSan clean); YM2608, YM2610 / YM2610B, YM2612 (with PCM bank / 0x8n DAC), AY8910 / YM2149, SN76489, OKIM6295 in the FM backend; ADPCM data from VGM data blocks (in place, pieces, re-sends, bounds) and S98 register loads; optional YM2608 rhythm ROM from the card; large .vgz (in-place inflate, limit from free PSRAM); partial-playback policy and `partial on|off`; load table as an assignment problem with measured weights. Details: `docs/design.md`, numbers: `docs/measurements.md`, licences: `THIRD_PARTY_NOTICES.md`, `components/fmvgm/SOURCE.md`.
 **Not verified (say it plainly).** No real music file exists for any of these chips here. Everything is bit-exactness against the reference cores on synthetic register / ROM streams (PC: `tools/hosttest/refrun.cpp` against unpatched ymfm and the MAME cores; board checksums equal the PC's), timing, memory and CPU on the board. Not verified: the sound (pitch, timbre, loudness balance between chips: the gains of SN76489 and OKIM6295 are set by the arithmetic of MAME's own driver mixes, not by ear; the YM2149 pitch was checked with a pure tone against the formula), the ADPCM / OKI decoding against real ROMs (the data is random bytes: it is noise), the YM2608 rhythm channels (a random 8 KB file stands in for the ROM), OKIM6295 clock / pin 7 changes in the middle of a song (implemented, not compared with a reference), bank switching of the OKI (NMK112 registers are passed through, untested), the YM2612 DAC (checked only for equality with the reference and for audibility), real Neo Geo sized files (a synthetic 8.4 MB and 18.9 MB ADPCM file, compressible, were used), LDAC (estimated), Auracast with the new chips (see the matrix). The YM2610 plays no S98 (S98 v3 has no such device). DAC stream commands (0x90-0x95) of a YM2612 in a file the FM backend plays are refused by name.
 Known limits: a VGM / VGZ larger than what PSRAM can give in one block (about 13 MB with Wi-Fi up, never above 24 MB) is refused with "file too large (N MB, M MB free)"; more than 16 distinct ADPCM pieces per memory: refused; an OKI ROM above 4 MB: refused; a handle with chips on two cores keeps its placement for its life.
+
+## 2026-12-03 卡片內容收斂、場景改讀 library.muk、UTF-8 檔名
+- **卡片排法（主人 2026-12-03）**：照 JukeDial：一般音樂放卡的最上層；盒子的東西都在 `_player/`（`config/`、`logs/`、`sleep/library.muk`、`roms/`）；測試資料放 `_player/test/`（`chiplib/`、`fm/`、`vgm_cases/`）。場景用完整的 sleepmixer 場景包，不再解開成散檔（`tools/make_scenes.py` 已刪除）。
+- **場景**：`scene.c` 直接讀 `_player/sleep/library.muk`（stored zip；`default_scenes.json` 以 cJSON 解析，配置導到 PSRAM）。每個場景取前 3 個包裡有的 ogg／mp3／flac 層；≤6 MB 的層載入 PSRAM，更大的層用自己的 FILE 從包裡邊播邊讀。`scene` 列出 `N 英文名|繁中名`。板上實測：765 個項目、99 個場景（104 個中 5 個沒有可播的層）；場景 1、3（兩層邊播邊讀，CPU 核心 1 約 41%）、98（含 flac）、11、24 都 `und 0`，循環接縫正常，空閒內部 RAM 126–139 KB。
+  - 已知：同一場景內取樣率不同的層仍被略過（例：場景 11 第 2 層 48 kHz）。
+  - 已知：兩個 6+ MB 的 ogg（`06390944…`、`fca62feb…`）開頭約 0.3 秒有 10–15 個 `ESP_VORBIS_DEC … error:-135`，**整個載入 PSRAM 時一樣**，ffmpeg 解同一檔沒有錯：是 esp_audio_codec 的 vorbis 解碼器與這兩個檔的問題，不是邊播邊讀造成的；之後正常出聲、不斷音。未修。
+- **UTF-8 檔名（修正）**：Nano 的 `sdkconfig.defaults` 少了 JukeDial 的 `CONFIG_FATFS_API_ENCODING_UTF_8=y`，FatFs 以 CP437 回傳檔名，所有中日文檔名與資料夾名都是 `?`（無法開啟）；**v0.2.0 以前的發布版都有此問題**。補上後板上實測：中文資料夾列出、整個資料夾播放、`next`、標籤都正常。
+
+## 2026-12-03 開機卡片內容檢查與 LED（主人：照建議方向做）
+- 原則：擋住使用的問題用紅燈閃次；不影響播放的內容問題不另佔顏色，只在掛卡後黃色脈動約 8 秒提示「看控制頁」，原因用文字列出。
+- 紅燈新增 **5 下＝有卡但讀不到**（`NSN_CARD_BAD`；原本和「沒有卡」同為 2 下，但處理方式不同：前者要格式化）。未在板上製造讀不到的卡實測 5 下（邏輯只換了一個分支）。
+- `cardcheck.c`：每次掛卡（開機、5 秒重試掛上、格式化後）在核心 0 背景跑，這張卡約 15–30 ms。補建缺少的 `_player/`、`config/`、`logs/`、`sleep/`（建不了＝卡可能防寫）；檢查 `wifi.txt`（沿用 `pc_kv` 與 `wifi set` 的長度規則）、`radio.txt`（逐行用 `pc_radio_parse`，且必須是 http(s)；超過 40 台、超過 16383 位元組）、場景包（`pc_zip_lookup` 只讀 zip 目錄，找 `default_scenes.json`；沒有場景包不算問題）、YM2608 ROM 大小。結果進 `events`（`card: …`）、`st` 的 `cc`、`cardcheck` 指令；控制頁的頁首橫幅、「設定 › 記憶卡」的「卡片內容檢查」與「再檢查一次」、設定列表、事件記錄都以三種語言顯示。
+- 板上實測：正常卡 0 個問題；放入壞的 `wifi.txt`（空 ssid、3 字元密碼）、`radio.txt`（一行沒有 `|`、一行 `ftp://`）、100 位元組的 ROM → 3 個問題、`cc:3`、事件各一條；刪掉後 `cardcheck run` → 0。場景包損壞的分支沒在板上製造（不想覆蓋 695 MB 的真檔），只有網頁端的文字測試。
+- 順手：卡上的 `.stfolder/`（Syncthing 標記）已刪除。
