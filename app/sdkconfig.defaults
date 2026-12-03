@@ -69,3 +69,6 @@ CONFIG_LWIP_TCP_OOSEQ_MAX_PBUFS=0
 CONFIG_APP_REPRODUCIBLE_BUILD=y
 # The SD-over-SPI mode (hw sd spi) pulls in the SPI master driver: keep its interrupt handler in flash, not in the scarce internal RAM (about 6 KB)
 CONFIG_SPI_MASTER_ISR_IN_IRAM=n
+# File names are UTF-8 at the API (as in JukeDial): without it FatFs hands back CP437 and every CJK name reads as "?" (and cannot be opened)
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_API_ENCODING_UTF_8=y
