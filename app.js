@@ -103,7 +103,7 @@
         "noise.velvet": { en: "Velvet", "zh-TW": "\u7D72\u7D68", "zh-CN": "\u4E1D\u7ED2" },
         "scenes.title": { en: "Scenes (layered ambient sounds)", "zh-TW": "\u5834\u666F\uFF08\u591A\u5C64\u74B0\u5883\u97F3\uFF09", "zh-CN": "\u573A\u666F\uFF08\u591A\u5C42\u73AF\u5883\u97F3\uFF09" },
         "scenes.wait": { en: "Loads after you connect", "zh-TW": "\u9023\u7DDA\u5F8C\u81EA\u52D5\u8F09\u5165", "zh-CN": "\u8FDE\u63A5\u540E\u81EA\u52A8\u52A0\u8F7D" },
-        "scenes.none": { en: "No scenes on the card. Generate them with tools/make_scenes.py and put them in /sdcard/_player/scenes/.", "zh-TW": "\u5361\u4E0A\u6C92\u6709\u5834\u666F\u3002\u7528 tools/make_scenes.py \u7522\u751F\u5F8C\u653E\u5230 /sdcard/_player/scenes/\u3002", "zh-CN": "\u5361\u4E0A\u6CA1\u6709\u573A\u666F\u3002\u7528 tools/make_scenes.py \u751F\u6210\u540E\u653E\u5230 /sdcard/_player/scenes/\u3002" },
+        "scenes.none": { en: "No scenes on the card. Put sleepmixer's scene pack (library.muk) at /sdcard/_player/sleep/library.muk.", "zh-TW": "\u5361\u4E0A\u6C92\u6709\u5834\u666F\u3002\u628A sleepmixer \u7684\u5834\u666F\u5305\uFF08library.muk\uFF09\u653E\u5230 /sdcard/_player/sleep/library.muk\u3002", "zh-CN": "\u5361\u4E0A\u6CA1\u6709\u573A\u666F\u3002\u628A sleepmixer \u7684\u573A\u666F\u5305\uFF08library.muk\uFF09\u653E\u5230 /sdcard/_player/sleep/library.muk\u3002" },
         "bed.sleep": { en: "Sleep mode", "zh-TW": "\u7761\u7720\u6A21\u5F0F", "zh-CN": "\u7761\u7720\u6A21\u5F0F" },
         "bed.wake": { en: "End night mode", "zh-TW": "\u7D50\u675F\u591C\u9593\u6A21\u5F0F", "zh-CN": "\u7ED3\u675F\u591C\u95F4\u6A21\u5F0F" },
         "bed.hint": { en: "Sleep mode: plays noise or a scene, fades out after 30 minutes, turns on night sound and dims the lights.", "zh-TW": "\u7761\u7720\u6A21\u5F0F\uFF1A\u64AD\u653E\u566A\u97F3\u6216\u5834\u666F\u300130 \u5206\u9418\u5F8C\u6DE1\u51FA\u3001\u958B\u591C\u9593\u97F3\u6548\u3001\u71C8\u5149\u8ABF\u6697\u3002", "zh-CN": "\u7761\u7720\u6A21\u5F0F\uFF1A\u64AD\u653E\u566A\u97F3\u6216\u573A\u666F\uFF0C30 \u5206\u949F\u540E\u6DE1\u51FA\uFF0C\u5F00\u542F\u591C\u95F4\u97F3\u6548\uFF0C\u706F\u5149\u8C03\u6697\u3002" },
@@ -447,6 +447,25 @@
         "card.state.bad": { en: "The card is in, but the box cannot read it.", "zh-TW": "\u8A18\u61B6\u5361\u5DF2\u63D2\u5165\uFF0C\u4F46\u88DD\u7F6E\u8B80\u4E0D\u5230\u3002", "zh-CN": "\u5B58\u50A8\u5361\u5DF2\u63D2\u5165\uFF0C\u4F46\u8BBE\u5907\u8BFB\u4E0D\u51FA\u6765\u3002" },
         "card.warn.none": { en: "No memory card: music, the station list, Wi-Fi settings and most other functions need one.", "zh-TW": "\u6C92\u6709\u8A18\u61B6\u5361\uFF1A\u97F3\u6A02\u3001\u96FB\u53F0\u6E05\u55AE\u3001Wi-Fi \u8A2D\u5B9A\u7B49\u5927\u90E8\u5206\u529F\u80FD\u90FD\u9700\u8981\u8A18\u61B6\u5361\u3002", "zh-CN": "\u6CA1\u6709\u5B58\u50A8\u5361\uFF1A\u97F3\u4E50\u3001\u7535\u53F0\u5217\u8868\u3001Wi-Fi \u8BBE\u7F6E\u7B49\u5927\u90E8\u5206\u529F\u80FD\u90FD\u9700\u8981\u5B58\u50A8\u5361\u3002" },
         "card.warn.bad": { en: "The memory card cannot be read: music, the station list, Wi-Fi settings and most other functions are unavailable for now.", "zh-TW": "\u8A18\u61B6\u5361\u8B80\u4E0D\u5230\uFF1A\u97F3\u6A02\u3001\u96FB\u53F0\u6E05\u55AE\u3001Wi-Fi \u8A2D\u5B9A\u7B49\u5927\u90E8\u5206\u529F\u80FD\u66AB\u6642\u7121\u6CD5\u4F7F\u7528\u3002", "zh-CN": "\u5B58\u50A8\u5361\u8BFB\u4E0D\u51FA\u6765\uFF1A\u97F3\u4E50\u3001\u7535\u53F0\u5217\u8868\u3001Wi-Fi \u8BBE\u7F6E\u7B49\u5927\u90E8\u5206\u529F\u80FD\u6682\u65F6\u65E0\u6CD5\u4F7F\u7528\u3002" },
+        "card.warn.content": { en: "Something on the memory card needs fixing ({n}). The box plays on; see Details.", "zh-TW": "\u8A18\u61B6\u5361\u4E0A\u6709 {n} \u500B\u5167\u5BB9\u9700\u8981\u4FEE\u6B63\uFF0C\u76D2\u5B50\u7167\u5E38\u64AD\u653E\uFF1B\u8ACB\u6309\u300C\u67E5\u770B\u300D\u3002", "zh-CN": "\u5B58\u50A8\u5361\u4E0A\u6709 {n} \u4E2A\u5185\u5BB9\u9700\u8981\u4FEE\u6B63\uFF0C\u76D2\u5B50\u7167\u5E38\u64AD\u653E\uFF1B\u8BF7\u6309\u300C\u67E5\u770B\u300D\u3002" },
+        "card.cc.title": { en: "Card contents", "zh-TW": "\u5361\u7247\u5167\u5BB9\u6AA2\u67E5", "zh-CN": "\u5361\u7247\u5185\u5BB9\u68C0\u67E5" },
+        "card.cc.running": { en: "Checking\u2026", "zh-TW": "\u6AA2\u67E5\u4E2D\u2026", "zh-CN": "\u68C0\u67E5\u4E2D\u2026" },
+        "card.cc.ok": { en: "Nothing to fix.", "zh-TW": "\u6C92\u6709\u9700\u8981\u4FEE\u6B63\u7684\u5730\u65B9\u3002", "zh-CN": "\u6CA1\u6709\u9700\u8981\u4FEE\u6B63\u7684\u5730\u65B9\u3002" },
+        "card.cc.run": { en: "Check again", "zh-TW": "\u518D\u6AA2\u67E5\u4E00\u6B21", "zh-CN": "\u518D\u68C0\u67E5\u4E00\u6B21" },
+        "card.cc.dirFile": { en: "{f} is a file, but the box needs a folder with that name.", "zh-TW": "{f} \u662F\u6A94\u6848\uFF0C\u4F46\u76D2\u5B50\u9700\u8981\u540C\u540D\u7684\u8CC7\u6599\u593E\u3002", "zh-CN": "{f} \u662F\u6587\u4EF6\uFF0C\u4F46\u76D2\u5B50\u9700\u8981\u540C\u540D\u7684\u6587\u4EF6\u5939\u3002" },
+        "card.cc.dirMake": { en: "The folder {f} cannot be created: the card may be write-protected or failing.", "zh-TW": "\u7121\u6CD5\u5EFA\u7ACB\u8CC7\u6599\u593E {f}\uFF1A\u9019\u5F35\u5361\u53EF\u80FD\u9632\u5BEB\u6216\u6709\u554F\u984C\u3002", "zh-CN": "\u65E0\u6CD5\u521B\u5EFA\u6587\u4EF6\u5939 {f}\uFF1A\u8FD9\u5F20\u5361\u53EF\u80FD\u5199\u4FDD\u62A4\u6216\u6709\u95EE\u9898\u3002" },
+        "card.cc.wifiSsid": { en: "_player/config/wifi.txt has no network name (a line ssid=\u2026).", "zh-TW": "_player/config/wifi.txt \u6C92\u6709\u7DB2\u8DEF\u540D\u7A31\uFF08ssid=\u2026 \u9019\u4E00\u884C\uFF09\u3002", "zh-CN": "_player/config/wifi.txt \u6CA1\u6709\u7F51\u7EDC\u540D\u79F0\uFF08ssid=\u2026 \u8FD9\u4E00\u884C\uFF09\u3002" },
+        "card.cc.wifiLong": { en: "_player/config/wifi.txt: the network name is longer than 32 bytes.", "zh-TW": "_player/config/wifi.txt\uFF1A\u7DB2\u8DEF\u540D\u7A31\u8D85\u904E 32 \u4F4D\u5143\u7D44\u3002", "zh-CN": "_player/config/wifi.txt\uFF1A\u7F51\u7EDC\u540D\u79F0\u8D85\u8FC7 32 \u5B57\u8282\u3002" },
+        "card.cc.wifiPass": { en: "_player/config/wifi.txt: the password (pass=\u2026) must be empty or 8\u201363 characters.", "zh-TW": "_player/config/wifi.txt\uFF1A\u5BC6\u78BC\uFF08pass=\u2026\uFF09\u5FC5\u9808\u662F\u7A7A\u7684\u6216 8\u201363 \u500B\u5B57\u5143\u3002", "zh-CN": "_player/config/wifi.txt\uFF1A\u5BC6\u7801\uFF08pass=\u2026\uFF09\u5FC5\u987B\u4E3A\u7A7A\u6216 8\u201363 \u4E2A\u5B57\u7B26\u3002" },
+        "card.cc.radioBad": { en: "_player/config/radio.txt: {n} line(s) cannot be used (first: line {l}). Each station is name|http(s)://address.", "zh-TW": "_player/config/radio.txt\uFF1A\u6709 {n} \u884C\u7121\u6CD5\u4F7F\u7528\uFF08\u7B2C\u4E00\u500B\u5728\u7B2C {l} \u884C\uFF09\u3002\u6BCF\u53F0\u7684\u683C\u5F0F\u662F \u540D\u7A31|http(s)://\u7DB2\u5740\u3002", "zh-CN": "_player/config/radio.txt\uFF1A\u6709 {n} \u884C\u65E0\u6CD5\u4F7F\u7528\uFF08\u7B2C\u4E00\u4E2A\u5728\u7B2C {l} \u884C\uFF09\u3002\u6BCF\u53F0\u7684\u683C\u5F0F\u662F \u540D\u79F0|http(s)://\u7F51\u5740\u3002" },
+        "card.cc.radioMany": { en: "_player/config/radio.txt has {n} stations; only the first {u} are used.", "zh-TW": "_player/config/radio.txt \u6709 {n} \u53F0\uFF0C\u53EA\u6703\u7528\u524D {u} \u53F0\u3002", "zh-CN": "_player/config/radio.txt \u6709 {n} \u53F0\uFF0C\u53EA\u4F1A\u7528\u524D {u} \u53F0\u3002" },
+        "card.cc.radioBig": { en: "_player/config/radio.txt is over {n} bytes; the end is not read.", "zh-TW": "_player/config/radio.txt \u8D85\u904E {n} \u4F4D\u5143\u7D44\uFF0C\u5F8C\u9762\u7684\u90E8\u5206\u4E0D\u6703\u8B80\u5230\u3002", "zh-CN": "_player/config/radio.txt \u8D85\u8FC7 {n} \u5B57\u8282\uFF0C\u540E\u9762\u7684\u90E8\u5206\u4E0D\u4F1A\u8BFB\u5230\u3002" },
+        "card.cc.scenesOpen": { en: "The scene pack _player/sleep/library.muk cannot be opened.", "zh-TW": "\u5834\u666F\u5305 _player/sleep/library.muk \u6253\u4E0D\u958B\u3002", "zh-CN": "\u573A\u666F\u5305 _player/sleep/library.muk \u6253\u4E0D\u5F00\u3002" },
+        "card.cc.scenesZip": { en: "The scene pack _player/sleep/library.muk is damaged (not a zip).", "zh-TW": "\u5834\u666F\u5305 _player/sleep/library.muk \u5DF2\u640D\u58DE\uFF08\u4E0D\u662F zip\uFF09\u3002", "zh-CN": "\u573A\u666F\u5305 _player/sleep/library.muk \u5DF2\u635F\u574F\uFF08\u4E0D\u662F zip\uFF09\u3002" },
+        "card.cc.scenesJson": { en: "The scene pack _player/sleep/library.muk has no scene list (default_scenes.json).", "zh-TW": "\u5834\u666F\u5305 _player/sleep/library.muk \u88E1\u6C92\u6709\u5834\u666F\u6E05\u55AE\uFF08default_scenes.json\uFF09\u3002", "zh-CN": "\u573A\u666F\u5305 _player/sleep/library.muk \u91CC\u6CA1\u6709\u573A\u666F\u5217\u8868\uFF08default_scenes.json\uFF09\u3002" },
+        "card.cc.rom": { en: "_player/roms/ym2608_adpcm_rom.bin is {n} bytes, not 8192: the YM2608 rhythm stays silent.", "zh-TW": "_player/roms/ym2608_adpcm_rom.bin \u662F {n} \u4F4D\u5143\u7D44\uFF0C\u4E0D\u662F 8192\uFF1AYM2608 \u7BC0\u594F\u8072\u90E8\u6703\u975C\u97F3\u3002", "zh-CN": "_player/roms/ym2608_adpcm_rom.bin \u662F {n} \u5B57\u8282\uFF0C\u4E0D\u662F 8192\uFF1AYM2608 \u8282\u594F\u58F0\u90E8\u4F1A\u9759\u97F3\u3002" },
+        "ent.card.cc": { en: "{n} thing(s) to fix", "zh-TW": "{n} \u500B\u5167\u5BB9\u8981\u4FEE\u6B63", "zh-CN": "{n} \u4E2A\u5185\u5BB9\u8981\u4FEE\u6B63" },
+        "ev.card": { en: "Memory card \xB7 {x}", "zh-TW": "\u8A18\u61B6\u5361\u3000{x}", "zh-CN": "\u5B58\u50A8\u5361\u3000{x}" },
         "card.warn.open": { en: "Details", "zh-TW": "\u67E5\u770B", "zh-CN": "\u67E5\u770B" },
         "card.test.title": { en: "Speed test", "zh-TW": "\u901F\u5EA6\u6E2C\u8A66", "zh-CN": "\u901F\u5EA6\u6D4B\u8BD5" },
         "card.test.raw": { en: "Read test", "zh-TW": "\u8B80\u53D6\u6E2C\u8A66", "zh-CN": "\u8BFB\u53D6\u6D4B\u8BD5" },
@@ -1549,6 +1568,10 @@
       const n = parseInt(m[1], 16);
       return { kind: "bt", code: "0x" + n.toString(16).toUpperCase().padStart(2, "0"), name: AVRCP_NAMES[n] || null, a: m[2] };
     }
+    if (m = /^card: (.+)$/.exec(text)) {
+      const c = cardProblem(m[1]);
+      return c ? { kind: "card", key: c.key, p: c.p } : { kind: "raw", text };
+    }
     return { kind: "raw", text };
   }
   function skipView(d4, sep) {
@@ -1573,7 +1596,14 @@
     st2.next = next;
     return { added: entries.length, restart: false };
   }
-  var MAX_EVENTS, AVRCP_NAMES, newEventState, eventsCmd;
+  function cardProblem(text) {
+    for (const [re, key, f] of CC) {
+      const m = re.exec(text);
+      if (m) return { key, p: f ? f(m) : {} };
+    }
+    return null;
+  }
+  var MAX_EVENTS, AVRCP_NAMES, newEventState, eventsCmd, CC;
   var init_events = __esm({
     "src/js/lib/events.js"() {
       init_fw();
@@ -1581,6 +1611,20 @@
       AVRCP_NAMES = { 65: "volup", 66: "voldn", 67: "mute", 68: "play", 69: "stop", 70: "pause", 72: "rew", 73: "ff", 75: "fwd", 76: "bwd" };
       newEventState = () => ({ next: null, list: [], id: 0 });
       eventsCmd = (st2) => st2.next == null ? "events" : "events " + st2.next;
+      CC = [
+        [/^dir (\S+) is a file$/, "card.cc.dirFile", (m) => ({ f: m[1] })],
+        [/^dir cannot make (\S+)$/, "card.cc.dirMake", (m) => ({ f: m[1] })],
+        [/^wifi wifi\.txt has no ssid= line$/, "card.cc.wifiSsid"],
+        [/^wifi wifi\.txt: ssid over 32 bytes$/, "card.cc.wifiLong"],
+        [/^wifi wifi\.txt: pass not empty or 8-63 bytes$/, "card.cc.wifiPass"],
+        [/^radio radio\.txt: (\d+) bad line\(s\), first (\d+)$/, "card.cc.radioBad", (m) => ({ n: +m[1], l: +m[2] })],
+        [/^radio radio\.txt: (\d+) stations, (\d+) used$/, "card.cc.radioMany", (m) => ({ n: +m[1], u: +m[2] })],
+        [/^radio radio\.txt over (\d+) bytes, end not read$/, "card.cc.radioBig", (m) => ({ n: +m[1] })],
+        [/^scenes library\.muk cannot be opened$/, "card.cc.scenesOpen"],
+        [/^scenes library\.muk is not a zip$/, "card.cc.scenesZip"],
+        [/^scenes library\.muk: no default_scenes\.json$/, "card.cc.scenesJson"],
+        [/^rom ym2608 rom (\d+) bytes, not 8192$/, "card.cc.rom", (m) => ({ n: +m[1] })]
+      ];
     }
   });
 
@@ -7157,17 +7201,25 @@
     if (app.link !== "on" && !r.length) return;
     ul.textContent = "";
     for (const l of r) {
-      const m = l.match(/^(\d+) (.+)$/);
+      const m = l.match(/^(\d+) ([^|]+)(?:\|(.+))?$/);
       if (!m) continue;
       const li = document.createElement("li");
       li.tabIndex = 0;
-      li.textContent = m[2];
+      li.dataset.en = m[2];
+      li.dataset.zh = m[3] || "";
+      li.textContent = sceneName(li);
       li.onclick = () => send("scene " + m[1]).then(refreshStatus);
       ul.appendChild(li);
     }
     if (!ul.children.length) ul.appendChild(emptyLi("scenes.none"));
   }
+  function sceneName(li) {
+    return I18N.lang() !== "en" && li.dataset.zh ? li.dataset.zh : li.dataset.en;
+  }
   function initAmbient() {
+    I18N.onChange(() => {
+      for (const li of $("scenes").querySelectorAll("li[data-en]")) li.textContent = sceneName(li);
+    });
     for (const c of ["white", "pink", "brown", "blue", "violet", "grey", "green", "velvet"]) {
       const b = document.createElement("button");
       b.className = "ctl";
@@ -7193,6 +7245,7 @@
     "src/js/pages/ambient.js"() {
       init_app();
       init_link();
+      init_i18n();
       init_status();
       init_night();
       init_fx();
@@ -7571,6 +7624,7 @@
       const v = skipView(d4, t2("list.sep"));
       return t2(v.key, v.p);
     }
+    if (d4.kind === "card") return t2("ev.card", { x: { t: d4.key, p: d4.p } });
     return d4.text;
   }
   function renderEvents() {
@@ -7619,7 +7673,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "cd8570e3" : "dev";
+      BUILD = true ? "e733f564" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       pad = (n) => String(n).padStart(2, "0");
@@ -8425,6 +8479,7 @@
         keyLastG ? `keys last ${keyLastG} ${keyMap2[keyLastG[0]][keyLastG[1]]} ${Math.floor((Date.now() - keyLastAt) / 1e3)} s ago` : "keys last none"
       ];
     };
+    const CC_DEMO = q.get("cc") ? ["wifi wifi.txt has no ssid= line", "radio radio.txt: 2 bad line(s), first 4"] : [];
     let cardSt = q.get("card") === "bad" ? "bad" : q.get("card") === "none" ? "none" : "ok", cardName = "SL16G", cardFs = "FAT32";
     const ctest = { run: null, fail: "", raw: null, file: null, basis: "", t0: 0 };
     const CT_FMTS = [["WAV 384k/32", 4.61], ["FLAC 384k/24", 2.6], ["WAV 192k/24", 1.15], ["WAV 96k/24", 0.58], ["FLAC 96k/24", 0.33], ["MP3 320k", 0.04]];
@@ -8736,11 +8791,14 @@
         if (ctest.run && Date.now() - ctest.t0 >= 6e3) ctFinish();
         rtTick();
         fake.card = cardSt;
+        fake.cc = cardSt === "ok" ? CC_DEMO.length : -1;
         return [JSON.stringify(fake)];
       }
       if (cmd === "card") return cardReply();
       if (cmd === "cardtest" || cmd.startsWith("cardtest ")) return ctReply(cmd);
       if (cmd === "cardfmt" || cmd.startsWith("cardfmt ")) return cfReply(cmd);
+      if (cmd === "cardcheck run") return cardSt === "ok" ? ["cardcheck: started"] : ["cardcheck: refused no card"];
+      if (cmd === "cardcheck") return cardSt !== "ok" ? ["cardcheck state none problems=0"] : [`cardcheck state done problems=${CC_DEMO.length}`, ...CC_DEMO.map((p) => "cardcheck problem " + p)];
       if (cmd.startsWith("rg ")) {
         const m = cmd.slice(3);
         fake.rg = Math.max(0, ["off", "track", "album"].indexOf(m));
@@ -8833,7 +8891,7 @@
         fake.rstate = /owl/.test(cmd) ? "HLS: AC-3 not supported" : /master\.m3u8/.test(cmd) ? "https: low memory" : "buffering";
         return ["ok"];
       }
-      if (cmd === "scene") return ["1 Cooling Summer Nap", "2 Soothing Colored Noise", "3 Campfire Rain"];
+      if (cmd === "scene") return ["1 Cooling Summer Nap|\u6DBC\u590F\u5348\u7761", "2 Soothing Colored Noise|\u8212\u7DE9\u8272\u5F69\u566A\u97F3", "3 Campfire Rain"];
       return ["ok"];
     };
     const fakeCh = { writeValueWithResponse: (b) => {
@@ -8884,6 +8942,7 @@
 
   // src/js/lib/card.js
   init_i18n();
+  init_events();
   var I = I18N;
   var t5 = I.t;
   var setT3 = I.setT;
@@ -8935,6 +8994,12 @@
     }
     return r;
   }
+  function parseCheck(lines) {
+    const h = lines.find((x) => /^cardcheck state /.test(x));
+    if (!h) return null;
+    const m = /^cardcheck state (\w+)/.exec(h);
+    return { state: m[1], problems: lines.filter((x) => /^cardcheck problem /.test(x)).map((x) => x.replace(/^cardcheck problem /, "").trim()) };
+  }
   function fmtBytes(n) {
     if (n === null) return null;
     if (n >= 1e12) return (n / 1e12).toFixed(2) + " TB";
@@ -8954,11 +9019,11 @@
   }
   function mount2(o) {
     const { box, banner, send: send2, getState, isOn, tabOpen } = o;
-    const S = { card: null, test: null, testMsg: null, fmt: { phase: "idle", plan: null, code: "", deadline: 0, msg: null, result: null } };
-    let loading = null, lastCard = null, testTimer = 0, fmtTimer = 0, cdTimer = 0, polling = false, fmtPolling = false, fmtBusy = false, fmtSig = "";
-    const factsEl = el3("div", "cfacts"), testEl = el3("div"), fmtEl = el3("div");
+    const S = { card: null, test: null, testMsg: null, check: null, checkBusy: false, fmt: { phase: "idle", plan: null, code: "", deadline: 0, msg: null, result: null } };
+    let loading = null, lastCard = null, lastCc = null, testTimer = 0, fmtTimer = 0, cdTimer = 0, polling = false, fmtPolling = false, fmtBusy = false, fmtSig = "";
+    const factsEl = el3("div", "cfacts"), checkEl = el3("div"), testEl = el3("div"), fmtEl = el3("div");
     box.textContent = "";
-    box.append(factsEl, testEl, fmtEl);
+    box.append(factsEl, checkEl, testEl, fmtEl);
     const bn = { text: el3("span", "grow"), btn: elT("button", "", "card.warn.open") };
     banner.textContent = "";
     banner.append(bn.text, bn.btn);
@@ -8971,9 +9036,48 @@
     }
     function renderBanner() {
       const st2 = getState(), k2 = st2 && st2.card;
-      const show = !!st2 && (k2 === "none" || k2 === "bad");
+      const cc = !!st2 && k2 === "ok" && st2.cc > 0;
+      const show = !!st2 && (k2 === "none" || k2 === "bad" || cc);
       banner.hidden = !show;
-      if (show) setT3(bn.text, k2 === "none" ? "card.warn.none" : "card.warn.bad");
+      if (show) setT3(bn.text, k2 === "none" ? "card.warn.none" : k2 === "bad" ? "card.warn.bad" : "card.warn.content", cc ? { n: st2.cc } : void 0);
+    }
+    function renderCheck() {
+      checkEl.textContent = "";
+      if (kind() !== "ok" || !S.check) return;
+      const C = S.check;
+      checkEl.append(elT("h4", "", "card.cc.title"));
+      if (C.state === "running") checkEl.append(elT("div", "mut", "card.cc.running"));
+      else if (C.state === "none") checkEl.append(elT("div", "mut", "card.checking"));
+      else if (!C.problems.length) checkEl.append(elT("div", "mut", "card.cc.ok"));
+      else {
+        const ul = el3("ul", "cclist");
+        for (const p of C.problems) {
+          const li = el3("li"), d4 = cardProblem(p);
+          if (d4) setT3(li, d4.key, d4.p);
+          else li.textContent = p;
+          ul.append(li);
+        }
+        checkEl.append(ul);
+      }
+      const b = elT("button", "", "card.cc.run");
+      b.type = "button";
+      b.disabled = S.checkBusy || !isOn() || C.state === "running";
+      b.onclick = async () => {
+        S.checkBusy = true;
+        renderCheck();
+        try {
+          await send2("cardcheck run");
+          await new Promise((r) => setTimeout(r, 1500));
+          const c = parseCheck(await send2("cardcheck"));
+          if (c) S.check = c;
+        } finally {
+          S.checkBusy = false;
+          renderAll();
+        }
+      };
+      const row2 = el3("div", "row");
+      row2.append(b);
+      checkEl.append(row2);
     }
     function renderFacts() {
       const k2 = kind(), c = S.card;
@@ -9363,6 +9467,7 @@
     function renderAll() {
       renderBanner();
       renderFacts();
+      renderCheck();
       renderTest();
       renderFmt();
       schedule2();
@@ -9378,6 +9483,8 @@
           if (S.card && S.card.state === "mounted") {
             const p = parseTest(await send2("cardtest"));
             if (p.seen) S.test = p;
+            const c2 = parseCheck(await send2("cardcheck"));
+            if (c2) S.check = c2;
           }
           if (F10.phase === "running" || S.card && (S.card.state === "unreadable" || S.card.fmt === "running")) {
             const r = await send2("cardfmt status");
@@ -9393,8 +9500,9 @@
     }
     function onState(st2) {
       const k2 = st2 ? st2.card : null;
-      if (st2 && k2 !== lastCard) {
+      if (st2 && (k2 !== lastCard || st2.cc !== lastCc)) {
         lastCard = k2;
+        lastCc = st2.cc;
         if (isOn()) load();
       }
       if ((F10.phase === "plan1" || F10.phase === "plan2") && k2 !== "bad") {
@@ -9406,9 +9514,11 @@
     }
     function reset() {
       lastCard = null;
+      lastCc = null;
       S.card = null;
       S.test = null;
       S.testMsg = null;
+      S.check = null;
       clearInterval(cdTimer);
       cdTimer = 0;
       Object.assign(F10, { phase: "idle", plan: null, code: "", msg: null, result: null });
@@ -9754,6 +9864,7 @@
     if (!on_) ent("card", off);
     else if (ck === "none") ent("card", ["ent.card.none"], "warn");
     else if (ck === "bad") ent("card", ["ent.card.bad"], "bad");
+    else if (st2.cc > 0) ent("card", ["ent.card.cc", { n: st2.cc }], "warn");
     else if (c && c.state === "mounted" && c.free !== null) ent("card", ["ent.card.free", { free: fmtBytes(c.free) }]);
     else ent("card", ck === "ok" ? ["card.checking"] : null);
     const km = keysMatch();
