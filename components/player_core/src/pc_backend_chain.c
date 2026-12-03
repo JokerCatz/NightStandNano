@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 /* One backend for every suffix that DOS OPL music (AdPlug) or tracker modules (libxmp) can own, as the single table in pc_chipseq.c says (tier 2026-11-18).
  * open() tries the backends that list the suffix in the table's column order (AdPlug first: its open is a content probe and refuses what is not its format,
- * then libxmp) and keeps the first that opens; a backend whose table cell is experimental is skipped while the setting 實驗性格式 is off. Nothing is
+ * then libxmp) and keeps the first that opens; a backend whose table cell is experimental is skipped while the setting "experimental formats" is off. Nothing is
  * decoded here: every other call goes straight to the backend that opened. The handle is one 1.1 KB block (never a small internal-RAM block). */
 #include <stdlib.h>
 #include <string.h>

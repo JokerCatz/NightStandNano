@@ -46,7 +46,7 @@ pc_rdiag_t pc_radio_diag(const char *url, bool connected, int http_status, int o
 #define PC_RADIO_DIR PC_CFG_DIR
 bool pc_radio_stem_ok(const char *stem);                              /* "" (the main list) or 1..23 of a-z 0-9 _ - */
 int  pc_radio_list_path(const char *stem, char *out, size_t cap);     /* <dir>/radio.txt or <dir>/radio_<stem>.txt; -1 bad stem or too small */
-const char *pc_radio_default_stem(int lang);                          /* pc_lang_t: 簡中 "cn", else "" */
+const char *pc_radio_default_stem(int lang);                          /* pc_lang_t: Simplified Chinese "cn", else "" */
 int  pc_radio_scan_lists(const char *dir, char (*stems)[PC_RADIO_STEM_MAX], int max);   /* the lists found in dir, the main one first; count */
 
 #ifdef __cplusplus

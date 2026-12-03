@@ -16,7 +16,7 @@ int32_t pc_chip_length_ms(int32_t len) { return len >= 0 ? len : 180000; }
 
 /* THE per-extension table of the two module families and their format tier (owner 2026-11-18): one row per suffix, one cell per backend that can play it.
  * opl = AdPlug (DOS AdLib / OPL music, components/libadplug), xmp = libxmp (tracker modules, components/libxmp). Cell: 0 = this backend does not take the
- * suffix, 1 = STABLE (plays always), 2 = EXPERIMENTAL (plays only with the setting 實驗性格式 on; with it off the library scan does not even read the file,
+ * suffix, 1 = STABLE (plays always), 2 = EXPERIMENTAL (plays only with the setting "experimental formats" on; with it off the library scan does not even read the file,
  * and opening it is refused with a reason). To promote a reader after more fuzzing: change its 2 to 1 here, nothing else.
  * A suffix with both cells set (.imf .dtm .ims) is tried in the column order: AdPlug first (a content probe: its open refuses what is not its format),
  * then libxmp (pc_backend_chain). Experimental today = the AdPlug players of OPLFUZZ-report.md that were slow to scan (a2m a2t d00 herad lds) or gave most

@@ -11,7 +11,7 @@ import { registry } from '../../vendor/tunetap/viz/registry.js';
 import { themeFromTokens } from '../../vendor/tunetap/viz/themes.js';
 import { createBandTap } from './viz-tap.js';
 
-// The four visuals, in tunetap's order (js/viz/index.js minus 波形 scope and 相位 xy: the box sends no raw samples).
+// The four visuals, in tunetap's order (js/viz/index.js minus the waveform scope and the phase (xy) view: the box sends no raw samples).
 if (!registry.get('spectrum')) {
   registry.register({ id: 'spectrum', labelKey: 'viz.mode.spectrum', needsAudio: true, stillWithoutAudio: true, words: 'spectrum', load: () => import('../../vendor/tunetap/viz/plugins/spectrum.js') });
   registry.register({ id: 'drive', labelKey: 'viz.mode.drive', needsAudio: true, stillWithoutAudio: false, load: () => import('../../vendor/tunetap/viz/plugins/drive.js') });

@@ -25,7 +25,7 @@ typedef enum {
     PC_REFUSE_SID_BASIC,      /* an RSID that is a BASIC program: needs the C64 BASIC ROM, which the player has not got */
     PC_REFUSE_XMP_BAD,        /* a tracker module libxmp could not load: damaged, or a variant it does not play (set by the caller from the extension: pc_xmp_ext) */
     PC_REFUSE_OPL_DAMAGED,    /* DOS OPL music with a size field out of range or reads far past the end (hostile or damaged) */
-    PC_REFUSE_EXPERIMENTAL_OFF, /* a format of the experimental tier while the setting 實驗性格式 is off (set by the caller from pc_chipseq.h) */
+    PC_REFUSE_EXPERIMENTAL_OFF, /* a format of the experimental tier while the setting "experimental formats" is off (set by the caller from pc_chipseq.h) */
     PC_REFUSE_P8_PNG,         /* a .p8.png that is not a 160x205 8-bit RGBA PICO-8 cart image */
 } pc_refuse_t;
 

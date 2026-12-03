@@ -165,6 +165,13 @@ def third_party_table():
     return table
 
 
+def changes(ver):
+    """docs/changes/<version>.md (all three languages in one file), under a "What's new" heading; "" when there is none (a dry run reads the real version's)"""
+    p = os.path.join(ROOT, "docs", "changes", ver.replace("-dryrun", "") + ".md")
+    if not os.path.exists(p): return ""
+    return "## What's new · 更新內容 · 更新内容\n\n" + open(p, encoding="utf-8").read().strip() + "\n\n"
+
+
 def write_notes(path, ver, commit, files, flash_args):
     ea = flash_args["extra_esptool_args"]; wa = " ".join(flash_args["write_flash_args"])
     base = f"python -m esptool --chip {ea['chip']} -b 460800 --before {ea['before']} --after {ea['after']}" + (" --no-stub" if not ea.get("stub", True) else "")
@@ -174,10 +181,12 @@ def write_notes(path, ver, commit, files, flash_args):
 
 Released {datetime.date.today().isoformat()} from commit `{commit}`. Source: {REPO_URL}
 
-A headless ESP32-S31 audio box: TF card, internet radio or phone streaming in; a USB-C DAC, Bluetooth headphones (LDAC / AAC / SBC) or an
+**English** · [繁體中文](#繁體中文) · [简体中文](#简体中文)
+
+{changes(ver)}A headless ESP32-S31 audio box: TF card, internet radio or phone streaming in; a USB-C DAC, Bluetooth headphones (LDAC / AAC / SBC) or an
 Auracast broadcast out; controlled from a web page over Bluetooth LE. Licence LGPL-2.1-or-later. README and known limits: {REPO_URL}#readme
 
-## Flash it (中文：用燒錄頁，或 esptool)
+## Flash it
 
 1. Download `{n('full.bin')}` (or the three separate files `{n('bootloader.bin')}`, `{n('partition-table.bin')}`, `{n('app.bin')}`).
 2. Open the flasher page in desktop Chrome or Edge: {FLASH_URL} , connect the board's UART bridge port, pick the file, flash.
@@ -198,6 +207,30 @@ or, keeping the settings (three files):
 
 Check the download: `sha256sum -c SHA256SUMS`.
 
+## 繁體中文
+
+無螢幕的 ESP32-S31 音樂盒：TF 卡、網路電台或手機串流進來；USB-C DAC、藍牙耳機（LDAC／AAC／SBC）或 Auracast 廣播出去；用網頁經藍牙 LE 遙控。
+授權 LGPL-2.1-or-later。說明與已知限制：{REPO_URL}/blob/main/README.zh-TW.md
+
+**燒錄**
+1. 下載 `{n('full.bin')}`（或分開的三個檔 `{n('bootloader.bin')}`、`{n('partition-table.bin')}`、`{n('app.bin')}`）。
+2. 用桌面版 Chrome 或 Edge 開燒錄頁 {FLASH_URL} ，接上板子的 UART 橋接埠，選檔案、燒錄。除非勾選清除，否則會保留設定（Wi-Fi、配對）。
+3. 開控制頁：{PAGES_URL}
+
+也可以用上面的 esptool 指令：單一檔案會連設定區一起覆蓋；三個檔案的版本會保留設定。下載後可用 `sha256sum -c SHA256SUMS` 檢查。
+
+## 简体中文
+
+无屏幕的 ESP32-S31 音乐盒：TF 卡、网络电台或手机串流进来；USB-C DAC、蓝牙耳机（LDAC／AAC／SBC）或 Auracast 广播出去；用网页经蓝牙 LE 遥控。
+许可证 LGPL-2.1-or-later。说明与已知限制：{REPO_URL}/blob/main/README.zh-CN.md
+
+**烧录**
+1. 下载 `{n('full.bin')}`（或分开的三个文件 `{n('bootloader.bin')}`、`{n('partition-table.bin')}`、`{n('app.bin')}`）。
+2. 用桌面版 Chrome 或 Edge 打开烧录页 {FLASH_URL} ，接上板子的 UART 桥接口，选文件、烧录。除非勾选清除，否则会保留设置（Wi-Fi、配对）。
+3. 打开控制页：{PAGES_URL}
+
+也可以用上面的 esptool 命令：单一文件会连设置区一起覆盖；三个文件的版本会保留设置。下载后可用 `sha256sum -c SHA256SUMS` 检查。
+
 ## Files
 
 | file | flash offset | what |
@@ -210,7 +243,7 @@ Details, licence texts and where they are in the repository: `THIRD_PARTY_NOTICE
 {third_party_table()}
 
 Fetched at build time and linked into the binaries: ESP-IDF (Apache-2.0), `espressif/usb` (Apache-2.0), `espressif/led_strip` (Apache-2.0),
-`espressif/esp_audio_codec` (Espressif Modified MIT, "for use exclusively with Espressif Systems products").
+`espressif/cjson` (MIT), `espressif/esp_audio_codec` (Espressif Modified MIT, "for use exclusively with Espressif Systems products").
 """
     open(path, "w", encoding="utf-8").write(text)
 

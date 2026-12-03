@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "pc/pc_cardtest.h"
-/* 記憶卡診斷 (cardtest, owner 2026-11-20): the service behind the 記憶卡診斷 page (ui/scr_cardtest.c) and the console "cardtest".
+/* Card diagnostics (cardtest, owner 2026-11-20): the service behind JukeDial's card diagnostics page (ui/scr_cardtest.c) and the console "cardtest".
  * Two tests, each its own result (kept until reboot, and saved on the card in /sdcard/_player/cardtest.txt: the latest per mode, see pc_cardtest.h):
  *   RAW  read only, straight from the block device (bsp_sdcard_read_raw: FatFs' disk_read on the mounted drive, below the files): three regions
  *        (start, middle, near the end of the card), each a 16 KB-chunk pass (what a decoder asks for, the headline) and a 64 KB-chunk pass

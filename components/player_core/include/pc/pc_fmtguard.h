@@ -7,10 +7,10 @@
 extern "C" {
 #endif
 
-/* 記憶卡格式化 (cardfmt, owner 2026-11-14): formatting a TF card on the device. Pure: no RTOS, no BSP, no LVGL; the caller feeds the clock in
+/* Card format (cardfmt, owner 2026-11-14): formatting a TF card on the device. Pure: no RTOS, no BSP, no LVGL; the caller feeds the clock in
  * milliseconds. Two halves:
- *  - the guard: the steps of one session of the format page, in this order only: WARN (the warning page, its 繼續 row) -> CODE (the Konami code
- *    上上下下左右左右BA by taps; a wrong tap clears the entry, PC_FG_TIMEOUT_MS without a tap goes back to WARN) -> ARM (the final armed tap) ->
+ *  - the guard: the steps of one session of the format page, in this order only: WARN (the warning page, its Continue row) -> CODE (the Konami code
+ *    up up down down left right left right B A, by taps; a wrong tap clears the entry, PC_FG_TIMEOUT_MS without a tap goes back to WARN) -> ARM (the final armed tap) ->
  *    GO (pc_fmtguard_take: true once, the format may start) -> OFF. A session starts only for a card whose last mount failed with "gpt" or
  *    "nofs", while it is not mounted and the USB drive mode is not on (pc_fmt_entry_allowed). Back anywhere: OFF (nothing formats).
  *  - the plan: what the card becomes (MBR, one partition aligned to the SD erase block; FAT16 up to 2 GiB, FAT32 up to 32 GiB, exFAT above, with the

@@ -230,3 +230,14 @@ Known limits: a VGM / VGZ larger than what PSRAM can give in one block (about 13
 - `cardcheck.c`：每次掛卡（開機、5 秒重試掛上、格式化後）在核心 0 背景跑，這張卡約 15–30 ms。補建缺少的 `_player/`、`config/`、`logs/`、`sleep/`（建不了＝卡可能防寫）；檢查 `wifi.txt`（沿用 `pc_kv` 與 `wifi set` 的長度規則）、`radio.txt`（逐行用 `pc_radio_parse`，且必須是 http(s)；超過 40 台、超過 16383 位元組）、場景包（`pc_zip_lookup` 只讀 zip 目錄，找 `default_scenes.json`；沒有場景包不算問題）、YM2608 ROM 大小。結果進 `events`（`card: …`）、`st` 的 `cc`、`cardcheck` 指令；控制頁的頁首橫幅、「設定 › 記憶卡」的「卡片內容檢查」與「再檢查一次」、設定列表、事件記錄都以三種語言顯示。
 - 板上實測：正常卡 0 個問題；放入壞的 `wifi.txt`（空 ssid、3 字元密碼）、`radio.txt`（一行沒有 `|`、一行 `ftp://`）、100 位元組的 ROM → 3 個問題、`cc:3`、事件各一條；刪掉後 `cardcheck run` → 0。場景包損壞的分支沒在板上製造（不想覆蓋 695 MB 的真檔），只有網頁端的文字測試。
 - 順手：卡上的 `.stfolder/`（Syncthing 標記）已刪除。
+
+## 2026-12-03 診斷頁「主機狀態」（主人：放在診斷頁）
+- 韌體 `sys`（唯讀，BLE 可用）：一行 JSON，補上 `st` 沒有的：韌體版本、開機時間、上次重新啟動原因（`esp_reset_reason`）、安全模式、內部 RAM 可用／最低／最大區塊、PSRAM、韌體映像與分割區大小（`esp_image_get_metadata`，只讀一次）、NVS 用量、DAC 名稱與取樣率範圍、藍牙模式／耳機位址／編碼／速率、手機、Auracast。板上實測：`imem 165879 imin 100836 ibig 65536`、`app 5116368 / apart 15728640`、`nvs 113/756`、CX31993 `8000–384000 Hz 16 bit`。
+- 控制頁「設定 › 診斷」最上面一張「主機狀態」卡片（`web/src/js/lib/health.js`，純函式、有測試）：只在該頁開著、已連線、頁面可見時每 5 秒以安靜指令查一次；結合 `st` 與記憶卡頁的資料。標色：上次重新啟動是當機／看門狗／電壓不足 → 注意；安全模式 → 異常；耳機模式下沒有任何輸出 → 注意（喇叭模式不提示）；記憶體最低曾低於 32 KB 或最大區塊低於 16 KB → 注意，低於 16 KB → 異常；韌體空間 > 90%、NVS > 85% → 注意；卡片內容問題 → 注意。`?demo&nodac=1&reset=brownout&cc=1` 可預覽有問題的樣子。以無頭 Chrome 截圖檢查過繁中與英文版面。**真手機 Web Bluetooth 上沒看過**。
+
+## 2026-12-03 文件三語化（主人：README 拆檔、英文為主、支援繁中與簡中；發布說明三語；程式碼註解英文）
+- `README.md`（英文）、`README.zh-TW.md`、`README.zh-CN.md` 只放簡介、快速開始、文件目錄與狀態；內容拆到 `docs/{en,zh-TW,zh-CN}/` 的 `setup.md`、`features.md`、`limits.md`、`security.md`、`building.md`，每頁頂端有語言切換。
+  簡中由繁中以 OpenCC（tw2sp）轉換後人工修正用詞（存儲卡、默認、串口、燒錄、構建、許可證、文件…）。順手更正：測過的卡加上 256 GB exFAT、DAC 是選用（可只用藍牙耳機或 Auracast）、移除已刪的場景產生器、場景的已知限制、版本不再寫死。
+- 發布說明（`tools/release.py`）：英文主體，加上繁中與簡中的簡介與燒錄步驟；「What's new · 更新內容」取自 `docs/changes/<版本>.md`（三語寫在同一檔，沒有該檔就省略這節）；第三方清單補上 `espressif/cjson`。
+- 程式碼註解裡的中文詞改成英文（約 40 處，多是 JukeDial 介面名稱）；剩下的中文是資料（音效名稱與說明、雜訊名稱、`TZ()` 字面值、自動產生的 `pc_i18n_data.c`、網頁示範資料），不是註解。
+- 控制頁與燒錄頁原本就是英文／繁中／簡中，`npm run check` 會檢查每個字串三語都有。

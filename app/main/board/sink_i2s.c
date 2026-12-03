@@ -8,7 +8,7 @@
  *
  * Selection: `out i2s` chooses it explicitly (when present); `out auto` takes it after the USB DAC and before Bluetooth (auto_rank 20 against the DAC's 10
  * and Bluetooth's 30 in player.c). Volume is software, in the player, per output: this sink only receives finished samples; its own volume is stored under "vol_i2s".
- * Checklist: docs/porting.md "新增 I2S DAC". */
+ * Checklist: docs/porting.md, section "Adding an I2S DAC". */
 #include "sdkconfig.h"
 #if CONFIG_NSN_SINK_I2S
 

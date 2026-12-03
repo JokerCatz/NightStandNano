@@ -1,0 +1,57 @@
+# Features
+
+**English** · [繁體中文](../zh-TW/features.md) · [简体中文](../zh-CN/features.md) · [back to README](../../README.md)
+
+**Sources**
+- TF card (FAT32, exFAT): mp3 flac wav aiff m4a aac ogg opus mpc tta adx vag brstm; whole folders play in a row, a `.zip` counts as a folder.
+- Chip music: GME (nsf nsfe gbs gym hes kss sap spc ay vgm vgz); FM chips (ymfm plus two MAME-derived cores, `components/fmvgm`: vgm / vgz with YM2151, YM2203, YM2608,
+  YM2610 / B, YM2612, AY8910, SN76489, OKIM6295, one or two of each, spread over both cores by a load table; s98 v0–v3); tracker modules (libxmp: mod xm s3m it …);
+  AdLib (AdPlug: rad hsc d00 a2m amd sa2 …); sid, ym, ahx / hvl, PICO-8.
+  - YM2610 / YM2608 ADPCM data comes from the VGM data blocks, referenced in place (a big .vgz is unpacked in place, limited by the free PSRAM, at most 24 MB).
+  - The YM2608 rhythm part needs your own `_player/roms/ym2608_adpcm_rom.bin` (8192 bytes; not included or provided here); without it the rhythm is silent.
+  - A file whose sample chip is missing plays the rest when `partial on` (the default). A VGM goes to GME or the FM backend by its header; a file that mixes chips of
+    both, or has a chip neither plays, is refused with the chip's name. A combination too heavy for the current output is skipped with the reason; a lighter output plays it.
+  - **No real YM2151 / YM2203 tunes were available, only synthetic register streams**: timbre and pitch are not verified, only bit-exactness against ymfm on a PC, timing and CPU.
+  - Tested with real files on 2026-11-25: nsf (with VRC6 / VRC7 / N163 / MMC5 / FDS / 5B) gbs hes kss sap sid ay ym ahx hvl vgz mod xm s3m it rad hsc d00 a2m amd sa2, and files inside a zip
+    (the table is at the end of `docs/requirements.md`).
+- Internet radio: http / https, MP3 / AAC / Ogg, ICY titles, `.pls` / `.m3u`, HLS (`.m3u8`: TS / AAC and packed AAC / MP3 segments, live and finished playlists, the master
+  playlist's audio variant picked automatically). fMP4 (CMAF), AC-3 / E-AC-3 and encrypted (AES-128 / SAMPLE-AES) streams are refused with the reason in the status line.
+  The control page can search stations (radio-browser); favourites are kept in `radio.txt` on the card.
+- A phone streaming in over Bluetooth, played to the DAC (speaker mode, SBC / AAC).
+- White noise in 8 colours; scenes (up to 3 looping ambient layers mixed): read straight from sleepmixer's scene pack `_player/sleep/library.muk` on the card
+  (the same file and path as JukeDial, never unpacked; not in this repository).
+
+**Outputs**
+- A USB-C DAC dongle (own UAC2 host, 8–384 kHz).
+- Bluetooth headphones (headphone mode, LDAC / AAC / SBC); the last device is remembered and reconnected.
+- A2DP has one role at a time: sink (phone → box) or source (box → headphones), switched with `bt mode`; relaying phone → box → headphones is not possible.
+- Auracast broadcast (`out cast`): LE Audio broadcast named "NightStand Nano", LC3 48 kHz stereo, any number of Auracast headphones can listen. It excludes the
+  Bluetooth headphone output; Wi-Fi and the BLE control keep working. The first start drops the BLE control for about 0.3 s (the page reconnects); the memory
+  LE Audio takes is freed only by a restart.
+
+**Playback**
+- Modes: folder loop, shuffle, repeat one, stop at the end; gapless.
+- Resume: the position is stored on stop (in NVS, kept across restarts); `resume` continues from it.
+- Sleep timer (fades out in the last 30 s); `bedtime`: noise or a scene + a timer + night mode; night mode can follow a daily schedule.
+- An effects chain (a dozen: equalizer, loudness, bass, compressor, limiter, crossfeed, …). Optional: heavy effects pause during LDAC or Auracast, and when core 1
+  is overloaded for 2 s in a row.
+- Tags (title / artist / album) and ReplayGain; lyrics (a `.lrc` with the same name, timed by the web page).
+- A volume per output, a volume limit, a soft start.
+
+**Control**
+- Only over Bluetooth LE (GATT): the Web Bluetooth control page (`web/`), plus the UART serial console (development and setup). Two physical controls as well:
+  the buttons of Bluetooth headphones (AVRCP) and the inline remote of wired headphones on the DAC (up to three buttons, four gestures each, actions can be changed).
+  Wi-Fi is only for radio and the clock, never for control.
+- The control page: English / Traditional Chinese / Simplified Chinese, follows the system's light or dark theme, phone and desktop layouts, reconnects by itself;
+  visuals (spectrum, waterfall, night drive, cassette, from [tunetap](https://github.com/JokerCatz/tunetap)). Add `?demo` to the address to try it without a box.
+- "The box" at the top of Settings › Diagnostics: firmware version, uptime, why it last restarted, DAC / Bluetooth / Auracast, the memory card, memory,
+  firmware space and settings storage; problems are coloured.
+- Command list: [`docs/commands.md`](../commands.md) (Traditional Chinese).
+
+**Other**
+- Crashes are logged to `_player/logs/crash.txt` on the card; crashing within 60 s of boot 3 times in a row starts safe mode.
+- The TF card and LED pins can be set (stored in the board's NVS, no rebuild). The ESP32-S31's SDMMC has fixed pins; a card slot you wire yourself must use SPI mode
+  (`hw sd spi …`). See [`docs/porting.md`](../porting.md) (Traditional Chinese).
+- A TF card speed test. A card that answers but whose file system cannot be read can be formatted (three steps, two confirmation codes; a readable card can never be formatted, from any interface).
+- Not supported for radio: HLS fMP4 / CMAF segments, AC-3 / E-AC-3, encrypted streams, raw TS streams (status texts `HLS: fMP4 not supported`, `HLS: encrypted`, `HLS: unsupported audio`, …).
+- Decided against: alarms, OTA (reflash instead), waveform and phase visuals, phone → box → headphones relay, Auracast listening (broadcast only), video, instrument modes, games.

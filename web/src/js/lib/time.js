@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // NightStand Nano: the clock of the box. An ES module (the pure helpers are unit-tested under node);
-// mount() builds the 時間 page.
+// mount() builds the Time page.
 //
 // Box commands used (see the firmware's cmd.c):
 //   time                      -> time <unix s> <local ISO 8601 with offset> src=none|client|ntp tz="<POSIX TZ>"

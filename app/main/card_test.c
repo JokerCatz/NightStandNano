@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-/* 記憶卡診斷: the service, see card_test.h. The state is PSRAM (EXT_RAM_BSS_ATTR): no internal RAM. */
+/* Card diagnostics: the service, see card_test.h. The state is PSRAM (EXT_RAM_BSS_ATTR): no internal RAM. */
 #include "card_test.h"
 #include <errno.h>
 #include <stdio.h>

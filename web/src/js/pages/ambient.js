@@ -18,7 +18,7 @@ export async function loadScenes() {
   if (!ul.children.length) ul.appendChild(emptyLi("scenes.none"));
 }
 
-// "N <English>|<繁中>" from the scene pack: the Chinese name in either Chinese (the pack has only the zh-TW one), the English one otherwise
+// "N <English>|<Traditional Chinese>" from the scene pack: the Chinese name in either Chinese (the pack has only the zh-TW one), the English one otherwise
 function sceneName(li) { return I18N.lang() !== "en" && li.dataset.zh ? li.dataset.zh : li.dataset.en; }
 
 export function initAmbient() {

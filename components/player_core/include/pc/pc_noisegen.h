@@ -19,7 +19,7 @@ typedef struct {
 typedef struct { int color; pc_noise_ch_t ch[2]; } pc_noisegen_t;
 void pc_noisegen_start(pc_noisegen_t *g, int color);                /* resets: the same colour replays the same samples */
 void pc_noisegen_render(pc_noisegen_t *g, float *stereo, int frames);   /* interleaved, [-1, 1] */
-const char *pc_noise_name(int color, int zh);                       /* "Pink Noise" / "粉紅噪音" */
+const char *pc_noise_name(int color, int zh);                       /* "Pink Noise" (English) or the Chinese name */
 #ifdef __cplusplus
 }
 #endif

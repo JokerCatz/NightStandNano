@@ -29,7 +29,7 @@
  * value travels, and a block for an app that is on is posted only when no earlier block of that app is still waiting in the mailbox
  * (at most one pending + one installed block per app, however fast a REBUILD value is turned).
  * Blocks are allocated on enable from PSRAM only (heap_caps_malloc with MALLOC_CAP_SPIRAM, no internal fallback): a failed allocation leaves
- * the app dim with the reason "記憶體不足", the stored "on" stays. */
+ * the app dim with the reason "Out of memory", the stored "on" stays. */
 
 #define SAVE_AFTER_US 3000000
 #define KV_MAX 160                         /* pairs: the registry writes <= 128 (host test) */
@@ -41,7 +41,7 @@ typedef struct {
     pc_fxstate_t st;                       /* the values (the truth; the chain follows) */
     pc_fxstate_t tmp;                      /* an import's result before it is applied */
     char unsup[8][40];  int nunsup;        /* the reports of the last import */
-    uint64_t dirty[PC_FXAPP_MAX];          /* bit p: parameter p must still be posted as a SET; DIRTY_MIX: the chain-level 濃度 */
+    uint64_t dirty[PC_FXAPP_MAX];          /* bit p: parameter p must still be posted as a SET; DIRTY_MIX: the chain-level mix (dry/wet) */
     void *pend[PC_FXAPP_MAX];              /* a block made and not yet posted (the mailbox was full) */
     uint32_t swap_seq[PC_FXAPP_MAX];       /* nposts after the last SWAP of the app: it is still in the mailbox until the chain has taken that many */
     bool posted[PC_FXAPP_MAX];             /* the chain was given a SWAP and no OFF since */
@@ -237,7 +237,7 @@ static void put_on(int i, bool on)
     ctx_t *x = s_x;
     if (x->st.on[i] == on) return;
     x->st.on[i] = on;
-    if (on) x->fail[i] = false;                             /* a tap on 開 tries the allocation again */
+    if (on) x->fail[i] = false;                             /* switching it on again tries the allocation again */
 }
 
 float fx_get(int i, int p)

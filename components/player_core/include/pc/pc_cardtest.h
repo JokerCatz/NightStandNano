@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/* 記憶卡診斷 (cardtest, owner 2026-11-20): the pure half. No RTOS, no BSP, no LVGL.
+/* Card diagnostics (cardtest, owner 2026-11-20): the pure half. No RTOS, no BSP, no LVGL.
  *  - MB/s arithmetic (1 MB = 1,000,000 bytes, as card makers count; rates are carried as MB/s x 100)
  *  - the verdict table: which formats a measured 16 KB read speed can feed
  *  - the fixed pseudo-random pattern of the file write test (position-independent: any chunking writes / checks the same bytes) */
@@ -33,7 +33,7 @@ uint32_t pc_ct_stream_bps(const pc_ct_fmt_t *f);             /* the stream's wor
 uint32_t pc_ct_need_x100(const pc_ct_fmt_t *f);              /* what the card must read: MB/s x 100, rounded up */
 pc_ct_grade_t pc_ct_grade(uint32_t speed_x100, const pc_ct_fmt_t *f);
 
-/* the ladder (天梯): the formats sorted by what they need, heaviest first, with TWO marker rows (the raw read and the file read-back are separate scores, never merged),
+/* the ladder: the formats sorted by what they need, heaviest first, with TWO marker rows (the raw read and the file read-back are separate scores, never merged),
  * each at its own place: a marker sits above the first format whose need is at most its speed. A mode without a result has speed 0: its marker is at the bottom
  * ("not tested"), raw before file. The formats' grades follow the file read-back marker when it has a result (closest to real playback), else the raw one
  * (PC_CT_NO for all and unmarked when neither has a result; see pc_ct_follow). Always pc_ct_format_count() + 2 rungs; returns that count (0 when max is smaller).

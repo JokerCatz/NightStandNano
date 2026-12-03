@@ -25,12 +25,12 @@ typedef struct {
 } pc_fxparam_t;
 typedef enum { PC_FXC_LIGHT, PC_FXC_HEAVY } pc_fxclass_t;
 typedef enum { PC_FXFAM_GAIN, PC_FXFAM_STEREO, PC_FXFAM_TONE, PC_FXFAM_TUBE, PC_FXFAM_DYN, PC_FXFAM_REVERB, PC_FXFAM_LIMIT } pc_fxfam_t;
-enum { PC_FXA_MIX = 1 /* the chain's dry/wet: a 濃度 row, TOML `mix` */, PC_FXA_BANDS = 2 /* equalizer rows */, PC_FXA_ALWAYS_LAST = 4,
+enum { PC_FXA_MIX = 1 /* the chain's dry/wet: a "mix" row, TOML `mix` */, PC_FXA_BANDS = 2 /* equalizer rows */, PC_FXA_ALWAYS_LAST = 4,
        PC_FXA_WIRED_ONLY = 8 /* runs only with no mode bit at all: wired, mains, <= 48 kHz (owner 2026-11-14); the page and list row say why */ };
 typedef struct pc_fxapp {
     const char *id;                      /* chipchill kind where one exists ("compressor"); ports: "tube", "velvet_widener", "velvet_room" */
     const char *zh, *en;                 /* list row and page title */
-    const char *desc_zh, *desc_en;       /* 說明: what it does to the sound, when to use it (plain words, no device words) */
+    const char *desc_zh, *desc_en;       /* description: what it does to the sound, when to use it (plain words, no device words) */
     uint8_t fam, cls, flags;             /* cls: provisional until the board bench (§11) sets it */
     uint8_t nparam;  const pc_fxparam_t *param;
     size_t (*state_size)(uint32_t rate, const float *v);        /* one block incl. delay lines; LVGL task */
@@ -45,7 +45,7 @@ typedef struct pc_fxapp {
 int pc_fxapps(const pc_fxapp_t *const **out);                  /* the chain order: THE one const table (pc_fxchain.c) */
 int pc_fxapp_find(const char *id);                             /* index or -1 (import mapping, kv keys) */
 float pc_fxparam_step(const pc_fxparam_t *p, float v, int detents, bool from_tap);   /* bounded; tap at hi wraps to lo (ui_axis_step's rule, §6.3) */
-int  pc_fxparam_text(const pc_fxparam_t *p, float v, bool zh, char *b, size_t n);    /* "−3.5 dB", "1.2 kHz", "40 %", "2.5:1", "開" */
+int  pc_fxparam_text(const pc_fxparam_t *p, float v, bool zh, char *b, size_t n);    /* "−3.5 dB", "1.2 kHz", "40 %", "2.5:1", "on" (zh: 開) */
 /* ---- end of §2's block ---- */
 
 /* Notes on the contract (T1's calls, binding for the ports):
@@ -60,7 +60,7 @@ int  pc_fxparam_text(const pc_fxparam_t *p, float v, bool zh, char *b, size_t n)
  * - Text: linear values with the step's decimals (PCT as x100, no decimals); LOG values with 3 significant
  *   digits, trailing zeros dropped; Hz >= 1000 as kHz; ASCII '-'. Returns the length snprintf would give. */
 #define PC_FXAPP_MAX 14                                        /* order-table entries with every port (velvet_room incl.) */
-extern const pc_fxparam_t pc_fxapp_mix_param;                  /* the chain-level 濃度 of PC_FXA_MIX apps: id "mix", 0..1, step 0.05, def 1 */
+extern const pc_fxparam_t pc_fxapp_mix_param;                  /* the chain-level mix (dry/wet) of PC_FXA_MIX apps: id "mix", 0..1, step 0.05, def 1 */
 
 /* gains that move linearly over one block (the next process() call) instead of jumping */
 typedef struct { float cur, tgt; } pc_fx_ramp_t;
@@ -75,7 +75,7 @@ int pc_fx_bench_block(uint32_t rate);                             /* fxbench: fr
 uint8_t pc_fx_rate_mode(uint32_t rate);                           /* the rate bits: > 96000 -> HIRES | HIRES2, > 48000 -> HIRES, else 0 */
 bool pc_fx_allowed(pc_fxclass_t cls, uint8_t mode_bits);          /* the one table below (by class) */
 bool pc_fx_app_allowed(const pc_fxapp_t *ap, uint8_t mode_bits);   /* what the chain and the list ask: the class rule plus the per-app re-allow (H27: the limiter runs under HIRES2) */
-const char *pc_fx_mode_why(uint8_t mode_bits, bool zh);           /* "aptX 編碼需要 CPU" ... first reason that suspends heavy */
+const char *pc_fx_mode_why(uint8_t mode_bits, bool zh);           /* "aptX encoding needs the CPU" ... first reason that suspends heavy */
 const char *pc_fx_app_why(const pc_fxapp_t *ap, uint8_t mode_bits, bool zh);   /* the reason this app is not allowed now (the class reason, or "wired playback only" for PC_FXA_WIRED_ONLY); NULL when none */
 
 /* The registry entries, one per app (defined in the family files). Only pc_fxchain.c's order table names them;

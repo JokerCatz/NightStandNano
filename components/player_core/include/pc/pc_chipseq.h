@@ -16,7 +16,7 @@ bool pc_chip_supported_ext(const char *name);          /* .nsf .nsfe .gbs .gym .
 bool pc_xmp_ext(const char *ext);                      /* a tracker module extension with its dot (".mod", ".stm", ".okt", any case) libxmp plays (components/libxmp); the ones OPL music also uses (.imf .dtm .ims) belong to pc_opl_ext */
 bool pc_opl_ext(const char *ext);                      /* a DOS AdLib / OPL music extension with its dot (".rad", any case) AdPlug plays: not .mid .raw .m (too generic), not .vgm (GME) */
 /* Format tiers (owner 2026-11-18). One table in pc_chipseq.c has a cell per backend per suffix: PC_TIER_NONE (the backend does not take it), STABLE, EXPERIMENTAL.
- * The setting 實驗性格式 (default off) is read through the source the app registers (pc_tier_set_source; none = off). */
+ * The setting "experimental formats" (default off) is read through the source the app registers (pc_tier_set_source; none = off). */
 enum { PC_TIER_NONE = 0, PC_TIER_STABLE = 1, PC_TIER_EXPERIMENTAL = 2 };
 void pc_tier_set_source(bool (*experimental_on)(void));
 bool pc_tier_experimental_on(void);

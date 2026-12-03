@@ -99,7 +99,7 @@ async function afterConnect() {
 function onDisconnected() {
   clearInterval(pollTimer); app.chCmd = null; evtBuf = ""; dropCommands();
   if (app.link === "reconnecting") return;                       // a failed attempt of the loop below: it carries on by itself
-  if (app.userDisc || app.link === "off") { endLink(); return; }     // the 中斷 button
+  if (app.userDisc || app.link === "off") { endLink(); return; }     // the Disconnect button
   app.link = "reconnecting"; app.target.fill(0); setLinkUI();        // the box dropped the link, went out of range or rebooted
   reconnectLoop();
 }
