@@ -104,6 +104,7 @@ export function startDemo() {
   // the memory card: ?demo&card=bad|none starts without a readable card (a successful demo format makes it ok). `cardtest` runs ~6 s with
   // moving percentages; the demo box is slower than the sample so the ladder shows a "marginal" and a "slow" row. ?demo&refuse=<reason> makes
   // `cardtest raw|file` refuse, ?demo&testfail=<reason> makes a run fail. `cardfmt`: three steps with two random codes, 30 s each.
+  const BOOT = Date.now();   // `sys`: uptime; ?demo&nodac=1 without the USB DAC, ?demo&reset=panic after a crash
   // ?demo&cc=1: the content check finds two things to fix (cardcheck.c wording)
   const CC_DEMO = q.get("cc") ? ["wifi wifi.txt has no ssid= line", "radio radio.txt: 2 bad line(s), first 4"] : [];
   let cardSt = q.get("card") === "bad" ? "bad" : q.get("card") === "none" ? "none" : "ok", cardName = "SL16G", cardFs = "FAT32";
@@ -308,6 +309,10 @@ export function startDemo() {
       return [JSON.stringify(fake)];
     }
     if (cmd === "card") return cardReply();
+    if (cmd === "sys") return [JSON.stringify({ sys: 1, ver: "0.2.1-demo", up: Math.floor((Date.now() - BOOT) / 1000) + 3 * 3600 + 720, reset: q.get("reset") || "poweron", safe: 0,
+      imem: 158000, imin: 101000, ibig: 65536, pfree: 16400000, ptot: 16662608, app: 5116368, apart: 15728640, nvs: [113, 756],
+      dac: q.get("nodac") ? null : { name: "CX31993+97220 hifi audio", vid: 1739, pid: 5524, rmin: 8000, rmax: 384000, bits: 16, ch: 2 },
+      btmode: "headphones", bt: null, phone: 0, cast: 0 })];
     if (cmd === "cardtest" || cmd.startsWith("cardtest ")) return ctReply(cmd);
     if (cmd === "cardfmt" || cmd.startsWith("cardfmt ")) return cfReply(cmd);
     if (cmd === "cardcheck run") return cardSt === "ok" ? ["cardcheck: started"] : ["cardcheck: refused no card"];

@@ -41,6 +41,11 @@
 #include "fmglue.h"
 #include "sink.h"
 #include "esp_app_desc.h"
+#include "esp_ota_ops.h"
+#include "esp_image_format.h"
+#include "esp_system.h"
+#include "nvs.h"
+#include "crashlog.h"
 
 typedef struct {
     nsn_out_t out;
@@ -833,7 +838,7 @@ static void h_card(o_t *o, char *args)
     char b[200]; nsn_card_line(b, sizeof b); say(o, "%s", b);
 }
 
-/* cardtest: the card speed test (JukeDial's 記憶卡診斷). Nothing on the card is changed except the one temporary file of `file` (written, read back, removed)
+/* cardtest: the card speed test (JukeDial's card diagnostics). Nothing on the card is changed except the one temporary file of `file` (written, read back, removed)
  * and _player/cardtest.txt (the latest results per card).
  *   cardtest raw|file   ->  "cardtest: started raw|file"  or  "cardtest: refused <reason>"   (reason: no card, card unreadable, already running, formatting,
  *                           small (card under 64 MB), nospace (file test needs 8 MB free), io, nomem)
@@ -858,6 +863,60 @@ static void h_cardtest(o_t *o, char *args)
     if (strcmp(args, "raw") && strcmp(args, "file")) { say(o, "?"); return; }
     const char *why = nsn_cardtest_start(args);
     if (why) say(o, "cardtest: refused %s", why); else say(o, "cardtest: started %s", args);
+}
+
+/* sys: the box's health in one JSON line, for the diagnostics page (read only; what `st` does not carry). Fields:
+ *   ver up(s) reset(poweron|sw|panic|int_wdt|task_wdt|wdt|brownout|deepsleep|ext|sdio|usb|jtag|efuse|pwr_glitch|cpu_lockup|unknown) safe(0|1)
+ *   imem imin ibig (internal RAM free / lowest since boot / largest block)  pfree ptot (PSRAM free / total)
+ *   app apart (bytes of the running app image / its partition)  nvs:[used,total] (entries)
+ *   dac:{name,vid,pid,rmin,rmax,bits,ch} or null   btmode(headphones|speaker)  bt:{addr,codec,rate,stream} or null  phone(0|1)  cast(0|1) */
+static const char *reset_word(esp_reset_reason_t r)
+{
+    switch (r) {
+    case ESP_RST_POWERON: return "poweron";   case ESP_RST_EXT: return "ext";        case ESP_RST_SW: return "sw";
+    case ESP_RST_PANIC: return "panic";       case ESP_RST_INT_WDT: return "int_wdt"; case ESP_RST_TASK_WDT: return "task_wdt";
+    case ESP_RST_WDT: return "wdt";           case ESP_RST_DEEPSLEEP: return "deepsleep"; case ESP_RST_BROWNOUT: return "brownout";
+    case ESP_RST_SDIO: return "sdio";         case ESP_RST_USB: return "usb";        case ESP_RST_JTAG: return "jtag";
+    case ESP_RST_EFUSE: return "efuse";       case ESP_RST_PWR_GLITCH: return "pwr_glitch"; case ESP_RST_CPU_LOCKUP: return "cpu_lockup";
+    default: return "unknown";
+    }
+}
+static void h_sys(o_t *o, char *args)
+{
+    static uint32_t app_len, app_part;                        /* the image does not change while it runs: read its length once */
+    if (!app_part) {
+        const esp_partition_t *p = esp_ota_get_running_partition();
+        if (p) {
+            app_part = p->size;
+            esp_partition_pos_t pos = { .offset = p->address, .size = p->size };
+            esp_image_metadata_t md;
+            if (esp_image_get_metadata(&pos, &md) == ESP_OK) app_len = md.image_len;
+        }
+    }
+    nvs_stats_t ns = { 0 };
+    nvs_get_stats(NULL, &ns);
+    char dac[160] = "null", bt[96] = "null", name[64];
+    nsn_uac_info_t u; nsn_uac_info(&u);
+    if (u.present) {
+        json_esc(name, sizeof name, u.product);
+        snprintf(dac, sizeof dac, "{\"name\":\"%s\",\"vid\":%u,\"pid\":%u,\"rmin\":%lu,\"rmax\":%lu,\"bits\":%u,\"ch\":%u}",
+                 name, u.vid, u.pid, (unsigned long)u.rate_min, (unsigned long)u.rate_max, u.bits, u.channels);
+    }
+    if (nsn_bt_connected()) {
+        uint8_t a[6]; nsn_bt_peer(a);
+        const char *c = nsn_bt_codec_name();
+        snprintf(bt, sizeof bt, "{\"addr\":\"%02x:%02x:%02x:%02x:%02x:%02x\",\"codec\":\"%s\",\"rate\":%lu,\"stream\":%d}",
+                 a[0], a[1], a[2], a[3], a[4], a[5], c ? c : "", (unsigned long)nsn_bt_rate(), nsn_bt_streaming() ? 1 : 0);
+    }
+    char ver[40]; json_esc(ver, sizeof ver, esp_app_get_description()->version);
+    say(o, "{\"sys\":1,\"ver\":\"%s\",\"up\":%lld,\"reset\":\"%s\",\"safe\":%d,\"imem\":%u,\"imin\":%u,\"ibig\":%u,\"pfree\":%u,\"ptot\":%u,"
+           "\"app\":%lu,\"apart\":%lu,\"nvs\":[%u,%u],\"dac\":%s,\"btmode\":\"%s\",\"bt\":%s,\"phone\":%d,\"cast\":%d}",
+        ver, (long long)(esp_timer_get_time() / 1000000), reset_word(esp_reset_reason()), nsn_crash_safe_mode() ? 1 : 0,
+        (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
+        (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
+        (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM), (unsigned)heap_caps_get_total_size(MALLOC_CAP_SPIRAM),
+        (unsigned long)app_len, (unsigned long)app_part, (unsigned)ns.used_entries, (unsigned)ns.total_entries,
+        dac, nsn_bt_mode() == NSN_BT_HEADPHONES ? "headphones" : "speaker", bt, nsn_bt_in_connected() ? 1 : 0, nsn_cast_on() ? 1 : 0);
 }
 
 /* cardcheck: the card content check (cardcheck.h)
@@ -928,6 +987,7 @@ typedef struct {
 static const cmd_t k_cmds[] = {
     { "reboot",  h_reboot,  true  },
     { "st",      h_st,      false },
+    { "sys",     h_sys,     false },     /* read only: health for the diagnostics page */
     { "putx",    h_putx,    true  },
     { "putx!",   h_putxf,   true  },
     { "play",    h_play,    false },

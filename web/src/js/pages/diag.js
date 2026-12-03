@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // #/settings/diag: status line, sparklines of CPU load and free memory (the last 2 minutes, kept in memory only), build stamp, log.
-import { app, $, on, t, setRaw } from "../core/app.js";
+import { app, $, on, t, setRaw, setT } from "../core/app.js";
+import { sendQuiet } from "../core/link.js";
+import { parseSys, healthRows } from "../lib/health.js";
 import { EQ } from "../lib/eq.js";
 import { KEY_ACTS } from "./keys.js";
 import { describeEvent, skipView } from "../lib/events.js";
@@ -32,6 +34,25 @@ function renderSys() {
   setRaw($("sysv"), t("sys.line", { wifi: t(state.wifi ? "sys.wifiOn" : "sys.wifiOff"), kb: Math.round(state.mem / 1024), n: state.und }) + cpu);
 }
 
+// ---- the box's health: `sys` (quiet) every 5 s while this page is open, visible and connected, with st and the card page's facts ----
+let SYS = null, sysBusy = false;
+function renderHost() {
+  const box = $("hostBox"); box.textContent = "";
+  const rows = app.link === "on" ? healthRows(SYS, app.state, app.ui.card && app.ui.card.info()) : [];
+  if (!rows.length) { const s = document.createElement("span"); s.className = "mut"; setT(s, app.link === "on" ? "card.checking" : "card.wait"); box.append(s); return; }
+  for (const r of rows) {
+    const d = document.createElement("div"), k = document.createElement("span"), v = document.createElement("span");
+    d.className = "kv"; k.className = "mut"; v.className = "kvv" + (r.level ? " " + r.level : "");
+    setT(k, r.k); if (Array.isArray(r.v)) setT(v, r.v[0], r.v[1]); else v.textContent = r.v;
+    d.append(k, v); box.append(d);
+  }
+}
+async function pollSys() {
+  if (app.route !== "settings/diag" || app.link !== "on" || document.hidden || app.scanBusy || sysBusy) return;
+  sysBusy = true;
+  try { const s = parseSys(await sendQuiet("sys")); if (s) SYS = s; } finally { sysBusy = false; renderHost(); }
+}
+
 // ---- recent events: `events` / `events <seq>`, polled every 3 s while this page is open, visible and connected; quiet (not in the log pane) ----
 const pad = n => String(n).padStart(2, "0");
 const clock = ms => { const d = new Date(ms); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); };
@@ -61,13 +82,17 @@ export function initDiag() {
   $("evRefresh").onclick = () => pollEvents(true);
   $("evClear").onclick = () => { EV.list.length = 0; renderEvents(); };
   setInterval(pollEvents, 3000);
+  setInterval(pollSys, 5000);
+  on("route", key => { if (key === "settings/diag") pollSys(); });
+  on("lang", renderHost);
+  on("linkoff", () => { SYS = null; renderHost(); });
   on("events", renderEvents);   // also after a fetch made for the Music page
   on("route", key => { if (key === "settings/diag") pollEvents(true); });
   on("lang", renderEvents);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) pollEvents(true); });
   renderEvents();
   $("buildStamp").textContent = BUILD;
-  on("status", state => { pushHist(state); renderSys(); drawSparks(); });
+  on("status", state => { pushHist(state); renderSys(); drawSparks(); if (app.route === "settings/diag") renderHost(); });
   on("lang", renderSys);
   window.addEventListener("resize", drawSparks);
   if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawSparks);

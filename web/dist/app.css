@@ -1684,6 +1684,13 @@ div.warnbox {
   color: var(--mut);
   font-size: .85rem;
 }
+.kvv.warn {
+  color: var(--amb);
+}
+.kvv.bad {
+  color: var(--bad);
+  font-weight: 600;
+}
 .kvv .pins {
   font-variant-numeric: tabular-nums;
   font-size: .9rem;

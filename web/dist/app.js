@@ -180,6 +180,56 @@
         "fx.p.mix": { en: "Mix", "zh-TW": "\u6FC3\u5EA6", "zh-CN": "\u6DF7\u5408" },
         "viz.unavailable": { en: "This visual couldn't be loaded.", "zh-TW": "\u9019\u500B\u8996\u89BA\u6548\u679C\u7121\u6CD5\u8F09\u5165\u3002", "zh-CN": "\u8FD9\u4E2A\u89C6\u89C9\u6548\u679C\u65E0\u6CD5\u52A0\u8F7D\u3002" },
         "viz.needHttp": { en: "The visualizer needs this page to be opened over http (not as a file).", "zh-TW": "\u8996\u89BA\u6548\u679C\u9700\u8981\u7528 http \u958B\u555F\u9019\u500B\u9801\u9762\uFF08\u4E0D\u80FD\u76F4\u63A5\u958B\u6A94\u6848\uFF09\u3002", "zh-CN": "\u89C6\u89C9\u6548\u679C\u9700\u8981\u901A\u8FC7 http \u6253\u5F00\u8FD9\u4E2A\u9875\u9762\uFF08\u4E0D\u80FD\u76F4\u63A5\u6253\u5F00\u6587\u4EF6\uFF09\u3002" },
+        "hl.title": { en: "The box", "zh-TW": "\u4E3B\u6A5F\u72C0\u614B", "zh-CN": "\u4E3B\u673A\u72B6\u6001" },
+        "hl.fw": { en: "Firmware", "zh-TW": "\u97CC\u9AD4", "zh-CN": "\u56FA\u4EF6" },
+        "hl.fw.v": { en: "{v} \xB7 running {up}", "zh-TW": "{v}\u30FB\u5DF2\u958B\u6A5F {up}", "zh-CN": "{v}\u30FB\u5DF2\u5F00\u673A {up}" },
+        "hl.up.d": { en: "{d} d {h} h", "zh-TW": "{d} \u5929 {h} \u5C0F\u6642", "zh-CN": "{d} \u5929 {h} \u5C0F\u65F6" },
+        "hl.up.h": { en: "{h} h {m} min", "zh-TW": "{h} \u5C0F\u6642 {m} \u5206", "zh-CN": "{h} \u5C0F\u65F6 {m} \u5206" },
+        "hl.up.m": { en: "{m} min", "zh-TW": "{m} \u5206\u9418", "zh-CN": "{m} \u5206\u949F" },
+        "hl.reset": { en: "Last restart", "zh-TW": "\u4E0A\u6B21\u91CD\u65B0\u555F\u52D5", "zh-CN": "\u4E0A\u6B21\u91CD\u65B0\u542F\u52A8" },
+        "hl.reset.poweron": { en: "Power on", "zh-TW": "\u901A\u96FB", "zh-CN": "\u901A\u7535" },
+        "hl.reset.ext": { en: "Reset pin", "zh-TW": "\u91CD\u8A2D\u8173\u4F4D", "zh-CN": "\u590D\u4F4D\u5F15\u811A" },
+        "hl.reset.sw": { en: "Restarted by the box (a command or an update)", "zh-TW": "\u76D2\u5B50\u81EA\u5DF1\u91CD\u65B0\u555F\u52D5\uFF08\u6307\u4EE4\u6216\u66F4\u65B0\uFF09", "zh-CN": "\u76D2\u5B50\u81EA\u5DF1\u91CD\u65B0\u542F\u52A8\uFF08\u6307\u4EE4\u6216\u66F4\u65B0\uFF09" },
+        "hl.reset.panic": { en: "After a crash (see _player/logs/crash.txt)", "zh-TW": "\u7576\u6A5F\u5F8C\u91CD\u65B0\u555F\u52D5\uFF08\u898B _player/logs/crash.txt\uFF09", "zh-CN": "\u5D29\u6E83\u540E\u91CD\u65B0\u542F\u52A8\uFF08\u89C1 _player/logs/crash.txt\uFF09" },
+        "hl.reset.int_wdt": { en: "Watchdog (the box hung)", "zh-TW": "\u770B\u9580\u72D7\uFF08\u76D2\u5B50\u5361\u4F4F\u4E86\uFF09", "zh-CN": "\u770B\u95E8\u72D7\uFF08\u76D2\u5B50\u5361\u4F4F\u4E86\uFF09" },
+        "hl.reset.task_wdt": { en: "Watchdog (the box hung)", "zh-TW": "\u770B\u9580\u72D7\uFF08\u76D2\u5B50\u5361\u4F4F\u4E86\uFF09", "zh-CN": "\u770B\u95E8\u72D7\uFF08\u76D2\u5B50\u5361\u4F4F\u4E86\uFF09" },
+        "hl.reset.wdt": { en: "Watchdog (the box hung)", "zh-TW": "\u770B\u9580\u72D7\uFF08\u76D2\u5B50\u5361\u4F4F\u4E86\uFF09", "zh-CN": "\u770B\u95E8\u72D7\uFF08\u76D2\u5B50\u5361\u4F4F\u4E86\uFF09" },
+        "hl.reset.cpu_lockup": { en: "CPU lockup", "zh-TW": "CPU \u9396\u6B7B", "zh-CN": "CPU \u9501\u6B7B" },
+        "hl.reset.brownout": { en: "The supply voltage dropped (try another cable or charger)", "zh-TW": "\u96FB\u58D3\u4E0D\u8DB3\uFF08\u63DB\u689D\u7DDA\u6216\u63DB\u500B\u5145\u96FB\u5668\u8A66\u8A66\uFF09", "zh-CN": "\u7535\u538B\u4E0D\u8DB3\uFF08\u6362\u6839\u7EBF\u6216\u6362\u4E2A\u5145\u7535\u5668\u8BD5\u8BD5\uFF09" },
+        "hl.reset.pwr_glitch": { en: "Power glitch", "zh-TW": "\u96FB\u6E90\u7A81\u6CE2", "zh-CN": "\u7535\u6E90\u7A81\u6CE2" },
+        "hl.reset.deepsleep": { en: "Woke from deep sleep", "zh-TW": "\u5F9E\u6DF1\u5EA6\u7761\u7720\u559A\u9192", "zh-CN": "\u4ECE\u6DF1\u5EA6\u7761\u7720\u5524\u9192" },
+        "hl.reset.usb": { en: "USB", "zh-TW": "USB", "zh-CN": "USB" },
+        "hl.reset.jtag": { en: "Debugger", "zh-TW": "\u9664\u932F\u5668", "zh-CN": "\u8C03\u8BD5\u5668" },
+        "hl.reset.sdio": { en: "SDIO", "zh-TW": "SDIO", "zh-CN": "SDIO" },
+        "hl.reset.efuse": { en: "eFuse error", "zh-TW": "eFuse \u932F\u8AA4", "zh-CN": "eFuse \u9519\u8BEF" },
+        "hl.reset.unknown": { en: "Unknown", "zh-TW": "\u4E0D\u660E", "zh-CN": "\u4E0D\u660E" },
+        "hl.safe": { en: "Safe mode", "zh-TW": "\u5B89\u5168\u6A21\u5F0F", "zh-CN": "\u5B89\u5168\u6A21\u5F0F" },
+        "hl.safe.on": { en: "On: it crashed on several boots in a row, so effects and night mode are off", "zh-TW": "\u958B\u555F\u4E2D\uFF1A\u9023\u7E8C\u5E7E\u6B21\u958B\u6A5F\u90FD\u7576\u6A5F\uFF0C\u97F3\u6548\u8207\u591C\u9593\u6A21\u5F0F\u5DF2\u505C\u7528", "zh-CN": "\u5F00\u542F\u4E2D\uFF1A\u8FDE\u7EED\u51E0\u6B21\u5F00\u673A\u90FD\u5D29\u6E83\uFF0C\u97F3\u6548\u4E0E\u591C\u95F4\u6A21\u5F0F\u5DF2\u505C\u7528" },
+        "hl.dac": { en: "USB DAC", "zh-TW": "USB DAC", "zh-CN": "USB DAC" },
+        "hl.dac.on": { en: "{n} \xB7 {rmin}\u2013{r} kHz \xB7 {b}-bit", "zh-TW": "{n}\u30FB{rmin}\u2013{r} kHz\u30FB{b} \u4F4D\u5143", "zh-CN": "{n}\u30FB{rmin}\u2013{r} kHz\u30FB{b} \u4F4D" },
+        "hl.dac.onNoRate": { en: "{n} \xB7 {b}-bit", "zh-TW": "{n}\u30FB{b} \u4F4D\u5143", "zh-CN": "{n}\u30FB{b} \u4F4D" },
+        "hl.dac.none": { en: "Not connected", "zh-TW": "\u6C92\u6709\u63A5", "zh-CN": "\u6CA1\u6709\u63A5" },
+        "hl.bt": { en: "Bluetooth", "zh-TW": "\u85CD\u7259", "zh-CN": "\u84DD\u7259" },
+        "hl.bt.on": { en: "Headphones {a} \xB7 {c} \xB7 {r} kHz", "zh-TW": "\u8033\u6A5F {a}\u30FB{c}\u30FB{r} kHz", "zh-CN": "\u8033\u673A {a}\u30FB{c}\u30FB{r} kHz" },
+        "hl.bt.none": { en: "Headphone mode \xB7 nothing connected", "zh-TW": "\u8033\u6A5F\u6A21\u5F0F\u30FB\u6C92\u6709\u9023\u7DDA", "zh-CN": "\u8033\u673A\u6A21\u5F0F\u30FB\u6CA1\u6709\u8FDE\u63A5" },
+        "hl.bt.phone": { en: "Speaker mode \xB7 a phone is connected", "zh-TW": "\u5587\u53ED\u6A21\u5F0F\u30FB\u624B\u6A5F\u5DF2\u9023\u7DDA", "zh-CN": "\u5587\u53ED\u6A21\u5F0F\u30FB\u624B\u673A\u5DF2\u8FDE\u63A5" },
+        "hl.bt.phoneNone": { en: "Speaker mode \xB7 no phone connected", "zh-TW": "\u5587\u53ED\u6A21\u5F0F\u30FB\u6C92\u6709\u624B\u6A5F\u9023\u7DDA", "zh-CN": "\u5587\u53ED\u6A21\u5F0F\u30FB\u6CA1\u6709\u624B\u673A\u8FDE\u63A5" },
+        "hl.cast": { en: "Auracast", "zh-TW": "Auracast", "zh-CN": "Auracast" },
+        "hl.cast.on": { en: "Broadcasting", "zh-TW": "\u5EE3\u64AD\u4E2D", "zh-CN": "\u5E7F\u64AD\u4E2D" },
+        "hl.cast.off": { en: "Off", "zh-TW": "\u95DC\u9589", "zh-CN": "\u5173\u95ED" },
+        "hl.out": { en: "Output", "zh-TW": "\u8F38\u51FA", "zh-CN": "\u8F93\u51FA" },
+        "hl.out.none": { en: "Nothing to play to: plug in the USB DAC, connect headphones, or start Auracast", "zh-TW": "\u6C92\u6709\u53EF\u64AD\u653E\u7684\u8F38\u51FA\uFF1A\u8ACB\u63A5\u4E0A USB DAC\u3001\u9023\u7DDA\u8033\u6A5F\uFF0C\u6216\u958B\u555F Auracast", "zh-CN": "\u6CA1\u6709\u53EF\u64AD\u653E\u7684\u8F93\u51FA\uFF1A\u8BF7\u63A5\u4E0A USB DAC\u3001\u8FDE\u63A5\u8033\u673A\uFF0C\u6216\u5F00\u542F Auracast" },
+        "hl.card": { en: "Memory card", "zh-TW": "\u8A18\u61B6\u5361", "zh-CN": "\u5B58\u50A8\u5361" },
+        "hl.card.ok": { en: "{fs} \xB7 {f} of {s} GB free", "zh-TW": "{fs}\u30FB\u53EF\u7528 {f} / {s} GB", "zh-CN": "{fs}\u30FB\u53EF\u7528 {f} / {s} GB" },
+        "hl.cc": { en: "Card contents", "zh-TW": "\u5361\u7247\u5167\u5BB9", "zh-CN": "\u5361\u7247\u5185\u5BB9" },
+        "hl.iram": { en: "Internal RAM", "zh-TW": "\u5167\u90E8\u8A18\u61B6\u9AD4", "zh-CN": "\u5185\u90E8\u5185\u5B58" },
+        "hl.iram.v": { en: "{f} KB free \xB7 lowest {m} KB \xB7 largest block {b} KB", "zh-TW": "\u53EF\u7528 {f} KB\u30FB\u6700\u4F4E\u66FE\u5230 {m} KB\u30FB\u6700\u5927\u5340\u584A {b} KB", "zh-CN": "\u53EF\u7528 {f} KB\u30FB\u6700\u4F4E\u66FE\u5230 {m} KB\u30FB\u6700\u5927\u533A\u5757 {b} KB" },
+        "hl.psram": { en: "PSRAM", "zh-TW": "PSRAM", "zh-CN": "PSRAM" },
+        "hl.psram.v": { en: "{f} of {t} MB free", "zh-TW": "\u53EF\u7528 {f} / {t} MB", "zh-CN": "\u53EF\u7528 {f} / {t} MB" },
+        "hl.app": { en: "Firmware space", "zh-TW": "\u97CC\u9AD4\u7A7A\u9593", "zh-CN": "\u56FA\u4EF6\u7A7A\u95F4" },
+        "hl.app.v": { en: "{u} of {t} MB used ({p}%)", "zh-TW": "\u5DF2\u7528 {u} / {t} MB\uFF08{p}%\uFF09", "zh-CN": "\u5DF2\u7528 {u} / {t} MB\uFF08{p}%\uFF09" },
+        "hl.nvs": { en: "Settings storage", "zh-TW": "\u8A2D\u5B9A\u5132\u5B58\u5340", "zh-CN": "\u8BBE\u7F6E\u5B58\u50A8\u533A" },
+        "hl.nvs.v": { en: "{u} of {t} entries used ({p}%)", "zh-TW": "\u5DF2\u7528 {u} / {t} \u7B46\uFF08{p}%\uFF09", "zh-CN": "\u5DF2\u7528 {u} / {t} \u6761\uFF08{p}%\uFF09" },
         "sys.title": { en: "Status", "zh-TW": "\u72C0\u614B", "zh-CN": "\u72B6\u6001" },
         "sys.line": { en: "Wi-Fi {wifi} \xB7 Free memory {kb} KB \xB7 Dropouts {n}", "zh-TW": "Wi-Fi {wifi} \xB7 \u53EF\u7528\u8A18\u61B6\u9AD4 {kb} KB \xB7 \u65B7\u97F3 {n} \u6B21", "zh-CN": "Wi-Fi {wifi} \xB7 \u53EF\u7528\u5185\u5B58 {kb} KB \xB7 \u97F3\u9891\u4E2D\u65AD {n} \u6B21" },
         "sys.wifiOn": { en: "connected", "zh-TW": "\u5DF2\u9023\u7DDA", "zh-CN": "\u5DF2\u8FDE\u63A5" },
@@ -7577,6 +7627,74 @@
     }
   });
 
+  // src/js/lib/health.js
+  function parseSys(lines) {
+    for (const l of lines || []) {
+      if (!/^\{"sys":/.test(l)) continue;
+      try {
+        return JSON.parse(l);
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+  function upParts(s) {
+    s = Math.max(0, Math.floor(s));
+    return { d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60 };
+  }
+  function healthRows(sys, st2, card) {
+    const rows = [];
+    if (!sys) return rows;
+    rows.push({ k: "hl.fw", v: ["hl.fw.v", { v: sys.ver, up: { t: upText(sys.up)[0], p: upText(sys.up)[1] } }] });
+    const rk = "hl.reset." + (sys.reset || "unknown");
+    rows.push({ k: "hl.reset", v: [rk], level: BAD_RESET.has(sys.reset) ? "warn" : "" });
+    if (sys.safe) rows.push({ k: "hl.safe", v: ["hl.safe.on"], level: "bad" });
+    const d4 = sys.dac;
+    rows.push(d4 ? { k: "hl.dac", v: [d4.rmax ? "hl.dac.on" : "hl.dac.onNoRate", { n: d4.name || "USB", r: d4.rmax ? khz2(d4.rmax) : "", b: d4.bits, rmin: d4.rmin ? khz2(d4.rmin) : "" }] } : { k: "hl.dac", v: ["hl.dac.none"] });
+    if (sys.btmode === "speaker") rows.push({ k: "hl.bt", v: [sys.phone ? "hl.bt.phone" : "hl.bt.phoneNone"] });
+    else if (sys.bt) rows.push({ k: "hl.bt", v: ["hl.bt.on", { a: sys.bt.addr, c: sys.bt.codec || "?", r: sys.bt.rate ? khz2(sys.bt.rate) : "?" }] });
+    else rows.push({ k: "hl.bt", v: ["hl.bt.none"] });
+    rows.push({ k: "hl.cast", v: [sys.cast ? "hl.cast.on" : "hl.cast.off"] });
+    if (!d4 && !sys.bt && !sys.cast && sys.btmode !== "speaker") rows.push({ k: "hl.out", v: ["hl.out.none"], level: "warn" });
+    const c = st2 && st2.card;
+    if (c === "none") rows.push({ k: "hl.card", v: ["ent.card.none"], level: "warn" });
+    else if (c === "bad") rows.push({ k: "hl.card", v: ["ent.card.bad"], level: "bad" });
+    else if (c === "ok") {
+      const v = card && card.state === "mounted" && card.size !== null && card.free !== null ? ["hl.card.ok", { fs: card.fs || "?", f: (card.free / 1e9).toFixed(1), s: (card.size / 1e9).toFixed(1) }] : ["card.checking"];
+      rows.push({ k: "hl.card", v, level: st2.cc > 0 ? "warn" : "" });
+      if (st2.cc > 0) rows.push({ k: "hl.cc", v: ["ent.card.cc", { n: st2.cc }], level: "warn" });
+    }
+    const il = sys.imin < LIMITS.iminBad ? "bad" : sys.imin < LIMITS.iminWarn || sys.ibig < LIMITS.ibigWarn ? "warn" : "";
+    rows.push({ k: "hl.iram", v: ["hl.iram.v", { f: kb(sys.imem), m: kb(sys.imin), b: kb(sys.ibig) }], level: il });
+    rows.push({ k: "hl.psram", v: ["hl.psram.v", { f: mb1(sys.pfree), t: mb1(sys.ptot) }] });
+    if (sys.apart) {
+      const r = sys.app / sys.apart;
+      rows.push({ k: "hl.app", v: ["hl.app.v", { u: mb1(sys.app), t: mb1(sys.apart), p: Math.round(r * 100) }], level: r > LIMITS.appWarn ? "warn" : "" });
+    }
+    if (Array.isArray(sys.nvs) && sys.nvs[1]) {
+      const r = sys.nvs[0] / sys.nvs[1];
+      rows.push({ k: "hl.nvs", v: ["hl.nvs.v", { u: sys.nvs[0], t: sys.nvs[1], p: Math.round(r * 100) }], level: r > LIMITS.nvsWarn ? "warn" : "" });
+    }
+    return rows;
+  }
+  var KB, MB, kb, mb1, khz2, upText, BAD_RESET, LIMITS;
+  var init_health = __esm({
+    "src/js/lib/health.js"() {
+      KB = 1024;
+      MB = 1024 * 1024;
+      kb = (n) => Math.round(n / KB);
+      mb1 = (n) => (n / MB).toFixed(1);
+      khz2 = (hz) => hz % 1e3 ? (hz / 1e3).toFixed(1) : String(hz / 1e3);
+      upText = (s) => {
+        const p = upParts(s);
+        return p.d ? ["hl.up.d", p] : p.h ? ["hl.up.h", p] : ["hl.up.m", p];
+      };
+      BAD_RESET = /* @__PURE__ */ new Set(["panic", "int_wdt", "task_wdt", "wdt", "brownout", "cpu_lockup", "pwr_glitch"]);
+      LIMITS = { iminWarn: 32 * KB, iminBad: 16 * KB, ibigWarn: 16 * KB, nvsWarn: 0.85, appWarn: 0.9 };
+    }
+  });
+
   // src/js/pages/diag.js
   function pushHist(st2) {
     const add = (a, v) => {
@@ -7609,6 +7727,40 @@
     if (!state) return;
     const cpu = Array.isArray(state.cpu) && state.cpu[0] >= 0 && state.cpu[1] >= 0 ? " \xB7 " + t2("sys.cpu", { a: Math.round(state.cpu[0]), b: Math.round(state.cpu[1]) }) : "";
     setRaw2($("sysv"), t2("sys.line", { wifi: t2(state.wifi ? "sys.wifiOn" : "sys.wifiOff"), kb: Math.round(state.mem / 1024), n: state.und }) + cpu);
+  }
+  function renderHost() {
+    const box = $("hostBox");
+    box.textContent = "";
+    const rows = app.link === "on" ? healthRows(SYS, app.state, app.ui.card && app.ui.card.info()) : [];
+    if (!rows.length) {
+      const s = document.createElement("span");
+      s.className = "mut";
+      setT2(s, app.link === "on" ? "card.checking" : "card.wait");
+      box.append(s);
+      return;
+    }
+    for (const r of rows) {
+      const d4 = document.createElement("div"), k2 = document.createElement("span"), v = document.createElement("span");
+      d4.className = "kv";
+      k2.className = "mut";
+      v.className = "kvv" + (r.level ? " " + r.level : "");
+      setT2(k2, r.k);
+      if (Array.isArray(r.v)) setT2(v, r.v[0], r.v[1]);
+      else v.textContent = r.v;
+      d4.append(k2, v);
+      box.append(d4);
+    }
+  }
+  async function pollSys() {
+    if (app.route !== "settings/diag" || app.link !== "on" || document.hidden || app.scanBusy || sysBusy) return;
+    sysBusy = true;
+    try {
+      const s = parseSys(await sendQuiet("sys"));
+      if (s) SYS = s;
+    } finally {
+      sysBusy = false;
+      renderHost();
+    }
   }
   function evAction(a) {
     return a in KEY_ACTS ? { t: KEY_ACTS[a] } : a === "pause" || a === "ignored" ? { t: "ev.a." + a } : a;
@@ -7646,6 +7798,15 @@
       renderEvents();
     };
     setInterval(pollEvents, 3e3);
+    setInterval(pollSys, 5e3);
+    on("route", (key) => {
+      if (key === "settings/diag") pollSys();
+    });
+    on("lang", renderHost);
+    on("linkoff", () => {
+      SYS = null;
+      renderHost();
+    });
     on("events", renderEvents);
     on("route", (key) => {
       if (key === "settings/diag") pollEvents(true);
@@ -7660,22 +7821,27 @@
       pushHist(state);
       renderSys();
       drawSparks();
+      if (app.route === "settings/diag") renderHost();
     });
     on("lang", renderSys);
     window.addEventListener("resize", drawSparks);
     if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawSparks);
   }
-  var BUILD, HIST, HIST_N, pad, clock, pollEvents;
+  var BUILD, HIST, HIST_N, SYS, sysBusy, pad, clock, pollEvents;
   var init_diag = __esm({
     "src/js/pages/diag.js"() {
       init_app();
+      init_link();
+      init_health();
       init_eq();
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "e733f564" : "dev";
+      BUILD = true ? "97713ded" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
+      SYS = null;
+      sysBusy = false;
       pad = (n) => String(n).padStart(2, "0");
       clock = (ms) => {
         const d4 = new Date(ms);
@@ -8479,6 +8645,7 @@
         keyLastG ? `keys last ${keyLastG} ${keyMap2[keyLastG[0]][keyLastG[1]]} ${Math.floor((Date.now() - keyLastAt) / 1e3)} s ago` : "keys last none"
       ];
     };
+    const BOOT = Date.now();
     const CC_DEMO = q.get("cc") ? ["wifi wifi.txt has no ssid= line", "radio radio.txt: 2 bad line(s), first 4"] : [];
     let cardSt = q.get("card") === "bad" ? "bad" : q.get("card") === "none" ? "none" : "ok", cardName = "SL16G", cardFs = "FAT32";
     const ctest = { run: null, fail: "", raw: null, file: null, basis: "", t0: 0 };
@@ -8795,6 +8962,26 @@
         return [JSON.stringify(fake)];
       }
       if (cmd === "card") return cardReply();
+      if (cmd === "sys") return [JSON.stringify({
+        sys: 1,
+        ver: "0.2.1-demo",
+        up: Math.floor((Date.now() - BOOT) / 1e3) + 3 * 3600 + 720,
+        reset: q.get("reset") || "poweron",
+        safe: 0,
+        imem: 158e3,
+        imin: 101e3,
+        ibig: 65536,
+        pfree: 164e5,
+        ptot: 16662608,
+        app: 5116368,
+        apart: 15728640,
+        nvs: [113, 756],
+        dac: q.get("nodac") ? null : { name: "CX31993+97220 hifi audio", vid: 1739, pid: 5524, rmin: 8e3, rmax: 384e3, bits: 16, ch: 2 },
+        btmode: "headphones",
+        bt: null,
+        phone: 0,
+        cast: 0
+      })];
       if (cmd === "cardtest" || cmd.startsWith("cardtest ")) return ctReply(cmd);
       if (cmd === "cardfmt" || cmd.startsWith("cardfmt ")) return cfReply(cmd);
       if (cmd === "cardcheck run") return cardSt === "ok" ? ["cardcheck: started"] : ["cardcheck: refused no card"];
