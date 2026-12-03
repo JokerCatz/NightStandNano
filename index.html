@@ -44,8 +44,8 @@
 <meta name="color-scheme" content="light dark">
 <title>NightStand Nano – 控制頁</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%2711%27 fill=%27%230b6fd1%27/%3E%3Cpath d=%27M10 7.5l6 4.5-6 4.5z%27 fill=%27white%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="app.css?v=e733f564">
-<script src="app.js?v=e733f564" defer></script>
+<link rel="stylesheet" href="app.css?v=97713ded">
+<script src="app.js?v=97713ded" defer></script>
 </head>
 <body data-route="now">
 <div class="app">
@@ -320,6 +320,10 @@
 <!-- ============ #/settings/diag ============ -->
 <section class="page" id="p-diag" data-page="settings/diag" aria-labelledby="t-diag" hidden>
   <div class="ph"><a class="back" href="#/settings" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-diag" data-i18n="set.diag">診斷</h2></div>
+  <div class="card">
+    <h3 data-i18n="hl.title">主機狀態</h3>
+    <div id="hostBox"><span class="mut" data-i18n="card.wait">連線後自動載入</span></div>
+  </div>
   <div class="card">
     <h3 data-i18n="sys.title">狀態</h3>
     <div class="mut" id="sysv">—</div>
