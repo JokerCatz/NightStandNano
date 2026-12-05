@@ -265,3 +265,6 @@ Known limits: a VGM / VGZ larger than what PSRAM can give in one block (about 13
 - `play` 先檢查檔案：不存在回 `ESP_ERR_NOT_FOUND`、沒有解碼器回 `ESP_ERR_NOT_SUPPORTED`，而且不會先停掉正在播的（原本一律 `ESP_OK`，之後在解碼工作裡才失敗）。
 - `tools/boxtest.py`：同一份檢查走 UART 與 BLE 各一次並比對回覆。首次結果 136 項全過：AAC M4A Ogg Opus FLAC WAV AIFF TTA MP3（44.1／48 kHz）、FM（vgm／s98）、OPL、HVL、MOD／XM／S3M／IT、YM、SID、AY、GBS、HES、KSS、NSF、VGZ、SAP 都出聲；`vgm_cases` 的 bad_／refuse_ 都不會當機；99 個場景取首、中、尾；四種噪音；電台 1 號 4 秒內出聲；404 網址 1.3 秒停下。
 - 卡上的 chiplib 全掃：adlib 96 個有 9 個打不開（8 個 A2M v9–11，已知；`jamulations.rad` 原因未查），atari-sap 77 個有 10 個是 TYPE D（已知）。
+- 網頁點擊測試（`web/test-ui/ui.mjs`，無頭 Chrome）：`?demo` 27 項全過；接真盒子（`tools/boxbridge.py`，UART 與 BLE MTU 23）27 項全過。過程中找到並修好：
+  (1) `st` 的 `title` 在電台停掉後一直是電台最後一首歌名，之後播卡上的檔案也顯示它（改為只有來源是電台時才用 ICY 標題）；
+  (2) 網頁把每個 BLE 通知各自解成 UTF-8，中文字被切在兩個通知之間時會變成亂碼（改為整條串流解碼）。

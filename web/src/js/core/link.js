@@ -25,9 +25,12 @@ function settleWaiters(ok) { const w = linkWaiters; linkWaiters = []; for (const
 // a send() made while reconnecting waits in the queue for the link (or resolves empty when the attempts are given up).
 let pending = null, queue = [];
 const reader = newReader(), nextId = newIds();
+// One decoder for the whole event stream, in streaming mode: the box cuts lines into notifications by bytes, so a notification can end
+// inside a multi-byte character (a Chinese file name); decoding each piece on its own would turn that character into U+FFFD.
+let evtDec = new TextDecoder();
 const TIMEOUT = 8000;        // ms for a reply's end mark (the box runs commands one by one; the slow ones pass their own: wifi scan)
 export function onEvt(ev) {
-  for (const e of reader.feed(dec.decode(ev.target.value))) {
+  for (const e of reader.feed(evtDec.decode(ev.target.value, { stream: true }))) {
     const mine = pending && e.id === pending.id;
     if (e.t === "line") {
       if (!(pending && pending.quiet && mine)) log("< " + e.text);   // a quiet command's reply stays out of the log pane (polls)
@@ -82,7 +85,7 @@ async function realGattSetup() {
   app.chEvt = await svc.getCharacteristic(EVT); app.chSpec = await svc.getCharacteristic(SPEC);
   app.chEvt.removeEventListener("characteristicvaluechanged", onEvt); app.chEvt.addEventListener("characteristicvaluechanged", onEvt); await app.chEvt.startNotifications();
   app.chSpec.removeEventListener("characteristicvaluechanged", onSpec); app.chSpec.addEventListener("characteristicvaluechanged", onSpec); await app.chSpec.startNotifications();
-  reader.reset(); app.chCmd = cmd;
+  reader.reset(); evtDec = new TextDecoder(); app.chCmd = cmd;
 }
 let gattSetup = realGattSetup;
 export const setGattSetup = fn => { gattSetup = fn; };   // ?demo swaps in the fake box

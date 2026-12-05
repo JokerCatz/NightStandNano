@@ -18,6 +18,7 @@ idf.py --preview -p <序列埠> flash
 - 网页：`cd web && npm ci && npm run build && npm test && npm run check`，烧录页同理（`cd flash`）。`dist/` 是提交进 git 的构建结果，GitHub Pages 直接发布它。细节见 `web/README.md`、`flash/README.md`。
 - 测试板辅助脚本：`NSN_PORT=/dev/ttyUSB0 tools/board.sh flash`、`tools/board.sh log 8 "st"`（重开机、送指令、读 8 秒输出）。没有设 `NSN_PORT` 时，只有一个串行设备才会自动使用，否则停下来要你指定。
 - 盒子测试：`.local/venv/bin/python tools/boxtest.py [--setup]` 用同一份检查先走 UART、再走 BLE（协议、状态指令、操作、卡上每种格式一个文件、场景、白噪音、电台），并比对两边的回复。`--setup` 会先把小的格式样本写到 `/sdcard/_player/test/formats/`。需要 pyserial 与 bleak，手机的蓝牙要先关。报告在 `.local/boxtest/`。
+- 网页测试：`cd web && npm run ui` 用无头 Chrome 对 `?demo` 假盒子把网页点一遍；`npm run ui:uart`／`npm run ui:ble` 对真盒子做同样的事（音乐文件夹、文件、暂停、睡眠计时、电台收藏与搜索加星号、场景、白噪音、每个设置页），以盒子自己的状态为准。
 - 发布：`tools/release.py <版本>`（要干净的工作目录与指在 HEAD 的 tag `v<版本>`；`--dry-run` 不需要）会做干净构建、合并镜像、SHA256SUMS、发布说明（三种语言；“更新内容”取自 `docs/changes/<版本>.md`）、网页检查、组出 Pages 网站并做隐私扫描，输出在 `release/`。
   `tools/publish_pages.sh` 与 `tools/publish_release.sh <版本>` 负责推送（都有 `--dry-run`）。
 

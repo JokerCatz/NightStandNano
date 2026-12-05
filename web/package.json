@@ -8,9 +8,13 @@
     "build": "node build.mjs",
     "dev": "node build.mjs --dev",
     "test": "node --test test/",
-    "check": "node check.mjs"
+    "check": "node check.mjs",
+    "ui": "node test-ui/ui.mjs demo",
+    "ui:uart": "node test-ui/ui.mjs uart",
+    "ui:ble": "node test-ui/ui.mjs ble"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "playwright-core": "1.65.2"
   }
 }

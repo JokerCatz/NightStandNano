@@ -254,7 +254,8 @@ static void json_status(o_t *o)
     const char *name = strrchr(p.path, '/'); name = name ? name + 1 : p.path;
     char esc[96], tesc[96], aesc[64], lesc[64];
     json_esc(esc, sizeof esc, name);
-    json_esc(tesc, sizeof tesc, nsn_radio_title()[0] ? nsn_radio_title() : p.title);   /* radio: the ICY title; card file: its tag */
+    bool radio = !strncmp(p.path, "http://", 7) || !strncmp(p.path, "https://", 8);
+    json_esc(tesc, sizeof tesc, radio && nsn_radio_title()[0] ? nsn_radio_title() : p.title);   /* radio: the ICY title (it outlives the station: only while the radio is the source); card file: its tag */
     json_esc(aesc, sizeof aesc, p.artist); json_esc(lesc, sizeof lesc, p.album);
     int cpu[2]; cpu_load(cpu);
     say(o, "{\"st\":\"%s\",\"card\":\"%s\",\"fmt\":\"%s\",\"rate\":%lu,\"pos\":%ld,\"len\":%ld,\"vol\":%d,\"trk\":%d,\"n\":%d,\"sub\":%d,\"subn\":%d,"

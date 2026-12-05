@@ -25,10 +25,13 @@ web/
 
 ```sh
 cd web
-npm install            # once: installs esbuild 0.28.2 (the only dependency, pinned)
+npm install            # once: esbuild 0.28.2 and playwright-core 1.65.2 (the UI test only; it uses the installed Chrome), both pinned
 npm run build          # src/ -> dist/ (deterministic: rebuilding unchanged sources changes nothing)
 npm test               # node --test test/
 npm run check          # string table, node --check of every source, dist/ is up to date and uses relative URLs only
+npm run ui             # clicks through dist/ in headless Chrome against the ?demo box (test-ui/ui.mjs; --headed to watch)
+npm run ui:uart        # the same against the real box: a fake navigator.bluetooth wired to tools/boxbridge.py over the console
+npm run ui:ble         #   ... or over real BLE (the phone's Bluetooth off); the box's own `st` is the oracle
 npm run dev            # builds into .dev/ with source maps, rebuilds on every change, serves http://localhost:8000/
 ```
 

@@ -446,7 +446,10 @@ def radio_checks():
         l = await b.one("radio list"); need(l and re.match(r"^1 ", l[0]), f"no station: {l}")
         w = await b.wait(lambda s: s["wifi"], 20); need(w, "Wi-Fi not connected")
         await b.one("radio 1"); s = await b.playing(25, 1000); need(s, f"station 1 does not play: {(await b.st()).get('rstate')}")
-        t = s.get("title", ""); await b.stop(); return f"{s['fmt']} {s['rate']} Hz, \"{t[:40]}\""
+        t = s.get("title", "")
+        await b.one(f"play {FMT_DIR}/t.mp3"); s2 = await b.playing(8)          # the station's song title must not stay on a card file
+        need(s2 and (not t or s2.get("title") != t), f"a card file shows the radio's title: {s2 and s2.get('title')!r}")
+        await b.stop(); return f"{s['fmt']} {s['rate']} Hz, \"{t[:40]}\"; then a card file: title {s2.get('title')!r}"
 
     async def dead(b):
         await b.one("radio " + DEAD_URL)

@@ -7893,7 +7893,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "d90c848a" : "dev";
+      BUILD = true ? "daf5acef" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
@@ -8257,7 +8257,7 @@
     for (const r of w) r(ok);
   }
   function onEvt(ev) {
-    for (const e of reader.feed(dec.decode(ev.target.value))) {
+    for (const e of reader.feed(evtDec.decode(ev.target.value, { stream: true }))) {
       const mine = pending && e.id === pending.id;
       if (e.t === "line") {
         if (!(pending && pending.quiet && mine)) log("< " + e.text);
@@ -8339,6 +8339,7 @@
     app.chSpec.addEventListener("characteristicvaluechanged", onSpec);
     await app.chSpec.startNotifications();
     reader.reset();
+    evtDec = new TextDecoder();
     app.chCmd = cmd;
   }
   async function connect() {
@@ -8460,7 +8461,7 @@
       } else connect();
     };
   }
-  var UUID, SVC, CMD, EVT, SPEC, dec, enc, pollTimer, rcTok, RC_DELAYS, RC_EVERY, RC_MAX, linkWaiters, waitLink, pending, queue, reader, nextId, TIMEOUT, send, sendQuiet, sendFast, sendUntil, LOG_REDACT, logCmd, gattSetup, setGattSetup;
+  var UUID, SVC, CMD, EVT, SPEC, dec, enc, pollTimer, rcTok, RC_DELAYS, RC_EVERY, RC_MAX, linkWaiters, waitLink, pending, queue, reader, nextId, evtDec, TIMEOUT, send, sendQuiet, sendFast, sendUntil, LOG_REDACT, logCmd, gattSetup, setGattSetup;
   var init_link = __esm({
     "src/js/core/link.js"() {
       init_app();
@@ -8486,6 +8487,7 @@
       queue = [];
       reader = newReader();
       nextId = newIds();
+      evtDec = new TextDecoder();
       TIMEOUT = 8e3;
       send = (cmd) => enqueue(cmd, false);
       sendQuiet = (cmd) => enqueue(cmd, false, 0, true);
