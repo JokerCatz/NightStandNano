@@ -9,6 +9,9 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/queue.h"
+#include "freertos/idf_additions.h"
+#include "esp_attr.h"
+#include "esp_heap_caps.h"
 #include "cmd.h"
 #include "spectrum.h"
 
@@ -40,7 +43,14 @@ static uint8_t s_seq;
 static const uint16_t primary_uuid = ESP_GATT_UUID_PRI_SERVICE, decl_uuid = ESP_GATT_UUID_CHAR_DECLARE, ccc_uuid = ESP_GATT_UUID_CHAR_CLIENT_CONFIG;
 static const uint8_t prop_cmd = ESP_GATT_CHAR_PROP_BIT_WRITE | ESP_GATT_CHAR_PROP_BIT_WRITE_NR, prop_notify = ESP_GATT_CHAR_PROP_BIT_NOTIFY,
                      prop_spec = ESP_GATT_CHAR_PROP_BIT_NOTIFY | ESP_GATT_CHAR_PROP_BIT_READ;
-static uint8_t v_cmd[160], v_evt[20], v_spec[2 + NSN_BANDS], v_ccc_evt[2], v_ccc_spec[2];
+/* A command is at most CMD_MAX bytes: `radio add <name, 63 bytes>|<url, 255 bytes>` must fit. A write longer than the MTU arrives as a
+ * prepared (long) write: its pieces are put together in s_prep and the command is queued on the execute. */
+#define CMD_MAX 400
+static EXT_RAM_BSS_ATTR uint8_t v_cmd[CMD_MAX];
+static EXT_RAM_BSS_ATTR char s_prep[CMD_MAX], s_line[CMD_MAX];
+static EXT_RAM_BSS_ATTR esp_gatt_rsp_t s_prep_rsp;
+static int s_prep_len;
+static uint8_t v_evt[20], v_spec[2 + NSN_BANDS], v_ccc_evt[2], v_ccc_spec[2];
 
 static const esp_gatts_attr_db_t db[IDX_N] = {
     [IDX_SVC] = { { ESP_GATT_AUTO_RSP }, { ESP_UUID_LEN_16, (uint8_t *)&primary_uuid, ESP_GATT_PERM_READ, 16, 16, u_svc } },
@@ -104,24 +114,29 @@ static void notify(uint16_t handle, const uint8_t *d, uint16_t n)
     esp_ble_gatts_send_indicate(s_if, s_conn, handle, n, (uint8_t *)d, false);
 }
 
+/* One reply line: the text and its "\n", in notifications of up to MTU-3 bytes. Sent straight from `text`, whatever its length: the "\n" is
+ * always the last byte (a line cut at a fixed buffer lost its "\n", and the page then glued it to the next command's reply: `st` is ~420 bytes). */
 static void ble_out(void *ctx, const char *text)
 {
     if (!s_evt_on) return;
-    char line[220]; int n = snprintf(line, sizeof line, "%s\n", text);
-    if (n > (int)sizeof line - 1) n = sizeof line - 1;
-    int chunk = s_mtu > 23 ? s_mtu - 3 : 20;
-    for (int off = 0; off < n; off += chunk) {
-        int len = n - off < chunk ? n - off : chunk;
+    uint8_t piece[512];
+    size_t n = strlen(text), total = n + 1;
+    size_t chunk = s_mtu > 23 ? (size_t)s_mtu - 3 : 20;
+    if (chunk > sizeof piece) chunk = sizeof piece;
+    for (size_t off = 0; off < total; off += chunk) {
+        size_t len = total - off < chunk ? total - off : chunk;
+        size_t tl = off < n ? (n - off < len ? n - off : len) : 0;
+        memcpy(piece, text + off, tl);
+        if (tl < len) piece[tl] = '\n';
         for (int i = 0; i < 100 && s_congested; i++) vTaskDelay(pdMS_TO_TICKS(5));
-        notify(s_h[IDX_EVT_VAL], (const uint8_t *)line + off, len);
+        notify(s_h[IDX_EVT_VAL], piece, (uint16_t)len);
         vTaskDelay(pdMS_TO_TICKS(6));            /* the stack queues a limited number of notifications */
     }
 }
 
 static void cmd_task(void *arg)
 {
-    char line[160];
-    for (;;) if (xQueueReceive(s_q, line, portMAX_DELAY) == pdTRUE) nsn_cmd_exec(line, ble_out, NULL);
+    for (;;) if (xQueueReceive(s_q, s_line, portMAX_DELAY) == pdTRUE) nsn_cmd_exec(s_line, ble_out, NULL);   /* one task: one buffer */
 }
 
 static void spec_frame(const uint8_t *bands)
@@ -157,6 +172,7 @@ static void gatts_cb(esp_gatts_cb_event_t ev, esp_gatt_if_t gif, esp_ble_gatts_c
         ESP_LOGI(TAG, "connected, conn %d", s_conn);
         break;
     case ESP_GATTS_DISCONNECT_EVT:
+        s_prep_len = 0;
         ESP_LOGI(TAG, "disconnected (reason 0x%x)", p->disconnect.reason);
         s_conn = 0xffff; s_evt_on = s_spec_on = s_congested = false;
         start_adv();
@@ -169,8 +185,20 @@ static void gatts_cb(esp_gatts_cb_event_t ev, esp_gatt_if_t gif, esp_ble_gatts_c
         break;
     case ESP_GATTS_WRITE_EVT: {
         uint16_t h = p->write.handle;
+        if (h == s_h[IDX_CMD_VAL] && p->write.is_prep) {      /* a piece of a long write: kept, echoed back (the client checks it) */
+            esp_gatt_status_t st = ESP_GATT_OK;
+            if (p->write.offset != s_prep_len || p->write.offset + p->write.len > CMD_MAX - 1) st = ESP_GATT_INVALID_OFFSET;
+            else { memcpy(s_prep + s_prep_len, p->write.value, p->write.len); s_prep_len += p->write.len; }
+            memset(&s_prep_rsp, 0, sizeof s_prep_rsp);
+            s_prep_rsp.attr_value.handle = h; s_prep_rsp.attr_value.offset = p->write.offset; s_prep_rsp.attr_value.len = p->write.len;
+            s_prep_rsp.attr_value.auth_req = ESP_GATT_AUTH_REQ_NONE; memcpy(s_prep_rsp.attr_value.value, p->write.value, p->write.len);
+            if (st != ESP_GATT_OK) s_prep_len = 0;
+            esp_ble_gatts_send_response(gif, p->write.conn_id, p->write.trans_id, st, &s_prep_rsp);
+            break;
+        }
         if (h == s_h[IDX_CMD_VAL]) {
-            char line[160]; int n = p->write.len < 159 ? p->write.len : 159;
+            static EXT_RAM_BSS_ATTR char line[CMD_MAX];
+            int n = p->write.len < CMD_MAX - 1 ? p->write.len : CMD_MAX - 1;
             memcpy(line, p->write.value, n); line[n] = 0;
             if (xQueueSend(s_q, line, 0) != pdTRUE) ESP_LOGW(TAG, "command queue full");
         } else if (h == s_h[IDX_EVT_CCC] && p->write.len == 2) {
@@ -182,13 +210,21 @@ static void gatts_cb(esp_gatts_cb_event_t ev, esp_gatt_if_t gif, esp_ble_gatts_c
         if (p->write.need_rsp) esp_ble_gatts_send_response(gif, p->write.conn_id, p->write.trans_id, ESP_GATT_OK, NULL);
         break;
     }
+    case ESP_GATTS_EXEC_WRITE_EVT:                          /* the end of a long write: the pieces are one command (or cancelled) */
+        if (p->exec_write.exec_write_flag == ESP_GATT_PREP_WRITE_EXEC && s_prep_len > 0) {
+            s_prep[s_prep_len] = 0;
+            if (xQueueSend(s_q, s_prep, 0) != pdTRUE) ESP_LOGW(TAG, "command queue full");
+        }
+        s_prep_len = 0;
+        esp_ble_gatts_send_response(gif, p->exec_write.conn_id, p->exec_write.trans_id, ESP_GATT_OK, NULL);
+        break;
     default: break;
     }
 }
 
 esp_err_t nsn_ble_start(void)
 {
-    s_q = xQueueCreate(4, 160);
+    s_q = xQueueCreateWithCaps(4, CMD_MAX, MALLOC_CAP_SPIRAM);   /* 1.6 KB: PSRAM, not the internal heap */
     xTaskCreate(cmd_task, "ble_cmd", 6144, NULL, 4, NULL);
     esp_ble_gatt_set_local_mtu(247);
     esp_ble_gap_register_callback(gap_cb);

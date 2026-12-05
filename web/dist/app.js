@@ -1745,24 +1745,25 @@
     setT2($("btnPlayDir").lastElementChild, inZip(app.cwd) ? "files.playZip" : "files.playDir");
   }
   async function ls(dir) {
-    const prev = app.cwd;
-    app.cwd = dir.replace(/\/+$/, "") || "/";
-    $("cwd").textContent = app.cwd;
+    const tok = ++lsTok, prev = app.cwd, base = dir.replace(/\/+$/, "") || "/";
+    app.cwd = base;
+    $("cwd").textContent = base;
     playDirLabel();
     playMsg(null);
-    const lines = await send("ls " + app.cwd);
+    const lines = await send("ls " + base);
+    if (tok !== lsTok) return;
     const ul = $("list");
     if (app.link !== "on" && !lines.length) return;
-    const keep = app.cwd === prev ? ul.scrollTop : 0;
+    const keep = base === prev ? ul.scrollTop : 0;
     ul.textContent = "";
-    const items = lines.filter((l) => l && l !== "ls: cannot open" && l !== "?").sort((a, b) => b.endsWith("/") - a.endsWith("/") || a.localeCompare(b));
+    const items = lines.filter((l) => !notEntry(l)).sort((a, b) => b.endsWith("/") - a.endsWith("/") || a.localeCompare(b));
     for (const name of items) {
       const li = document.createElement("li"), isDir = name.endsWith("/"), zip = isZipEntry(name);
       li.tabIndex = 0;
       li.dataset.name = name;
       if (zip) li.classList.add("zip");
       li.textContent = (zip ? "\u{1F4E6} " : isDir ? "\u{1F4C1} " : "\u266A ") + (isDir ? name.slice(0, -1) : name);
-      li.onclick = () => isDir ? ls(app.cwd + "/" + name.slice(0, -1)) : play(app.cwd + "/" + name);
+      li.onclick = () => isDir ? ls(base + "/" + name.slice(0, -1)) : play(base + "/" + name);
       ul.appendChild(li);
     }
     if (!items.length) ul.appendChild(emptyLi("files.empty"));
@@ -1814,7 +1815,7 @@
       for (const li of $("list").children) li.classList.toggle("cur", !!state.file && li.dataset.name === state.file && state.st !== "idle");
     });
   }
-  var msgTimer, msgView;
+  var msgTimer, msgView, lsTok, notEntry;
   var init_music = __esm({
     "src/js/pages/music.js"() {
       init_app();
@@ -1825,6 +1826,8 @@
       init_evfeed();
       msgTimer = 0;
       msgView = null;
+      lsTok = 0;
+      notEntry = (l) => !l || l === "ls: cannot open" || l === "?" || /^\{".*\}$/.test(l);
     }
   });
 
@@ -7839,7 +7842,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "581ef57f" : "dev";
+      BUILD = true ? "82564b48" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;

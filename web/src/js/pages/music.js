@@ -28,19 +28,26 @@ async function play(path) {
 // the "play this folder" button reads "play this archive" at or inside a zip
 function playDirLabel() { setT($("btnPlayDir").lastElementChild, inZip(app.cwd) ? "files.playZip" : "files.playDir"); }
 
+// Each row opens / plays relative to the folder its list was made for (`base`), never relative to app.cwd at tap time: a second tap on a
+// folder while its listing is still on the way used to append the name again (/a/b/b/b). Only the newest listing is drawn.
+let lsTok = 0;
+// a line of an `ls` reply that cannot be an entry: a status / JSON line of another command that arrived late (the reply is "what came
+// before 250 ms of quiet", so a slow answer to the previous command can land here), the error line, "?"
+export const notEntry = l => !l || l === "ls: cannot open" || l === "?" || /^\{".*\}$/.test(l);
 export async function ls(dir) {
-  const prev = app.cwd;
-  app.cwd = dir.replace(/\/+$/, "") || "/";
-  $("cwd").textContent = app.cwd; playDirLabel(); playMsg(null);
-  const lines = await send("ls " + app.cwd);
+  const tok = ++lsTok, prev = app.cwd, base = dir.replace(/\/+$/, "") || "/";
+  app.cwd = base;
+  $("cwd").textContent = base; playDirLabel(); playMsg(null);
+  const lines = await send("ls " + base);
+  if (tok !== lsTok) return;                                              // a newer folder was asked for meanwhile: that one is drawn
   const ul = $("list"); if (app.link !== "on" && !lines.length) return;   // dropped meanwhile: keep the list as it is
-  const keep = app.cwd === prev ? ul.scrollTop : 0; ul.textContent = "";
-  const items = lines.filter(l => l && l !== "ls: cannot open" && l !== "?").sort((a, b) => (b.endsWith("/") - a.endsWith("/")) || a.localeCompare(b));
+  const keep = base === prev ? ul.scrollTop : 0; ul.textContent = "";
+  const items = lines.filter(l => !notEntry(l)).sort((a, b) => (b.endsWith("/") - a.endsWith("/")) || a.localeCompare(b));
   for (const name of items) {
     const li = document.createElement("li"), isDir = name.endsWith("/"), zip = isZipEntry(name);
     li.tabIndex = 0; li.dataset.name = name; if (zip) li.classList.add("zip");
     li.textContent = (zip ? "📦 " : isDir ? "📁 " : "♪ ") + (isDir ? name.slice(0, -1) : name);
-    li.onclick = () => isDir ? ls(app.cwd + "/" + name.slice(0, -1)) : play(app.cwd + "/" + name);
+    li.onclick = () => isDir ? ls(base + "/" + name.slice(0, -1)) : play(base + "/" + name);
     ul.appendChild(li);
   }
   if (!items.length) ul.appendChild(emptyLi("files.empty"));
