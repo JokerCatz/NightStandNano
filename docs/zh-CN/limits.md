@@ -16,7 +16,7 @@
 - **网络电台**：2026-12-06 在板上实测过 MP3、AAC、`.pls`、HLS、Ogg Vorbis、Opus 各一到两台，每台 15–20 秒；**没有长时间播放，也没测 Wi-Fi 断线后恢复**。
 - **FM 后端（YM2151／YM2203，vgm／vgz／s98）**：从没播过真的曲子（手上没有这两种芯片的真文件），只用合成的寄存器流（`tools/hosttest/gen_fm_vgm.py`）。已验：输出与 ymfm 在 PC 上逐比特一致（板子上同一组校验和）、时间与 CPU（`docs/measurements.md`）、坏文件与截断文件不崩溃。**没验：音色、音高、循环接点、淡出的听感，GD3／S98 标签只用合成文件看过，Shift-JIS 的 S98 标签显示为 `?`，采样芯片只有 OKIM6295（其余缺的采样芯片见 `partial`），ADPCM／OKI 只用随机数据验过（没有真的 ROM），YM2608 节奏 ROM 用随机假数据验过，LDAC 输出的成本是估计**。
 - **芯片／tracker 格式**：spc、gym、PICO-8（p8）、真的 nsfe 文件，以及大部分冷门的 tracker／AdLib 扩展名没有测试文件，只有接线、没测；NSFE 只用合成文件测过。听感没人耳验过（只看输出端是不是数字静音、有没有断音）。已知播不了：SAP TYPE D、A2M v9–11（aPlib）、靠真 C64 时序的 RSID。HES／KSS 的曲目数一律显示 256（文件没有曲数）。
-- **场景**：用 `library_nano.muk` 时，99 个场景的每一层都能加载（2026-12-06 板上检查）；**MP3 版的循环接点听感与 CPU 还没验**。用 sleepmixer 原版 `library.muk` 时，采样率和第一层不同的层会被跳过，且有两个音频文件开头会出现 Vorbis 解码错误。
+- **场景**：用 `library_nano.muk` 时，99 个场景的每一层都能加载（2026-12-06 板上检查）；循环接点量测干净（0 跳变、0 静音），3 层场景约占内核 1 的 34%；**还没有人耳听过**。用 sleepmixer 原版 `library.muk` 时，采样率和第一层不同的层会被跳过，且有两个音频文件开头会出现 Vorbis 解码错误。
 - 只有 ESP-IDF v6.1 preview、一块 ESP32-S31 开发板、一张 16 GB FAT32 卡与一张 256 GB exFAT 卡实测过。
 
 逐项状态见 [`docs/requirements.md`](../requirements.md)（开发日志，繁中）。

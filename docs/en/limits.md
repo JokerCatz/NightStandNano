@@ -24,7 +24,7 @@ To be clear up front: none of the following has been verified under real conditi
 - **Chip / tracker formats**: spc, gym, PICO-8 (p8), real nsfe files and most rare tracker / AdLib extensions have no test files: wired up, not tested. NSFE only with
   synthetic files. Nobody listened (only checked that the output is not digital silence and has no dropouts). Known not to play: SAP TYPE D, A2M v9–11 (aPlib),
   RSID that needs real C64 timing. HES / KSS always show 256 tracks (the files do not say how many).
-- **Scenes**: with `library_nano.muk` all 99 scenes load every layer (checked on the board 2026-12-06); **loop seams and CPU with the MP3 pack not yet heard or measured**. With sleepmixer's original `library.muk` a layer whose sample rate differs from the first is skipped, and two of its sounds give Vorbis decoder errors at their start.
+- **Scenes**: with `library_nano.muk` all 99 scenes load every layer (checked on the board 2026-12-06); loop seams measured clean (0 jumps, 0 silence) and a 3-layer scene takes about 34 % of core 1; **nobody has listened yet**. With sleepmixer's original `library.muk` a layer whose sample rate differs from the first is skipped, and two of its sounds give Vorbis decoder errors at their start.
 - Only ESP-IDF v6.1 preview, one ESP32-S31 development board, one 16 GB FAT32 card and one 256 GB exFAT card were used.
 
 Item-by-item status: [`docs/requirements.md`](../requirements.md) (the development log, Traditional Chinese).

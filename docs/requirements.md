@@ -252,5 +252,5 @@ Known limits: a VGM / VGZ larger than what PSRAM can give in one block (about 13
 - 原包統計（`library.muk` 695 MB）：761 個音檔，Vorbis 530、MP3 204、FLAC 25、M4A 2，取樣率 8–192 kHz 共 11 種。場景只用到 128 個（Vorbis 48k 68、44.1k 59、FLAC 1）；盒子取前 3 層時 60 個場景混了 44.1k 與 48k，共 84 層被跳過。
 - `tools/make_nano_pack.py`：全部 761 個音檔與 4 個 JSON 都保留；MP3 44.1k 的 73 個原樣複製，其餘 688 個以 LAME CBR 轉一次（位元率取不低於原檔的標準 MP3 位元率，無損來源 320 kbps，單聲道維持單聲道），快取在 `.local/scenes/cache/`。音檔仍以原始 sha256 命名、副檔名改 `.mp3`；`default_scenes.json` 不動；`seed.json` 每筆 `ext` 改 `.mp3`、加 `orig_ext`；`sleepmixer.json` 加 `"variant": "mp3-44100"`。輸出 809 MB（Vorbis 的名目位元率高於實際平均，CBR 後變大約 25%）。電腦上 761 個全數解碼零錯誤，長度變化中位數 0.035 秒。
 - 盒子：`_player/sleep/` 有 `library_nano.muk` 就用它，否則 `library.muk`；卡片自檢與控制頁訊息顯示是哪一個檔。板上 99 個場景逐一載入：全部 44.1 kHz、0 層被跳過（1 層 4 個、2 層 24 個、3 層 71 個，與清單相符）。
-- 未驗：MP3 迴圈接點的聽感、場景播放時的 CPU（測試時 USB DAC 沒有被偵測到，盒子沒有輸出）。
+- 板上量測（DAC 輸出）：3 層場景（5–8）CPU 核心 0／1 約 8%／34%，20 秒 0 斷音。迴圈接點：`dbg looplen 2000`（每層每 2 秒一圈，約 30 個接點）＋`dbg oc`：交叉淡化 50 ms 時 0 跳變、0 靜音、maxerr 3.0；硬切（`dbg xfade 0`）maxerr 18.2。人耳聽感未驗。
 - 發現：韌體有一個和記憶體配置有關的開機當機（Core 1「Cache error」，發生在 Core 0 讀 flash 時）。`scene.c` 多一個有初始值的靜態指標（`.data` +4 位元組）就每次開機都當；改成 0 初始化即正常。不是場景程式的錯，原因未查明，任何改動都可能再觸發，列為待查。
