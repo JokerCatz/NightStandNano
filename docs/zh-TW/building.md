@@ -17,6 +17,7 @@ idf.py --preview -p <序列埠> flash
 - 建置可重現（`CONFIG_APP_REPRODUCIBLE_BUILD`，原始碼路徑以 `/NSN` 取代）：相同原始碼、相同 IDF、相同 `-DPROJECT_VER`，得到相同的 `.bin`。版本字串：`-DPROJECT_VER`，否則 `git describe --tags --dirty`，否則 `version.txt`＋commit。
 - 網頁：`cd web && npm ci && npm run build && npm test && npm run check`，燒錄頁同理（`cd flash`）。`dist/` 是提交進 git 的建置結果，GitHub Pages 直接發布它。細節見 `web/README.md`、`flash/README.md`。
 - 測試板輔助腳本：`NSN_PORT=/dev/ttyUSB0 tools/board.sh flash`、`tools/board.sh log 8 "st"`（重開機、送指令、讀 8 秒輸出）。沒有設 `NSN_PORT` 時，只有一個序列裝置才會自動使用，否則停下來要你指定。
+- 盒子測試：`.local/venv/bin/python tools/boxtest.py [--setup]` 用同一份檢查先走 UART、再走 BLE（協定、狀態指令、操作、卡上每種格式一個檔案、場景、白噪音、電台），並比對兩邊的回覆。`--setup` 會先把小的格式樣本寫到 `/sdcard/_player/test/formats/`。需要 pyserial 與 bleak，手機的藍牙要先關。報告在 `.local/boxtest/`。
 - 發布：`tools/release.py <版本>`（要乾淨的工作目錄與指在 HEAD 的 tag `v<版本>`；`--dry-run` 不需要）會做乾淨建置、合併映像、SHA256SUMS、發布說明（三種語言；「更新內容」取自 `docs/changes/<版本>.md`）、網頁檢查、組出 Pages 網站並做隱私掃描，輸出在 `release/`。
   `tools/publish_pages.sh` 與 `tools/publish_release.sh <版本>` 負責推送（都有 `--dry-run`）。
 

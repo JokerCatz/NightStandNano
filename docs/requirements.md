@@ -259,3 +259,9 @@ Known limits: a VGM / VGZ larger than what PSRAM can give in one block (about 13
 - 根因（電腦用 bleak 照網頁節奏重現，`st` 等滿 3 秒都沒有回覆）：`bt_ctl.c` 的 `ble_out()` 先把每一行複製到 220 位元組的緩衝區，`st`（約 420 位元組）被截斷，**行尾的 `\n` 一起被截掉**；網頁等不到換行，就把它和下一個指令回覆的第一行黏成一行：`ls` 的第一個項目變成「JSON…_player/」（結尾是 `/`，被當成資料夾）、`radio add: 1` 黏在 JSON 後面認不出來（星號沒反應）、網頁從未收到完整狀態（電台頁一直顯示連線中）。UART 不經過這個緩衝區，所以 UART 測試一直正常。
 - 修正：`ble_out` 直接從原字串分段送出，`\n` 一定是最後一個位元組。指令接收改為最長 400 位元組，並支援分段寫入（prepared write + execute，原本不支援，超過 MTU−3 的指令會失敗）；指令佇列與緩衝區放 PSRAM。實測：`st` 2–47 ms 送達、`ls` 第一行為 `_player/`、`radio add` 回覆正確、約 330 位元組的 `radio add` 經分段寫入成功。
 - 網頁：資料夾清單的每一列以「該清單的資料夾」為基準開啟（原本用點擊當下的 `app.cwd`，清單還沒更新時再點一次就變成 `X/X/X`），只畫最新一次的清單；`ls` 回覆中的 JSON 行不當成項目。
+
+## 2026-12-06 回覆邊界與自動化測試（主人：不用相容舊韌體，要徹底改好，卡上的檔案和網路廣播都要測）
+- 回覆加框：`@<編號> <指令>` → `\x02<編號>`、回覆各行、`\x03<編號> <行數>`（`cmd.c` exec、網頁 `lib/frame.js`、`?demo` 的假盒子同一格式）。網頁改成看到結束行才算收完，不再用 250 ms 安靜判斷；逾時 8 秒（`wifi scan` 10 秒）。
+- `play` 先檢查檔案：不存在回 `ESP_ERR_NOT_FOUND`、沒有解碼器回 `ESP_ERR_NOT_SUPPORTED`，而且不會先停掉正在播的（原本一律 `ESP_OK`，之後在解碼工作裡才失敗）。
+- `tools/boxtest.py`：同一份檢查走 UART 與 BLE 各一次並比對回覆。首次結果 136 項全過：AAC M4A Ogg Opus FLAC WAV AIFF TTA MP3（44.1／48 kHz）、FM（vgm／s98）、OPL、HVL、MOD／XM／S3M／IT、YM、SID、AY、GBS、HES、KSS、NSF、VGZ、SAP 都出聲；`vgm_cases` 的 bad_／refuse_ 都不會當機；99 個場景取首、中、尾；四種噪音；電台 1 號 4 秒內出聲；404 網址 1.3 秒停下。
+- 卡上的 chiplib 全掃：adlib 96 個有 9 個打不開（8 個 A2M v9–11，已知；`jamulations.rad` 原因未查），atari-sap 77 個有 10 個是 TYPE D（已知）。

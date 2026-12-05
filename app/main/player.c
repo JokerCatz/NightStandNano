@@ -956,6 +956,13 @@ static esp_err_t start_u(const char *path, const char *pick, uint32_t off)
         skip_event(path, !strncmp(s_refuse, "unsupported ", 12) ? s_refuse + 12 : s_refuse);
         return ESP_ERR_NOT_SUPPORTED;
     }
+    if (!pick && path[0] == '/') {                     /* a file that is not there, or that no decoder takes: say so now, and leave what plays alone */
+        char zp[NAME_MAX_]; const char *in; struct stat sb;
+        if (!nsn_zip_split(path, zp, sizeof zp, &in)) {
+            if (stat(path, &sb) != 0) { ESP_LOGE(TAG, "%s: no such file", path); return ESP_ERR_NOT_FOUND; }
+            if (!S_ISDIR(sb.st_mode) && !backend_for(path)) { ESP_LOGE(TAG, "no decoder for %s", path); return ESP_ERR_NOT_SUPPORTED; }
+        }
+    }
     nsn_player_stop();
     if (s_active) { ESP_LOGE(TAG, "the previous session did not end; not starting %s", path); return ESP_ERR_TIMEOUT; }
     if (!s_ring) { s_ring = xRingbufferCreateWithCaps(RING_BYTES, RINGBUF_TYPE_BYTEBUF, MALLOC_CAP_SPIRAM); if (!s_ring) return ESP_ERR_NO_MEM; }

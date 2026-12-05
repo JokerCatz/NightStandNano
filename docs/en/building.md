@@ -21,6 +21,9 @@ idf.py --preview -p <serial port> flash
   GitHub Pages serves. Details: `web/README.md`, `flash/README.md`.
 - Test board helper: `NSN_PORT=/dev/ttyUSB0 tools/board.sh flash`, `tools/board.sh log 8 "st"` (restart, send a command, read 8 s of output). Without `NSN_PORT` a single
   serial device is used automatically; with more it stops and asks.
+- Box test: `.local/venv/bin/python tools/boxtest.py [--setup]` runs the same checks over UART and then over BLE (protocol, status commands,
+  controls, one file of every format on the card, scenes, noise, radio) and compares the replies of both. `--setup` first writes small format
+  samples to `/sdcard/_player/test/formats/`. Needs pyserial and bleak, and the phone's Bluetooth off. Report in `.local/boxtest/`.
 - Release: `tools/release.py <version>` (needs a clean tree and a tag `v<version>` on HEAD; `--dry-run` needs neither) builds from scratch, merges the image,
   writes SHA256SUMS and the notes (trilingual; "What's new" comes from `docs/changes/<version>.md`), checks the web pages, assembles the Pages site and runs a
   privacy scan; output in `release/`. `tools/publish_pages.sh` and `tools/publish_release.sh <version>` push it (both have `--dry-run`).

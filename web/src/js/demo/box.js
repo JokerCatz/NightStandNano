@@ -4,6 +4,7 @@
 // command goes through the real queue. The query parameters it understands are listed in src/index.html.
 import { app } from "../core/app.js";
 import { onEvt, enc, dec, connect, setGattSetup } from "../core/link.js";
+import { STX, ETX } from "../lib/frame.js";
 
 export function startDemo() {
   const fake = { st: "playing", fmt: "FLAC", rate: 48000, pos: 79000, len: 241000, vol: 42, trk: 3, n: 12, sub: 1, subn: 1, sleep: 1500, mode: 0, und: 0,
@@ -365,9 +366,14 @@ export function startDemo() {
   };
   const fakeCh = { writeValueWithResponse: b => {
     if (!fakeDev.gatt.connected) return Promise.reject(new Error("GATT Server is disconnected"));
-    const c = dec.decode(b), res = reply(c);
+    // framed like the firmware (cmd.c exec): "@<id> <cmd>" -> "\x02<id>", the lines, "\x03<id> <n>"
+    const m = /^@(\d+) ([\s\S]*)$/.exec(dec.decode(b)), id = m ? m[1] : 0, res = reply(m ? m[2] : dec.decode(b));
     const emit = (lines, ms) => setTimeout(() => { if (fakeDev.gatt.connected) onEvt({ target: { value: enc.encode(lines.join("\n") + "\n") } }); }, ms);
-    if (Array.isArray(res)) { if (res.length) emit(res, 5); } else for (const [ms, lines] of res.chunks) emit(lines, ms);
+    const chunks = Array.isArray(res) ? [[5, res]] : res.chunks, n = chunks.reduce((k, [, l]) => k + l.length, 0);
+    const last = chunks.reduce((t, [ms]) => Math.max(t, ms), 5);
+    if (id) emit([STX + id], 1);
+    for (const [ms, lines] of chunks) if (lines.length) emit(lines, ms);
+    if (id) emit([ETX + id + " " + n], last + 1);
     return Promise.resolve(); } };
   app.dev = fakeDev;
   setGattSetup(async () => { if (!app.dev.gatt.connected) await app.dev.gatt.connect(); app.chCmd = fakeCh; });

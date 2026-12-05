@@ -3,6 +3,7 @@
 // send(cmd) -> Promise<reply lines>. The polled `st` lives in status.js; what to load after a connect is in session.js.
 import { app, $, sleep, emit, DEMO, setT } from "./app.js";
 import { redact } from "../lib/wifi.js";
+import { newReader, newIds, frameCmd } from "../lib/frame.js";
 import { refreshStatus } from "./status.js";
 import { afterConnectLoads } from "./session.js";
 
@@ -17,20 +18,23 @@ let linkWaiters = [];
 export const waitLink = () => app.link === "on" ? Promise.resolve(true) : app.link === "off" ? Promise.resolve(false) : new Promise(r => linkWaiters.push(r));
 function settleWaiters(ok) { const w = linkWaiters; linkWaiters = []; for (const r of w) r(ok); }
 
-// ---- command channel: one command at a time; the reply is every line that arrives until the box has been quiet for 250 ms ----
+// ---- command channel: one command at a time, framed (lib/frame.js): "@<id> <cmd>" out, the reply between "\x02<id>" and "\x03<id> <n>" back ----
+// A reply is complete when its end mark arrives: nothing is guessed from quiet gaps, and a late line of an older command (one that timed
+// out, or a sendFast that did not wait) carries that command's id and is dropped instead of landing in the next reply.
 // A drop resolves the command in flight with the lines it had so far (usually none) and everything still queued with no lines;
 // a send() made while reconnecting waits in the queue for the link (or resolves empty when the attempts are given up).
-let pending = null, queue = [], evtBuf = "";
+let pending = null, queue = [];
+const reader = newReader(), nextId = newIds();
+const TIMEOUT = 8000;        // ms for a reply's end mark (the box runs commands one by one; the slow ones pass their own: wifi scan)
 export function onEvt(ev) {
-  evtBuf += dec.decode(ev.target.value);
-  let i;
-  while ((i = evtBuf.indexOf("\n")) >= 0) {
-    const line = evtBuf.slice(0, i); evtBuf = evtBuf.slice(i + 1);
-    if (!(pending && pending.quiet)) log("< " + line);   // a quiet command's reply stays out of the log pane (polls)
-    if (pending) {
-      pending.lines.push(line);
-      if (pending.until) { if (pending.until.test(line)) finish(); }   // sendUntil: only the terminating line ends it (the overall timeout stays)
-      else { clearTimeout(pending.t); pending.t = setTimeout(finish, 250); }
+  for (const e of reader.feed(dec.decode(ev.target.value))) {
+    const mine = pending && e.id === pending.id;
+    if (e.t === "line") {
+      if (!(pending && pending.quiet && mine)) log("< " + e.text);   // a quiet command's reply stays out of the log pane (polls)
+      if (mine) pending.lines.push(e.text);
+    } else if (e.t === "end" && mine) {
+      if (e.n !== pending.lines.length) log(`reply ${e.id}: ${pending.lines.length} of ${e.n} lines arrived`);
+      finish();
     }
   }
 }
@@ -38,26 +42,27 @@ function onSpec(e) { const v = e.target.value; if (v.byteLength >= 34) for (let 
 function finish() { const p = pending; pending = null; if (p) { clearTimeout(p.t); p.resolve(p.lines); } pump(); }
 function pump() {
   if (pending || !queue.length || !app.chCmd) return;
-  const p = pending = queue.shift(); p.lines = [];
+  const p = pending = queue.shift(); p.lines = []; p.id = nextId();
   if (!p.quiet) log("> " + logCmd(p.cmd));
-  app.chCmd.writeValueWithResponse(enc.encode(p.cmd)).then(() => { if (pending !== p) return; if (p.fast) finish(); else p.t = setTimeout(finish, p.until ? p.ms : 1500); })
+  p.t = setTimeout(() => { if (pending === p) { log(`no reply to "${logCmd(p.cmd)}"`); finish(); } }, p.ms || TIMEOUT);
+  app.chCmd.writeValueWithResponse(enc.encode(frameCmd(p.id, p.cmd))).then(() => { if (pending === p && p.fast) finish(); })
     .catch(e => { log("write failed: " + e); if (pending === p) finish(); });
 }
-function enqueue(cmd, fast, until, ms, quiet) {
+function enqueue(cmd, fast, ms, quiet) {
   return new Promise(resolve => {
     if (app.link === "off" && !app.chCmd) { resolve([]); return; }
-    queue.push({ cmd, resolve, fast, until, ms, quiet }); pump();
+    queue.push({ cmd, resolve, fast, ms, quiet }); pump();
   });
 }
 export const send = cmd => enqueue(cmd, false);
 // Same as send(), but neither the command nor its reply is written to the log pane (for polls that would flood it).
-export const sendQuiet = cmd => enqueue(cmd, false, undefined, undefined, true);
-// For commands that reply with nothing on success (fx set ...): same queue, same order, but resolves (with no lines) as soon as the GATT
-// write has completed instead of after the reply's quiet gap. Anything the box does say is picked up by the next command's reply.
+export const sendQuiet = cmd => enqueue(cmd, false, 0, true);
+// For commands whose reply nobody reads (fx set ... while a slider moves): same queue, same order, but resolves (with no lines) as soon
+// as the write has completed; the reply still comes, framed with its own id, and is dropped.
 export const sendFast = cmd => enqueue(cmd, true);
-// For a reply that comes late and in pieces (`wifi scan`: the box is busy ~3 s, then answers): resolves with every line up to and
-// including the first one that matches `re`, or after `ms` with whatever arrived. Nothing else is sent meanwhile (the queue is serial).
-export const sendUntil = (cmd, re, ms) => enqueue(cmd, false, re, ms || 10000);
+// A command that takes long (`wifi scan`: the box is busy ~3 s): the same framed reply, with a longer wait for its end. `re` is no longer
+// needed (the end mark says when it is complete) and is ignored.
+export const sendUntil = (cmd, re, ms) => enqueue(cmd, false, ms || 10000);
 function dropCommands() {   // the link is gone: nothing in flight may hang
   const p = pending; pending = null; if (p) { clearTimeout(p.t); p.resolve(p.lines || []); }
   const q = queue; queue = []; for (const c of q) c.resolve([]);
@@ -77,7 +82,7 @@ async function realGattSetup() {
   app.chEvt = await svc.getCharacteristic(EVT); app.chSpec = await svc.getCharacteristic(SPEC);
   app.chEvt.removeEventListener("characteristicvaluechanged", onEvt); app.chEvt.addEventListener("characteristicvaluechanged", onEvt); await app.chEvt.startNotifications();
   app.chSpec.removeEventListener("characteristicvaluechanged", onSpec); app.chSpec.addEventListener("characteristicvaluechanged", onSpec); await app.chSpec.startNotifications();
-  evtBuf = ""; app.chCmd = cmd;
+  reader.reset(); app.chCmd = cmd;
 }
 let gattSetup = realGattSetup;
 export const setGattSetup = fn => { gattSetup = fn; };   // ?demo swaps in the fake box
@@ -97,7 +102,7 @@ async function afterConnect() {
   await refreshStatus(); await afterConnectLoads();
 }
 function onDisconnected() {
-  clearInterval(pollTimer); app.chCmd = null; evtBuf = ""; dropCommands();
+  clearInterval(pollTimer); app.chCmd = null; reader.reset(); dropCommands();
   if (app.link === "reconnecting") return;                       // a failed attempt of the loop below: it carries on by itself
   if (app.userDisc || app.link === "off") { endLink(); return; }     // the Disconnect button
   app.link = "reconnecting"; app.target.fill(0); setLinkUI();        // the box dropped the link, went out of range or rebooted

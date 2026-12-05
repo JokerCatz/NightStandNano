@@ -1042,13 +1042,46 @@ static const cmd_t k_cmds[] = {
     { "ver",     h_ver,     false },
 };
 
+/* Framed commands (the control page, tools/boxtest.py): "@<id> <command>" is answered as
+ *   "\x02<id>"   the reply starts
+ *   ...          the reply's lines (none or more)
+ *   "\x03<id> <n>" the reply ends: n = how many lines it had
+ * so the client knows exactly which lines belong to which command, when a reply is complete and whether a line was lost, however
+ * slow the command (no "quiet for a while = done" guessing). A command without "@<id> " (typed on the console) is not framed.
+ * STX / ETX never appear in a reply: file names cannot hold control characters and JSON escapes them. */
+static void exec_line(char *line, nsn_out_t out, void *ctx, bool local);
+typedef struct { nsn_out_t out; void *ctx; unsigned n; } count_t;
+static void count_out(void *c, const char *text)
+{
+    count_t *k = c;
+    k->n++;
+    for (const char *p = text; (p = strchr(p, '\n')); p++) k->n++;   /* one call may carry several lines */
+    k->out(k->ctx, text);
+}
+
 static void exec(const char *in, nsn_out_t out, void *ctx, bool local)
 {
-    char line[400];
-    strlcpy(line, in, sizeof line);
-    line[strcspn(line, "\r\n")] = 0;
-    if (!line[0]) return;
+    char buf[400];
+    strlcpy(buf, in, sizeof buf);
+    buf[strcspn(buf, "\r\n")] = 0;
+    char *line = buf;
+    unsigned long id = 0;
+    if (line[0] == '@') {
+        char *e; id = strtoul(line + 1, &e, 10);
+        if (e == line + 1 || (*e != ' ' && *e) || id == 0 || id > 999999) id = 0;   /* not a frame: run it as typed (and it answers "?") */
+        else line = *e ? e + 1 : e;
+    }
+    if (!id && !line[0]) return;
+    char mark[24];
+    count_t k = { out, ctx, 0 };
+    if (id) { snprintf(mark, sizeof mark, "\x02%lu", id); out(ctx, mark); out = count_out; ctx = &k; }
+    exec_line(line, out, ctx, local);
+    if (id) { snprintf(mark, sizeof mark, "\x03%lu %u", id, k.n); k.out(k.ctx, mark); }
+}
 
+static void exec_line(char *line, nsn_out_t out, void *ctx, bool local)
+{
+    if (!line[0]) return;
     o_t o = { out, ctx, line, local };
     char *sp = strchr(line, ' ');
     size_t wlen = sp ? (size_t)(sp - line) : strlen(line);
