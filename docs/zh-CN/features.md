@@ -15,7 +15,7 @@
     （表在 `docs/requirements.md` 文末）。
 - 网络电台：http／https，MP3／AAC／Ogg，ICY 歌名，`.pls`／`.m3u`，HLS（`.m3u8`：TS／AAC 与 packed AAC／MP3 分段，直播与已结束的清单，母清单自动选音频版本；fMP4（CMAF）、AC-3／E-AC-3、加密（AES-128／SAMPLE-AES）的串流会被拒绝，状态栏写明原因）。控制页可以搜索电台（radio-browser），收藏存在卡上的 `radio.txt`。
 - 手机蓝牙串流进来，播到小尾巴（喇叭模式，SBC／AAC）。
-- 白噪音 8 种；场景（最多 3 层环境音循环混音）：直接读卡上的 sleepmixer 场景包 `_player/sleep/library.muk`（与 JukeDial 同一个文件与路径，不解开；repo 不附）。
+- 白噪音 8 种；场景（最多 3 层环境音循环混音）：直接读卡上 `_player/sleep/` 的场景包、不解开：有 `library_nano.muk`（全部 MP3 44.1 kHz，用 `tools/make_nano_pack.py` 产生）就用它，否则用 sleepmixer 的 `library.muk`（与 JukeDial 同一个文件与路径）。两者 repo 都不附。
 
 **输出**
 - USB-C DAC“小尾巴”（自写 UAC2 主机，8–384 kHz）。

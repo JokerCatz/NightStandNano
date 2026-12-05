@@ -37,7 +37,8 @@ python -m esptool --chip esp32s31 -b 460800 --before default-reset --after hard-
 |---|---|
 | `_player/config/wifi.txt` | Wi-Fi（兩行 `ssid=…`、`pass=…`）。不要分享 |
 | `_player/config/radio.txt` | 電台收藏，一行一台 `名稱\|網址` |
-| `_player/sleep/library.muk` | 場景包（sleepmixer 的 `library.muk`，不壓縮的 zip，裡面的 `default_scenes.json` 是場景清單）；沒有它就沒有場景，噪音照常 |
+| `_player/sleep/library_nano.muk` | 場景包，Nano 版：用 `tools/make_nano_pack.py` 由 sleepmixer 的 `library.muk` 轉出，全部音檔都是 MP3 44.1 kHz，場景的每一層都能混音。有它就用它 |
+| `_player/sleep/library.muk` | 場景包，sleepmixer 原版（不壓縮的 zip，裡面的 `default_scenes.json` 是場景清單）；取樣率和第一層不同的層會被跳過。兩個都沒有就沒有場景，噪音照常 |
 | `_player/roms/ym2608_adpcm_rom.bin` | 選用：YM2608 節奏聲部的 ROM（自備，本專案不提供） |
 | `_player/logs/`、`_player/cardtest.txt` | 機器寫的檔，可以刪 |
 | `_player/test/` | 開發測試資料（晶片樂收藏、`tools/hosttest` 產生的合成檔）；一般使用不需要 |

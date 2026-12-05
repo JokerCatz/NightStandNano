@@ -105,7 +105,7 @@
         "noise.velvet": { en: "Velvet", "zh-TW": "\u7D72\u7D68", "zh-CN": "\u4E1D\u7ED2" },
         "scenes.title": { en: "Scenes (layered ambient sounds)", "zh-TW": "\u5834\u666F\uFF08\u591A\u5C64\u74B0\u5883\u97F3\uFF09", "zh-CN": "\u573A\u666F\uFF08\u591A\u5C42\u73AF\u5883\u97F3\uFF09" },
         "scenes.wait": { en: "Loads after you connect", "zh-TW": "\u9023\u7DDA\u5F8C\u81EA\u52D5\u8F09\u5165", "zh-CN": "\u8FDE\u63A5\u540E\u81EA\u52A8\u52A0\u8F7D" },
-        "scenes.none": { en: "No scenes on the card. Put sleepmixer's scene pack (library.muk) at /sdcard/_player/sleep/library.muk.", "zh-TW": "\u5361\u4E0A\u6C92\u6709\u5834\u666F\u3002\u628A sleepmixer \u7684\u5834\u666F\u5305\uFF08library.muk\uFF09\u653E\u5230 /sdcard/_player/sleep/library.muk\u3002", "zh-CN": "\u5361\u4E0A\u6CA1\u6709\u573A\u666F\u3002\u628A sleepmixer \u7684\u573A\u666F\u5305\uFF08library.muk\uFF09\u653E\u5230 /sdcard/_player/sleep/library.muk\u3002" },
+        "scenes.none": { en: "No scenes on the card. Put a scene pack in /sdcard/_player/sleep/: library_nano.muk (made with tools/make_nano_pack.py) or sleepmixer's library.muk.", "zh-TW": "\u5361\u4E0A\u6C92\u6709\u5834\u666F\u3002\u628A\u5834\u666F\u5305\u653E\u5230 /sdcard/_player/sleep/\uFF1Alibrary_nano.muk\uFF08\u7528 tools/make_nano_pack.py \u7522\u751F\uFF09\u6216 sleepmixer \u7684 library.muk\u3002", "zh-CN": "\u5361\u4E0A\u6CA1\u6709\u573A\u666F\u3002\u628A\u573A\u666F\u5305\u653E\u5230 /sdcard/_player/sleep/\uFF1Alibrary_nano.muk\uFF08\u7528 tools/make_nano_pack.py \u751F\u6210\uFF09\u6216 sleepmixer \u7684 library.muk\u3002" },
         "bed.sleep": { en: "Sleep mode", "zh-TW": "\u7761\u7720\u6A21\u5F0F", "zh-CN": "\u7761\u7720\u6A21\u5F0F" },
         "bed.wake": { en: "End night mode", "zh-TW": "\u7D50\u675F\u591C\u9593\u6A21\u5F0F", "zh-CN": "\u7ED3\u675F\u591C\u95F4\u6A21\u5F0F" },
         "bed.hint": { en: "Sleep mode: plays noise or a scene, fades out after 30 minutes, turns on night sound and dims the lights.", "zh-TW": "\u7761\u7720\u6A21\u5F0F\uFF1A\u64AD\u653E\u566A\u97F3\u6216\u5834\u666F\u300130 \u5206\u9418\u5F8C\u6DE1\u51FA\u3001\u958B\u591C\u9593\u97F3\u6548\u3001\u71C8\u5149\u8ABF\u6697\u3002", "zh-CN": "\u7761\u7720\u6A21\u5F0F\uFF1A\u64AD\u653E\u566A\u97F3\u6216\u573A\u666F\uFF0C30 \u5206\u949F\u540E\u6DE1\u51FA\uFF0C\u5F00\u542F\u591C\u95F4\u97F3\u6548\uFF0C\u706F\u5149\u8C03\u6697\u3002" },
@@ -512,9 +512,9 @@
         "card.cc.radioBad": { en: "_player/config/radio.txt: {n} line(s) cannot be used (first: line {l}). Each station is name|http(s)://address.", "zh-TW": "_player/config/radio.txt\uFF1A\u6709 {n} \u884C\u7121\u6CD5\u4F7F\u7528\uFF08\u7B2C\u4E00\u500B\u5728\u7B2C {l} \u884C\uFF09\u3002\u6BCF\u53F0\u7684\u683C\u5F0F\u662F \u540D\u7A31|http(s)://\u7DB2\u5740\u3002", "zh-CN": "_player/config/radio.txt\uFF1A\u6709 {n} \u884C\u65E0\u6CD5\u4F7F\u7528\uFF08\u7B2C\u4E00\u4E2A\u5728\u7B2C {l} \u884C\uFF09\u3002\u6BCF\u53F0\u7684\u683C\u5F0F\u662F \u540D\u79F0|http(s)://\u7F51\u5740\u3002" },
         "card.cc.radioMany": { en: "_player/config/radio.txt has {n} stations; only the first {u} are used.", "zh-TW": "_player/config/radio.txt \u6709 {n} \u53F0\uFF0C\u53EA\u6703\u7528\u524D {u} \u53F0\u3002", "zh-CN": "_player/config/radio.txt \u6709 {n} \u53F0\uFF0C\u53EA\u4F1A\u7528\u524D {u} \u53F0\u3002" },
         "card.cc.radioBig": { en: "_player/config/radio.txt is over {n} bytes; the end is not read.", "zh-TW": "_player/config/radio.txt \u8D85\u904E {n} \u4F4D\u5143\u7D44\uFF0C\u5F8C\u9762\u7684\u90E8\u5206\u4E0D\u6703\u8B80\u5230\u3002", "zh-CN": "_player/config/radio.txt \u8D85\u8FC7 {n} \u5B57\u8282\uFF0C\u540E\u9762\u7684\u90E8\u5206\u4E0D\u4F1A\u8BFB\u5230\u3002" },
-        "card.cc.scenesOpen": { en: "The scene pack _player/sleep/library.muk cannot be opened.", "zh-TW": "\u5834\u666F\u5305 _player/sleep/library.muk \u6253\u4E0D\u958B\u3002", "zh-CN": "\u573A\u666F\u5305 _player/sleep/library.muk \u6253\u4E0D\u5F00\u3002" },
-        "card.cc.scenesZip": { en: "The scene pack _player/sleep/library.muk is damaged (not a zip).", "zh-TW": "\u5834\u666F\u5305 _player/sleep/library.muk \u5DF2\u640D\u58DE\uFF08\u4E0D\u662F zip\uFF09\u3002", "zh-CN": "\u573A\u666F\u5305 _player/sleep/library.muk \u5DF2\u635F\u574F\uFF08\u4E0D\u662F zip\uFF09\u3002" },
-        "card.cc.scenesJson": { en: "The scene pack _player/sleep/library.muk has no scene list (default_scenes.json).", "zh-TW": "\u5834\u666F\u5305 _player/sleep/library.muk \u88E1\u6C92\u6709\u5834\u666F\u6E05\u55AE\uFF08default_scenes.json\uFF09\u3002", "zh-CN": "\u573A\u666F\u5305 _player/sleep/library.muk \u91CC\u6CA1\u6709\u573A\u666F\u5217\u8868\uFF08default_scenes.json\uFF09\u3002" },
+        "card.cc.scenesOpen": { en: "The scene pack _player/sleep/{f} cannot be opened.", "zh-TW": "\u5834\u666F\u5305 _player/sleep/{f} \u6253\u4E0D\u958B\u3002", "zh-CN": "\u573A\u666F\u5305 _player/sleep/{f} \u6253\u4E0D\u5F00\u3002" },
+        "card.cc.scenesZip": { en: "The scene pack _player/sleep/{f} is damaged (not a zip).", "zh-TW": "\u5834\u666F\u5305 _player/sleep/{f} \u5DF2\u640D\u58DE\uFF08\u4E0D\u662F zip\uFF09\u3002", "zh-CN": "\u573A\u666F\u5305 _player/sleep/{f} \u5DF2\u635F\u574F\uFF08\u4E0D\u662F zip\uFF09\u3002" },
+        "card.cc.scenesJson": { en: "The scene pack _player/sleep/{f} has no scene list (default_scenes.json).", "zh-TW": "\u5834\u666F\u5305 _player/sleep/{f} \u88E1\u6C92\u6709\u5834\u666F\u6E05\u55AE\uFF08default_scenes.json\uFF09\u3002", "zh-CN": "\u573A\u666F\u5305 _player/sleep/{f} \u91CC\u6CA1\u6709\u573A\u666F\u5217\u8868\uFF08default_scenes.json\uFF09\u3002" },
         "card.cc.rom": { en: "_player/roms/ym2608_adpcm_rom.bin is {n} bytes, not 8192: the YM2608 rhythm stays silent.", "zh-TW": "_player/roms/ym2608_adpcm_rom.bin \u662F {n} \u4F4D\u5143\u7D44\uFF0C\u4E0D\u662F 8192\uFF1AYM2608 \u7BC0\u594F\u8072\u90E8\u6703\u975C\u97F3\u3002", "zh-CN": "_player/roms/ym2608_adpcm_rom.bin \u662F {n} \u5B57\u8282\uFF0C\u4E0D\u662F 8192\uFF1AYM2608 \u8282\u594F\u58F0\u90E8\u4F1A\u9759\u97F3\u3002" },
         "ent.card.cc": { en: "{n} thing(s) to fix", "zh-TW": "{n} \u500B\u5167\u5BB9\u8981\u4FEE\u6B63", "zh-CN": "{n} \u4E2A\u5185\u5BB9\u8981\u4FEE\u6B63" },
         "ev.card": { en: "Memory card \xB7 {x}", "zh-TW": "\u8A18\u61B6\u5361\u3000{x}", "zh-CN": "\u5B58\u50A8\u5361\u3000{x}" },
@@ -1672,9 +1672,9 @@
         [/^radio radio\.txt: (\d+) bad line\(s\), first (\d+)$/, "card.cc.radioBad", (m) => ({ n: +m[1], l: +m[2] })],
         [/^radio radio\.txt: (\d+) stations, (\d+) used$/, "card.cc.radioMany", (m) => ({ n: +m[1], u: +m[2] })],
         [/^radio radio\.txt over (\d+) bytes, end not read$/, "card.cc.radioBig", (m) => ({ n: +m[1] })],
-        [/^scenes library\.muk cannot be opened$/, "card.cc.scenesOpen"],
-        [/^scenes library\.muk is not a zip$/, "card.cc.scenesZip"],
-        [/^scenes library\.muk: no default_scenes\.json$/, "card.cc.scenesJson"],
+        [/^scenes (library(?:_nano)?\.muk) cannot be opened$/, "card.cc.scenesOpen", (m) => ({ f: m[1] })],
+        [/^scenes (library(?:_nano)?\.muk) is not a zip$/, "card.cc.scenesZip", (m) => ({ f: m[1] })],
+        [/^scenes (library(?:_nano)?\.muk): no default_scenes\.json$/, "card.cc.scenesJson", (m) => ({ f: m[1] })],
         [/^rom ym2608 rom (\d+) bytes, not 8192$/, "card.cc.rom", (m) => ({ n: +m[1] })]
       ];
     }
@@ -7839,7 +7839,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "748fb737" : "dev";
+      BUILD = true ? "581ef57f" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;

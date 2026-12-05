@@ -100,12 +100,13 @@ test('card content check: every firmware problem has a text', () => {
   const fw = ['dir /_player/logs is a file', 'dir cannot make /_player/sleep', 'wifi wifi.txt has no ssid= line', 'wifi wifi.txt: ssid over 32 bytes',
     'wifi wifi.txt: pass not empty or 8-63 bytes', 'radio radio.txt: 3 bad line(s), first 7', 'radio radio.txt: 52 stations, 40 used',
     'radio radio.txt over 16383 bytes, end not read', 'scenes library.muk cannot be opened', 'scenes library.muk is not a zip',
-    'scenes library.muk: no default_scenes.json', 'rom ym2608 rom 100 bytes, not 8192'];
+    'scenes library.muk: no default_scenes.json', 'scenes library_nano.muk is not a zip', 'rom ym2608 rom 100 bytes, not 8192'];
   for (const f of fw) {
     const c = cardProblem(f); assert.ok(c, f);
     for (const l of ['en', 'zh-TW', 'zh-CN']) assert.strictEqual(typeof STRINGS[c.key][l], 'string', c.key + ' ' + l);
   }
   assert.deepStrictEqual(cardProblem('radio radio.txt: 3 bad line(s), first 7').p, { n: 3, l: 7 });
+  assert.deepStrictEqual(cardProblem('scenes library_nano.muk is not a zip').p, { f: 'library_nano.muk' });
   assert.strictEqual(cardProblem('something new'), null);
   assert.deepStrictEqual(describeEvent('card: rom ym2608 rom 100 bytes, not 8192'), { kind: 'card', key: 'card.cc.rom', p: { n: 100 } });
   assert.strictEqual(describeEvent('card: something new').kind, 'raw');

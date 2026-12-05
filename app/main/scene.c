@@ -22,6 +22,7 @@ typedef struct { char name[64]; char zh[64]; int n; layer_ref_t l[MAX_LAYERS]; }
 static scene_t *s_sc; static int s_nsc;
 static pc_zip_entry_t *s_ents; static int s_nents;
 static long s_pack_size; static time_t s_pack_mtime;   /* the pack that s_sc came from (reloaded when either changes) */
+static const char *s_pack_path;                         /* which file that was (NULL before the first load): the offsets in s_sc are into it */
 
 static void *ps_malloc(size_t n) { return heap_caps_malloc(n, MALLOC_CAP_SPIRAM); }
 static void ps_free(void *p) { heap_caps_free(p); }
@@ -109,18 +110,27 @@ static void drop_all(void)
     s_ents = NULL; s_nents = 0;
 }
 
+const char *nsn_scene_pack(void)
+{
+    struct stat st;
+    if (stat(NSN_SCENE_PACK_NANO, &st) == 0) return NSN_SCENE_PACK_NANO;
+    if (stat(NSN_SCENE_PACK, &st) == 0) return NSN_SCENE_PACK;
+    return NULL;
+}
+
 int nsn_scene_load(void)
 {
     struct stat st;
-    if (stat(NSN_SCENE_PACK, &st) != 0) { drop_all(); s_pack_size = 0; return 0; }
-    if (s_sc && st.st_size == s_pack_size && st.st_mtime == s_pack_mtime) return s_nsc;
+    const char *path = nsn_scene_pack();
+    if (!path || stat(path, &st) != 0) { drop_all(); s_pack_size = 0; return 0; }
+    if (s_sc && path == s_pack_path && st.st_size == s_pack_size && st.st_mtime == s_pack_mtime) return s_nsc;
     drop_all();
-    s_pack_size = st.st_size; s_pack_mtime = st.st_mtime;
-    FILE *f = fopen(NSN_SCENE_PACK, "rb");
+    s_pack_path = path; s_pack_size = st.st_size; s_pack_mtime = st.st_mtime;
+    FILE *f = fopen(path, "rb");
     pc_reader_t r;
-    if (!f || pc_reader_file(&r, f) != 0) { if (f) fclose(f); ESP_LOGW(TAG, "cannot open %s", NSN_SCENE_PACK); return 0; }
+    if (!f || pc_reader_file(&r, f) != 0) { if (f) fclose(f); ESP_LOGW(TAG, "cannot open %s", path); return 0; }
     uint8_t *json = NULL; uint32_t len = 0;
-    if (pc_zip_open(&r, &s_ents, &s_nents) != 0) { s_ents = NULL; s_nents = 0; ESP_LOGW(TAG, "%s is not a zip", NSN_SCENE_PACK); }
+    if (pc_zip_open(&r, &s_ents, &s_nents) != 0) { s_ents = NULL; s_nents = 0; ESP_LOGW(TAG, "%s is not a zip", path); }
     const pc_zip_entry_t *e = s_ents ? pc_zip_find(s_ents, s_nents, "default_scenes.json") : NULL;
     if (e && pc_zip_extract(&r, e, &json, &len) == 0) parse_scenes((const char *)json, len);
     else if (s_ents) ESP_LOGW(TAG, "no default_scenes.json in the pack");
@@ -213,8 +223,8 @@ static int scene_open(void **h, const pc_reader_t *r, uint32_t off)
     m->tmp = heap_caps_malloc(MAXF * 2 * sizeof(float), MALLOC_CAP_SPIRAM);
     scene_t *s = &s_sc[idx];
     pc_reader_t pack;
-    m->pack = fopen(NSN_SCENE_PACK, "rb");
-    if (!m->pack || pc_reader_file(&pack, m->pack) != 0) { ESP_LOGW(TAG, "cannot open %s", NSN_SCENE_PACK); if (m->pack) fclose(m->pack); heap_caps_free(m->tmp); heap_caps_free(m); return -1; }
+    m->pack = s_pack_path ? fopen(s_pack_path, "rb") : NULL;
+    if (!m->pack || pc_reader_file(&pack, m->pack) != 0) { ESP_LOGW(TAG, "cannot open %s", s_pack_path); if (m->pack) fclose(m->pack); heap_caps_free(m->tmp); heap_caps_free(m); return -1; }
     for (int i = 0; i < s->n && m->tmp; i++) {
         layer_t *l = &m->l[m->n]; memset(l, 0, sizeof *l);
         const layer_ref_t *ref = &s->l[i];

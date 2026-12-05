@@ -57,7 +57,7 @@ BLE 沒有加密，範圍內的任何人都能連線與控制播放，這是設�
 | `noise [顏色]` | 白噪音：white pink brown blue violet grey green velvet |
 | `sys` | 主機狀態，一行 JSON（唯讀，BLE 可用；控制頁「診斷」頁開著時每 5 秒查一次）：`ver` `up`（秒）`reset`（上次重新啟動原因：poweron sw panic int_wdt task_wdt wdt brownout …）`safe`、`imem` `imin` `ibig`（內部 RAM 可用／開機後最低／最大區塊）、`pfree` `ptot`（PSRAM）、`app` `apart`（韌體映像／分割區位元組）、`nvs:[已用,總數]`、`dac`（`{name,vid,pid,rmin,rmax,bits,ch}` 或 null）、`btmode`、`bt`（`{addr,codec,rate,stream}` 或 null）、`phone`、`cast` |
 | `cardcheck`、`cardcheck run` | 卡片內容檢查（每次掛卡後自動在背景跑）：`cardcheck state running\|done\|none problems=N`，接著每個問題一行 `cardcheck problem <種類> <說明>`（種類：dir wifi radio scenes rom）；`run` 再檢查一次。唯讀，BLE 可用。`st` 的 `cc` = 問題數（-1 = 還沒檢查） |
-| `scene`、`scene <N>` | 列出／播放場景（最多 3 層環境音循環混音），來自卡上的場景包 `/sdcard/_player/sleep/library.muk`；列出時每行 `N 英文名\|繁中名`（沒有中文名時只有英文） |
+| `scene`、`scene <N>` | 列出／播放場景（最多 3 層環境音循環混音），來自卡上 `/sdcard/_player/sleep/` 的場景包（有 `library_nano.muk` 就用它，否則 `library.muk`）；列出時每行 `N 英文名\|繁中名`（沒有中文名時只有英文） |
 
 ## 輸出與藍牙
 

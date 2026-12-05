@@ -94,17 +94,18 @@ static void check_radio(void)
 
 static void check_scenes(void)
 {
-    struct stat st;
-    if (stat(NSN_SCENE_PACK, &st) != 0) return;                        /* no pack: no scenes, by choice */
-    FILE *f = fopen(NSN_SCENE_PACK, "rb");
+    const char *path = nsn_scene_pack();                              /* the one the scenes come from: library_nano.muk, else library.muk */
+    if (!path) return;                                                 /* no pack: no scenes, by choice */
+    const char *nm = strrchr(path, '/') + 1;
+    FILE *f = fopen(path, "rb");
     pc_reader_t r;
-    if (!f || pc_reader_file(&r, f) != 0) { if (f) fclose(f); add("scenes", "library.muk cannot be opened"); return; }
+    if (!f || pc_reader_file(&r, f) != 0) { if (f) fclose(f); add("scenes", "%s cannot be opened", nm); return; }
     static const char *const want[] = { "default_scenes.json" };
     pc_zip_entry_t out[1];
     int found = pc_zip_lookup(&r, want, 1, out);                       /* the directory only, no heap */
     fclose(f);
-    if (found < 0) add("scenes", "library.muk is not a zip");
-    else if (!found) add("scenes", "library.muk: no default_scenes.json");
+    if (found < 0) add("scenes", "%s is not a zip", nm);
+    else if (!found) add("scenes", "%s: no default_scenes.json", nm);
 }
 
 static void check_rom(void)

@@ -37,7 +37,8 @@ Your music goes at the top of the card (any folders). Everything of the box's ow
 |---|---|
 | `_player/config/wifi.txt` | Wi-Fi (two lines `ssid=…`, `pass=…`). Do not share it |
 | `_player/config/radio.txt` | radio favourites, one station per line `name\|url` |
-| `_player/sleep/library.muk` | the scene pack (sleepmixer's `library.muk`, an uncompressed zip; its `default_scenes.json` is the scene list). Without it there are no scenes; noise still works |
+| `_player/sleep/library_nano.muk` | the scene pack, Nano version: made from sleepmixer's `library.muk` with `tools/make_nano_pack.py`, every sound MP3 at 44.1 kHz so every layer of a scene can be mixed. Used when it is there |
+| `_player/sleep/library.muk` | the scene pack, sleepmixer's original (an uncompressed zip; its `default_scenes.json` is the scene list); a layer whose sample rate differs from the first is skipped. With neither there are no scenes; noise still works |
 | `_player/roms/ym2608_adpcm_rom.bin` | optional: the YM2608 rhythm ROM (bring your own; this project does not provide it) |
 | `_player/logs/`, `_player/cardtest.txt` | written by the box, safe to delete |
 | `_player/test/` | developer test data (chip music, files made by `tools/hosttest`); not needed for normal use |

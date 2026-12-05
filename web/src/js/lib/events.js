@@ -69,9 +69,9 @@ const CC = [
   [/^radio radio\.txt: (\d+) bad line\(s\), first (\d+)$/, "card.cc.radioBad", m => ({ n: +m[1], l: +m[2] })],
   [/^radio radio\.txt: (\d+) stations, (\d+) used$/, "card.cc.radioMany", m => ({ n: +m[1], u: +m[2] })],
   [/^radio radio\.txt over (\d+) bytes, end not read$/, "card.cc.radioBig", m => ({ n: +m[1] })],
-  [/^scenes library\.muk cannot be opened$/, "card.cc.scenesOpen"],
-  [/^scenes library\.muk is not a zip$/, "card.cc.scenesZip"],
-  [/^scenes library\.muk: no default_scenes\.json$/, "card.cc.scenesJson"],
+  [/^scenes (library(?:_nano)?\.muk) cannot be opened$/, "card.cc.scenesOpen", m => ({ f: m[1] })],
+  [/^scenes (library(?:_nano)?\.muk) is not a zip$/, "card.cc.scenesZip", m => ({ f: m[1] })],
+  [/^scenes (library(?:_nano)?\.muk): no default_scenes\.json$/, "card.cc.scenesJson", m => ({ f: m[1] })],
   [/^rom ym2608 rom (\d+) bytes, not 8192$/, "card.cc.rom", m => ({ n: +m[1] })],
 ];
 export function cardProblem(text) {

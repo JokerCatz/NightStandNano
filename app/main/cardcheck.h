@@ -5,7 +5,7 @@
  *   dir      _player/, config/, logs/ or sleep/ missing and cannot be made (a card that does not take writes)
  *   wifi     _player/config/wifi.txt there but without a usable ssid= / pass= (ssid 1-32 bytes, pass empty or 8-63)
  *   radio    _player/config/radio.txt lines the radio list does not take (name|http(s)://...), more than 40 stations, or a file too big to be read whole
- *   scenes   _player/sleep/library.muk there but not a zip, or without default_scenes.json (no pack at all is fine: no scenes)
+ *   scenes   the scene pack (_player/sleep/library_nano.muk, else library.muk) there but not a zip, or without default_scenes.json (no pack at all is fine: no scenes)
  *   rom      _player/roms/ym2608_adpcm_rom.bin there but not 8192 bytes
  * Missing folders are made (as the format does). Problems go to the events list ("card: ..."), to `st` ("cc": count, -1 = not checked) and to `cardcheck`;
  * the LED shows a yellow pulse for a few seconds after a check that found something (the page says what). A card that is there but cannot be read at all

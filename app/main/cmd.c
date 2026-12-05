@@ -438,7 +438,7 @@ static void h_scene(o_t *o, char *args)
 {
     int n = nsn_scene_load();
     if (!args) {
-        if (!n) { say(o, "scene: none (put sleepmixer's library.muk at " NSN_SCENE_PACK ")"); return; }
+        if (!n) { say(o, "scene: none (put library_nano.muk or sleepmixer's library.muk in /sdcard/_player/sleep/)"); return; }
         for (int i = 0; i < n; i++) { const char *zh = nsn_scene_name_zh(i); if (zh && zh[0]) say(o, "%d %s|%s", i + 1, nsn_scene_name(i), zh); else say(o, "%d %s", i + 1, nsn_scene_name(i)); }
         return;
     }

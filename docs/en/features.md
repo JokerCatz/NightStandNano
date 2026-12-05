@@ -18,8 +18,9 @@
   playlist's audio variant picked automatically). fMP4 (CMAF), AC-3 / E-AC-3 and encrypted (AES-128 / SAMPLE-AES) streams are refused with the reason in the status line.
   The control page can search stations (radio-browser); favourites are kept in `radio.txt` on the card.
 - A phone streaming in over Bluetooth, played to the DAC (speaker mode, SBC / AAC).
-- White noise in 8 colours; scenes (up to 3 looping ambient layers mixed): read straight from sleepmixer's scene pack `_player/sleep/library.muk` on the card
-  (the same file and path as JukeDial, never unpacked; not in this repository).
+- White noise in 8 colours; scenes (up to 3 looping ambient layers mixed): read straight from a scene pack in `_player/sleep/` on the card, never unpacked:
+  `library_nano.muk` (every sound MP3 44.1 kHz, made with `tools/make_nano_pack.py`) when it is there, else sleepmixer's `library.muk` (the same file and path as JukeDial).
+  Neither is in this repository.
 
 **Outputs**
 - A USB-C DAC dongle (own UAC2 host, 8–384 kHz).
