@@ -59,6 +59,8 @@ export const STRINGS = {
   "rs.reconnecting": { en: "Reconnecting…", "zh-TW": "重新連線中…", "zh-CN": "重新连接中…" },
   "rs.no_connection": { en: "Can't reach the station", "zh-TW": "連不上電台", "zh-CN": "连不上电台" },
   "rs.server_refused": { en: "The server refused the connection", "zh-TW": "伺服器拒絕連線", "zh-CN": "服务器拒绝连接" },
+  "rs.station_not_found": { en: "The station's address no longer works (not found)", "zh-TW": "電台網址已失效（找不到）", "zh-CN": "电台网址已失效（找不到）" },
+  "rs.access_denied": { en: "The station does not allow this connection", "zh-TW": "電台不允許這個連線", "zh-CN": "电台不允许这个连接" },
   "rs.empty_playlist": { en: "The playlist is empty", "zh-TW": "播放清單是空的", "zh-CN": "播放列表是空的" },
   "rs.too_many_redirects": { en: "Too many redirects", "zh-TW": "轉址次數太多", "zh-CN": "重定向次数过多" },
   "rs.hls_encrypted": { en: "HLS: encrypted streams are not supported", "zh-TW": "HLS：不支援加密的串流", "zh-CN": "HLS：不支持加密的流" },

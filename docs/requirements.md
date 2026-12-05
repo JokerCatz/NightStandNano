@@ -241,3 +241,9 @@ Known limits: a VGM / VGZ larger than what PSRAM can give in one block (about 13
 - 發布說明（`tools/release.py`）：英文主體，加上繁中與簡中的簡介與燒錄步驟；「What's new · 更新內容」取自 `docs/changes/<版本>.md`（三語寫在同一檔，沒有該檔就省略這節）；第三方清單補上 `espressif/cjson`。
 - 程式碼註解裡的中文詞改成英文（約 40 處，多是 JukeDial 介面名稱）；剩下的中文是資料（音效名稱與說明、雜訊名稱、`TZ()` 字面值、自動產生的 `pc_i18n_data.c`、網頁示範資料），不是註解。
 - 控制頁與燒錄頁原本就是英文／繁中／簡中，`npm run check` 會檢查每個字串三語都有。
+
+## 2026-12-06 網路電台實測與兩個修正（主人：Wi-Fi 經 UART `wifi set` 存進 NVS，兩個問題都修）
+- 板上實測（DAC 輸出，每台 15–20 秒，都無斷音，CPU 約 10–18%）：SomaFM MP3（http）、AAC（https）、`.pls`；法國 FIP HLS 總清單（AAC 48 kHz）、香港電台 RTHK HLS（32 kHz）、FIP ADTS AAC；Ogg Vorbis 兩台（metacast、dancewave http）；Opus（WALM）。BBC World Service 的舊 HLS 網址伺服器回 410，非盒子問題。
+- 修正一：網址失效時不再無限重試。404／410 → `station not found`，400／401／403／451 → `access denied`；收藏裡每個備用網址都這樣才停，狀態留在 `st` 的 `rstate`（控制頁有三語翻譯）。實測 1.5 秒內停止。連不上、5xx 等照舊重試。
+- 修正二：走 Cloudflare 的 https 電台。兩層：（1）憑證鏈結尾是被 GlobalSign Root CA 交叉簽署的 GTS Root R4，憑證包對不上 → 開 `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY`；（2）該台再從 https 轉址到 http，IDF 的 `esp_http_client_set_redirection` 拒絕降級 → 自己讀 `Location`，用新的 client 開 http 網址（同一個 handle 換協定會連不上）。理由：電台本來就接受使用者直接輸入的 http 網址，跟過去不比直接輸入更危險；log 記 `redirect from https to http`。實測 `https://dancewave.online/dance.ogg` 可播。HLS 清單與分段遇到這種降級仍當失敗。
+- 未測：長時間播放、Wi-Fi 斷線後恢復、播放中切換 Wi-Fi。

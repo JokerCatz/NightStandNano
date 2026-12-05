@@ -9,6 +9,7 @@
 #include "esp_http_client.h"
 #include "esp_crt_bundle.h"
 #include "esp_heap_caps.h"
+#include "esp_attr.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "pc/pc_stream.h"
@@ -67,8 +68,10 @@ static work_t *s_w;
 static pc_stream_t s_st;
 static volatile bool s_run, s_task_done = true;
 static char s_url[300], s_title[160], s_state[40];
+static bool s_gone;                 /* the last session ended on a status that retrying does not fix (404, 403, …): net_task stops once every address said so */
 static pc_icy_t s_icy;
 static struct { int metaint, br; char ctype[64]; } s_hdr;
+static EXT_RAM_BSS_ATTR char s_loc[300];   /* the Location header of the last answer (a redirect esp_http_client will not follow: https -> http) */
 static volatile bool s_moved;                       /* the session put audio bytes into the ring */
 static pc_ts_t s_ts;                                /* HLS: the TS demuxer, kept across segments */
 static uint64_t s_hls_last;                         /* HLS: the last segment played; a reconnect goes on after it instead of replaying the window */
@@ -89,6 +92,7 @@ static esp_err_t on_http(esp_http_client_event_t *e)
         if (!strcasecmp(e->header_key, "icy-metaint")) s_hdr.metaint = atoi(e->header_value);
         else if (!strcasecmp(e->header_key, "icy-br")) s_hdr.br = atoi(e->header_value);
         else if (!strcasecmp(e->header_key, "Content-Type")) snprintf(s_hdr.ctype, sizeof s_hdr.ctype, "%s", e->header_value);
+        else if (!strcasecmp(e->header_key, "Location")) snprintf(s_loc, sizeof s_loc, "%s", e->header_value);
     }
     return ESP_OK;
 }
@@ -103,11 +107,14 @@ static int refuse(const char *why) { ESP_LOGW(TAG, "refused: %s", why); set_stat
  * and the server allows keep-alive, so an https stream pays one TLS handshake, not one per segment. Reads use a 1 s timeout so a cancel is seen
  * within a second; a connect attempt is 3 s (3 attempts), the header wait 6 x 1 s. */
 
-/* GET url on the shared handle; redirects are followed (the final address is written back into `url`). Returns the status or -1; *clen = Content-Length (<= 0 unknown) */
+/* GET url on the shared handle; redirects are followed (the final address is written back into `url`). Returns the status or -1; *clen = Content-Length (<= 0 unknown).
+ * H_DOWNGRADE: a redirect from https to http, which this handle cannot follow (the client keeps its TLS transport); `url` is the http address: open it on a new client. */
+#define H_DOWNGRADE (-302)
 static int h_get(esp_http_client_handle_t cl, char *url, size_t cap, int64_t *clen)
 {
     for (int hop = 0, retry = 0; hop < 5 && s_run;) {
         if (esp_http_client_set_url(cl, url) != ESP_OK) return -1;
+        s_loc[0] = 0;
         esp_err_t e = ESP_FAIL;
         for (int a = 0; a < 3 && s_run && e != ESP_OK; a++) {      /* 3 x 3 s instead of one 9 s wait: a cancel is seen within 3 s even for an address that never answers */
             esp_http_client_set_timeout_ms(cl, 3000);
@@ -130,9 +137,17 @@ static int h_get(esp_http_client_handle_t cl, char *url, size_t cap, int64_t *cl
         int st = esp_http_client_get_status_code(cl);
         if (st >= 300 && st < 400) {
             int dummy;
-            esp_http_client_set_redirection(cl);
-            esp_http_client_get_url(cl, url, (int)cap);
-            if (esp_http_client_flush_response(cl, &dummy) != ESP_OK) esp_http_client_close(cl);
+            if (pc_url_is_https(url) && !strncasecmp(s_loc, "http://", 7)) {
+                /* https -> http: esp_http_client refuses it; a radio address typed as http:// plays anyway, so the downgrade is followed (and logged) */
+                char r[200]; pc_url_redact(s_loc, r, sizeof r); ESP_LOGW(TAG, "redirect from https to http: %s", r);
+                snprintf(url, cap, "%s", s_loc);
+                esp_http_client_close(cl);
+                return H_DOWNGRADE;
+            } else {
+                esp_http_client_set_redirection(cl);
+                esp_http_client_get_url(cl, url, (int)cap);
+                if (esp_http_client_flush_response(cl, &dummy) != ESP_OK) esp_http_client_close(cl);
+            }
             hop++;
             continue;
         }
@@ -371,10 +386,17 @@ static int session(char *url)
         char cur[300];
         snprintf(cur, sizeof cur, "%s", url);
         int status = h_get(cl, cur, sizeof cur, &clen);       /* redirects followed; connect attempts and the header wait check for a cancel */
+        if (status == H_DOWNGRADE) { esp_http_client_cleanup(cl); snprintf(url, 300, "%s", cur); continue; }   /* a new client for the http address (a hop) */
         esp_http_client_set_timeout_ms(cl, 8000);              /* the stream loop below: a stalled server is a reconnect after 8 s */
         if (status < 0) { esp_http_client_cleanup(cl); if (s_run) set_state("no connection"); return s_run ? 0 : 1; }
         if (strcmp(cur, url)) snprintf(url, 300, "%s", cur);     /* the address the answer came from decides .m3u8 / playlist handling */
-        if (status != 200) { ESP_LOGW(TAG, "status %d", status); esp_http_client_cleanup(cl); set_state("server refused"); return 0; }
+        if (status != 200) {
+            ESP_LOGW(TAG, "status %d", status); esp_http_client_cleanup(cl);
+            /* the address is wrong or closed to us: retrying the same address does not help (5xx, 429 and the rest: the server may recover) */
+            s_gone = status == 400 || status == 401 || status == 403 || status == 404 || status == 410 || status == 451;
+            set_state(status == 404 || status == 410 ? "station not found" : s_gone ? "access denied" : "server refused");
+            return 0;
+        }
         pc_fmt_t fmt = pc_radio_guess(s_hdr.ctype, url);
         if (fmt == PC_FMT_PLAYLIST) {                      /* .pls / .m3u: the first stream in it; .m3u8 / HLS: played by hls_run */
             int r = take_playlist(cl, url, 0);
@@ -422,16 +444,21 @@ static int session(char *url)
 
 static void net_task(void *arg)
 {
-    int fails = 0;
+    int fails = 0, gone = 0;
     while (s_run) {
         char url[300]; snprintf(url, sizeof url, "%s", s_url);
         if (s_alt_n > 1 && fails > 0) {                                /* a failed round: next backup address */
             snprintf(url, sizeof url, "%s", s_alt[fails % s_alt_n]);
             ESP_LOGW(TAG, "trying backup %d", fails % s_alt_n);
         }
-        s_moved = false;
+        s_moved = false; s_gone = false;
         int r = session(url);
         if (r) break;
+        gone = s_moved ? 0 : gone + s_gone;
+        if (s_gone && gone >= (s_alt_n > 1 ? s_alt_n : 1)) {          /* every address refused for good: stop, the reason stays in st rstate */
+            ESP_LOGW(TAG, "giving up: %s", s_state);
+            s_run = false; break;
+        }
         fails = s_moved ? 1 : fails + 1;                              /* a session that played is not a failed round: the backoff starts over */
         if (!s_run) break;
         set_state("reconnecting");

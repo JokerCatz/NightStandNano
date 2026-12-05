@@ -50,7 +50,7 @@ BLE 沒有加密，範圍內的任何人都能連線與控制播放，這是設�
 
 | 指令 | 說明 |
 |---|---|
-| `radio <網址>` | 播放網路電台（http／https；MP3／AAC／Ogg；HLS `.m3u8` 的 TS／AAC、packed AAC／MP3 分段；fMP4、AC-3、加密會被拒絕並在 `rstate` 顯示原因） |
+| `radio <網址>` | 播放網路電台（http／https；MP3／AAC／Ogg；HLS `.m3u8` 的 TS／AAC、packed AAC／MP3 分段；fMP4、AC-3、加密會被拒絕並在 `rstate` 顯示原因。網址失效（404／410 → `station not found`）或被拒（400／401／403／451 → `access denied`）時不重試，收藏裡的每個備用網址都這樣才停；連不上、5xx 等暫時性錯誤會一直重試。https 轉址到 http 會跟過去（log 記一行）） |
 | `radio` 或 `radio list` | 列出 `/sdcard/_player/config/radio.txt` 的收藏 |
 | `radio <N>` | 播放第 N 個收藏 |
 | `radio add <名稱>\|<網址>`、`radio del <N>` | 改收藏。**這是 BLE 唯一能改卡上檔案的路徑**：固定檔案 `radio.txt`、只收 http(s) 網址、長度與數量有限 |

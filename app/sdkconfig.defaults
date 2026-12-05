@@ -43,6 +43,8 @@ CONFIG_BT_BAP_BROADCAST_SRC_SUBGROUP_COUNT=1
 # https radio: mbedTLS buffers in PSRAM (internal RAM is tight), certificate bundle for the stations' CAs (as JukeDial)
 CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+# servers whose chain ends in a cross-signed root that left the bundle (Cloudflare / Google Trust Services: GTS Root R4 signed by GlobalSign Root CA)
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY=y
 # A2DP with external codecs (esp_audio_codec): SBC + AAC both ways; the internal codec is going away
 CONFIG_BT_A2DP_USE_EXTERNAL_CODEC=y
 CONFIG_BT_A2DP_CODEC_AAC_ENABLED=y

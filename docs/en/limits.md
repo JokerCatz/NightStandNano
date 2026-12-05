@@ -15,7 +15,8 @@ To be clear up front: none of the following has been verified under real conditi
   mounting, listing and `cardtest` were fine. **No long playback or heavy writing on exFAT yet**, and only that one card. **A TF card in SPI mode was never tried in hardware.**
 - **USB DAC**: only one DAC (CX31993); whether the sound is right was never checked by ear (only that the data goes out without dropouts).
 - A phone streaming in (speaker mode): checked with a JukeDial as the phone; **never with a real phone**.
-- Setting Wi-Fi from the control page with a correct new password: no second known network to try (wrong password, network not found and forget work).
+- Setting Wi-Fi from the control page with a correct new password: no second known network to try (wrong password, network not found and forget work; setting it over UART worked on 2026-12-06).
+- **Internet radio**: on 2026-12-06 one or two stations each of MP3, AAC, `.pls`, HLS, Ogg Vorbis and Opus played on the board for 15–20 s; **no long runs, and recovery after a Wi-Fi drop was not tried**.
 - **FM backend (YM2151 / YM2203, vgm / vgz / s98)**: never played a real tune (none at hand for these chips), only synthetic register streams (`tools/hosttest/gen_fm_vgm.py`).
   Verified: output bit-identical to ymfm on a PC (same checksums on the board), timing and CPU (`docs/measurements.md`), broken and truncated files do not crash.
   **Not verified: timbre, pitch, loop points, how fades sound; GD3 / S98 tags only seen with synthetic files; Shift-JIS S98 tags show as `?`; the only sample chip is

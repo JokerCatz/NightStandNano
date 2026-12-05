@@ -72,6 +72,8 @@
         "rs.reconnecting": { en: "Reconnecting\u2026", "zh-TW": "\u91CD\u65B0\u9023\u7DDA\u4E2D\u2026", "zh-CN": "\u91CD\u65B0\u8FDE\u63A5\u4E2D\u2026" },
         "rs.no_connection": { en: "Can't reach the station", "zh-TW": "\u9023\u4E0D\u4E0A\u96FB\u53F0", "zh-CN": "\u8FDE\u4E0D\u4E0A\u7535\u53F0" },
         "rs.server_refused": { en: "The server refused the connection", "zh-TW": "\u4F3A\u670D\u5668\u62D2\u7D55\u9023\u7DDA", "zh-CN": "\u670D\u52A1\u5668\u62D2\u7EDD\u8FDE\u63A5" },
+        "rs.station_not_found": { en: "The station's address no longer works (not found)", "zh-TW": "\u96FB\u53F0\u7DB2\u5740\u5DF2\u5931\u6548\uFF08\u627E\u4E0D\u5230\uFF09", "zh-CN": "\u7535\u53F0\u7F51\u5740\u5DF2\u5931\u6548\uFF08\u627E\u4E0D\u5230\uFF09" },
+        "rs.access_denied": { en: "The station does not allow this connection", "zh-TW": "\u96FB\u53F0\u4E0D\u5141\u8A31\u9019\u500B\u9023\u7DDA", "zh-CN": "\u7535\u53F0\u4E0D\u5141\u8BB8\u8FD9\u4E2A\u8FDE\u63A5" },
         "rs.empty_playlist": { en: "The playlist is empty", "zh-TW": "\u64AD\u653E\u6E05\u55AE\u662F\u7A7A\u7684", "zh-CN": "\u64AD\u653E\u5217\u8868\u662F\u7A7A\u7684" },
         "rs.too_many_redirects": { en: "Too many redirects", "zh-TW": "\u8F49\u5740\u6B21\u6578\u592A\u591A", "zh-CN": "\u91CD\u5B9A\u5411\u6B21\u6570\u8FC7\u591A" },
         "rs.hls_encrypted": { en: "HLS: encrypted streams are not supported", "zh-TW": "HLS\uFF1A\u4E0D\u652F\u63F4\u52A0\u5BC6\u7684\u4E32\u6D41", "zh-CN": "HLS\uFF1A\u4E0D\u652F\u6301\u52A0\u5BC6\u7684\u6D41" },
@@ -7837,7 +7839,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "97713ded" : "dev";
+      BUILD = true ? "748fb737" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
