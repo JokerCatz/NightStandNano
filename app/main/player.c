@@ -18,6 +18,7 @@
 #include "pc/pc_backend.h"
 #include "pc/pc_io.h"
 #include "uac_host.h"
+#include "pcm.h"
 #include "bt_audio.h"
 #include "pc/pc_rsq.h"
 #include "spectrum.h"
@@ -49,7 +50,7 @@
 #include "pc/pc_dacmax.h"
 
 static const char *TAG = "player";
-#define RING_BYTES (96 * 1024)           /* ~0.5 s of 48 kHz stereo S16, in PSRAM */
+#define RING_BYTES (192 * 1024)          /* ~0.5 s of 48 kHz stereo, in PSRAM; a frame is 8 bytes: left-justified int32 L,R (pcm.h) */
 #define BLOCK      1024                  /* frames per decode call */
 #define MAX_TRACKS 300
 #define NAME_MAX_  160                   /* a playlist entry; a path inside a zip archive is "<zip path>/<entry path>" */
@@ -233,23 +234,25 @@ static void soft_arm(uint32_t link_rate)
 
 /* Soft start: the first SOFT_MS of what the sink takes rise linearly from silence (a restart from pause, a new session). Done on the output side
  * because the ring already holds audio at full gain when playback resumes. */
-static void soft_apply(int16_t *dst, size_t frames)
+static void soft_apply(int32_t *dst, size_t frames)
 {
     uint32_t total = s_soft_total, left = s_soft_left;
     for (size_t i = 0; i < frames && left; i++, left--) {
         float k = (float)(total - left) / (float)total;
-        dst[2 * i] = (int16_t)(dst[2 * i] * k); dst[2 * i + 1] = (int16_t)(dst[2 * i + 1] * k);
+        dst[2 * i] = (int32_t)(dst[2 * i] * k); dst[2 * i + 1] = (int32_t)(dst[2 * i + 1] * k);
         uint32_t b = s_ramp_n++ / (total / 8 + 1);
-        if (b < 12) { int a = dst[2 * i] < 0 ? -dst[2 * i] : dst[2 * i]; if (a > s_ramp_pk[b]) s_ramp_pk[b] = (int16_t)a; }
+        if (b < 12) { int a = dst[2 * i] < 0 ? -(dst[2 * i] >> 16) : (dst[2 * i] >> 16); if (a > s_ramp_pk[b]) s_ramp_pk[b] = (int16_t)a; }
     }
     s_soft_left = left;
 }
 
-/* USB task: take what is there, silence for the rest (and count it). A byte ring returns at most up to its end, so a read that
- * wraps needs a second call for the rest; counting that as an underrun (and zero-filling it) was a click every ring revolution. */
-static size_t pull(int16_t *dst, size_t frames, void *ctx)
+/* An output's task: take what is there, silence for the rest (and count it). A byte ring returns at most up to its end, so a read that
+ * wraps needs a second call for the rest; counting that as an underrun (and zero-filling it) was a click every ring revolution.
+ * The ring holds left-justified int32 frames (pcm.h). pull32 hands them on as they are (the USB DAC); pull gives the S16 sinks (Bluetooth, Auracast,
+ * I2S) the top 16 bits (rounded; TPDF dither only for samples that have bits below the 16th). */
+static size_t pull32(int32_t *dst, size_t frames, void *ctx)
 {
-    size_t want = frames * 4, got = 0;
+    size_t want = frames * 8, got = 0;
     if (!s_ring || s_paused || !s_active) { nsn_oc_idle(); return 0; }
     while (got < want) {
         size_t n = 0;
@@ -259,11 +262,35 @@ static size_t pull(int16_t *dst, size_t frames, void *ctx)
         vRingbufferReturnItem(s_ring, p);
         got += n;
     }
+    got &= ~(size_t)7;                                        /* whole frames only */
     if (got < want && s_active && !s_eof && !s_gap) s_underruns++;
-    if (s_soft_left && got) soft_apply(dst, got / 4);
-    if (got) { nsn_spec_push(dst, got / 4); nsn_oc_feed(dst, got / 4); }
-    if (got < want && !s_eof) nsn_oc_starve((want - got) / 4);      /* what the sink pads with silence, whether or not it is an "underrun" by the rules above */
-    return got / 4;
+    if (s_soft_left && got) soft_apply(dst, got / 8);
+    if (got) {                                                /* the spectrum and the output check look at a 16-bit copy */
+        int16_t v[64 * 2];
+        for (size_t f = 0; f < got / 8; ) {
+            size_t k = got / 8 - f < 64 ? got / 8 - f : 64;
+            for (size_t i = 0; i < k * 2; i++) v[i] = (int16_t)(dst[f * 2 + i] >> 16);
+            nsn_spec_push(v, k); nsn_oc_feed(v, k);
+            f += k;
+        }
+    }
+    if (got < want && !s_eof) nsn_oc_starve((want - got) / 8);      /* what the sink pads with silence, whether or not it is an "underrun" by the rules above */
+    return got / 8;
+}
+
+static size_t pull(int16_t *dst, size_t frames, void *ctx)
+{
+    static uint32_t rng = 0x2545F491u;
+    int32_t t[64 * 2];
+    size_t done = 0;
+    while (done < frames) {
+        size_t k = frames - done < 64 ? frames - done : 64;
+        size_t got = pull32(t, k, ctx);
+        for (size_t i = 0; i < got * 2; i++) dst[done * 2 + i] = nsn_s32_to_s16(t[i], &rng);
+        done += got;
+        if (got < k) break;
+    }
+    return done;
 }
 
 static void drain_ring(void)
@@ -292,7 +319,7 @@ static void dac_describe(char *b, size_t n)
 {
     if (s_dacmax) snprintf(b, n, ", dacmax %lu", (unsigned long)s_dacmax); else snprintf(b, n, ", dacmax auto");
 }
-static esp_err_t dac_start(uint32_t rate, nsn_sink_pull_t cb, void *ctx) { return nsn_uac_play(rate, cb, ctx); }
+static esp_err_t dac_start(uint32_t rate, nsn_sink_pull_t cb, void *ctx) { return nsn_uac_play(rate, pull32, ctx); }   /* the DAC takes the ring's int32 frames (24 bit) */
 static void dac_stop(void) { nsn_uac_stop(); }
 
 static bool bt_present(void) { return nsn_bt_connected(); }
@@ -653,7 +680,7 @@ static bool try_chain(trk_t *t, int sink)
     s_adv = ADV_NONE;
     nsn_oc_join(s_wr_frames);
     size_t used = RING_BYTES - xRingbufferGetCurFreeSize(s_ring);
-    ESP_LOGI(TAG, "gapless: %s opened in %d ms, %d ms of audio still queued", s_path, (int)((esp_timer_get_time() - t0) / 1000), (int)(used / 4 * 1000 / (s_link_rate ? s_link_rate : 48000)));
+    ESP_LOGI(TAG, "gapless: %s opened in %d ms, %d ms of audio still queued", s_path, (int)((esp_timer_get_time() - t0) / 1000), (int)(used / 8 * 1000 / (s_link_rate ? s_link_rate : 48000)));
     return true;
 }
 
@@ -705,7 +732,7 @@ static int play_one(void)
     s_gap = true; s_adv = ADV_NONE;
     if (s_wr_frames) nsn_oc_join(s_wr_frames);                  /* a boundary of the playlist (for the output check's report) */
     trk_t t;
-    float *fl = NULL, *rs = NULL; int16_t *pcm = NULL; int res = 0, sub = 0;
+    float *fl = NULL, *rs = NULL; int32_t *pcm = NULL; int res = 0, sub = 0;
     if (open_track(s_path, &t) < 0) return -1;
     uint32_t rate = t.rate;
     int sink = pick_sink();
@@ -729,7 +756,7 @@ static int play_one(void)
     }
     s_rate = rate; nsn_spec_set_rate(link);
     fl = heap_caps_malloc(BLOCK * 2 * sizeof(float), MALLOC_CAP_SPIRAM);
-    pcm = heap_caps_malloc((size_t)cap * 2 * sizeof(int16_t), MALLOC_CAP_SPIRAM);
+    pcm = heap_caps_malloc((size_t)cap * 2 * sizeof(int32_t), MALLOC_CAP_SPIRAM);
     if (!fl || !pcm || (link != rate && !rs)) { res = -1; goto out; }
     int subn = (t.be->track_count && t.be->start_track) ? t.be->track_count(t.h) : 1;
     if (subn < 1) subn = 1;
@@ -771,15 +798,12 @@ static int play_one(void)
         nsn_fx_process(fl, n, rate);
         const float *src_f = fl;
         if (link != rate) { int used = 0; n = pc_rsq_process(s_rsq, fl, n, rs, cap, &used); src_f = rs; }
-        float g = s_gain * fade * s_rg * 32767.0f;
-        for (int i = 0; i < n * 2; i++) {
-            float v = src_f[i] * g;
-            pcm[i] = v > 32767.0f ? 32767 : v < -32768.0f ? -32768 : (int16_t)v;
-        }
-        size_t bytes = n * 4; const uint8_t *src = (const uint8_t *)pcm;
+        float g = s_gain * fade * s_rg;
+        for (int i = 0; i < n * 2; i++) pcm[i] = nsn_f32_to_s24l(src_f[i] * g);
+        size_t bytes = n * 8; const uint8_t *src = (const uint8_t *)pcm;
         while (bytes && !s_stop && !s_skip) {                    /* block while the ring is full */
             size_t chunk = bytes > 2048 ? 2048 : bytes;
-            if (xRingbufferSend(s_ring, src, chunk, pdMS_TO_TICKS(100)) == pdTRUE) { src += chunk; bytes -= chunk; s_gap = false; s_wr_frames += (uint32_t)(chunk / 4); }
+            if (xRingbufferSend(s_ring, src, chunk, pdMS_TO_TICKS(100)) == pdTRUE) { src += chunk; bytes -= chunk; s_gap = false; s_wr_frames += (uint32_t)(chunk / 8); }
         }
         s_pos_ms = t.be->position_ms ? t.be->position_ms(t.h) : 0;
         if (!s_sink && xRingbufferGetCurFreeSize(s_ring) < (live ? RING_BYTES - 8192 : RING_BYTES / 2)) start_sink(sink, link);

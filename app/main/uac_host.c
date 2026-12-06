@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #include "uac_host.h"
 #include "keys.h"
+#include "pcm.h"
 #include "ratetest.h"
 #include <string.h>
 #include "esp_log.h"
@@ -71,6 +72,15 @@ static esp_err_t ctl(uint8_t reqtype, uint8_t req, uint16_t val, uint16_t idx, v
 }
 
 /* ---- descriptor walk ---- */
+/* The alt to play on: stereo 24-bit (3- or 4-byte slots) first, then stereo 32-bit (we have 24 bits to give; the low byte is zero), then stereo 16-bit,
+ * then any other. The first of equal rank wins. */
+static int alt_rank(const as_alt_t *a)
+{
+    if (a->channels != 2) return 0;
+    if (a->bits == 24 && (a->subslot == 3 || a->subslot == 4)) return 4;
+    if (a->bits == 32 && a->subslot == 4) return 3;
+    return a->subslot == 2 && a->bits == 16 ? 2 : 1;
+}
 static void parse_config(const uint8_t *p, size_t total)
 {
     uint8_t cur_if = 0xff, cur_alt = 0, cur_cls = 0, cur_sub = 0, cur_neps = 0;
@@ -86,8 +96,7 @@ static void parse_config(const uint8_t *p, size_t total)
             if (d[3] == 0) ESP_LOGI(TAG, "interface %d: class 0x%02x sub 0x%02x proto 0x%02x, %d endpoint(s)", d[2], d[5], d[6], d[7], d[4]);   /* what the device offers (HID = 0x03: line-control buttons) */
             if (have_cand && cand.ep && cand.channels) ESP_LOGI(TAG, "  alt %d: ep 0x%02x mps %d, %dch %d-bit in %d-byte slots%s", cand.alt, cand.ep, cand.mps, cand.channels, cand.bits, cand.subslot, cand.mps > MPS_MAX ? " (too big for USB)" : "");
             if (have_cand && cand.ep && cand.channels && cand.mps <= MPS_MAX) {         /* close the previous alt */
-                bool pref = cand.subslot == 2 && cand.bits == 16 && cand.channels == 2;
-                if (!best_ok || (pref && !(best.subslot == 2 && best.bits == 16))) { best = cand; best_ok = true; }
+                if (!best_ok || alt_rank(&cand) > alt_rank(&best)) { best = cand; best_ok = true; }
             }
             cur_if = d[2]; cur_alt = d[3]; cur_neps = d[4]; cur_cls = d[5]; cur_sub = d[6];
             have_cand = false;
@@ -105,8 +114,7 @@ static void parse_config(const uint8_t *p, size_t total)
     }
     if (have_cand && cand.ep && cand.channels) ESP_LOGI(TAG, "  alt %d: ep 0x%02x mps %d, %dch %d-bit in %d-byte slots%s", cand.alt, cand.ep, cand.mps, cand.channels, cand.bits, cand.subslot, cand.mps > MPS_MAX ? " (too big for USB)" : "");
     if (have_cand && cand.ep && cand.channels && cand.mps <= MPS_MAX) {
-        bool pref = cand.subslot == 2 && cand.bits == 16 && cand.channels == 2;
-        if (!best_ok || (pref && !(best.subslot == 2 && best.bits == 16))) { best = cand; best_ok = true; }
+        if (!best_ok || alt_rank(&cand) > alt_rank(&best)) { best = cand; best_ok = true; }
     }
     if (usb_in_clock) s_clock = usb_in_clock;
     if (best_ok) { s_alt = best; s_as_if = best.ifn; s_info.channels = best.channels; s_info.subslot = best.subslot; s_info.bits = best.bits; }
@@ -138,23 +146,24 @@ static void read_rate_range(void)
 static void fill_and_submit(usb_transfer_t *t)
 {
     const int ch = s_alt.channels, slot = s_alt.subslot;
-    int total = 0, total_frames = 0; int16_t tmp[8 * 2];          /* a packet is at most ~48 frames at 384 kHz; 6 at 48 kHz */
-    static int16_t big[64 * 2];
+    int total = 0, total_frames = 0; int32_t tmp[8 * 2];          /* a packet is at most ~48 frames at 384 kHz; 6 at 48 kHz */
+    static int32_t big[64 * 2];
+    static uint32_t rng = 0x9E3779B9u;                            /* dither for a 16-bit alt */
     uint8_t *out = t->data_buffer;
     for (int i = 0; i < ISO_PKTS; i++) {
         s_acc += s_rate;
         int frames = s_acc / 8000; s_acc %= 8000;
         if (frames > 64) frames = 64;
-        int16_t *src = frames <= 8 ? tmp : big;
+        int32_t *src = frames <= 8 ? tmp : big;
         size_t got = s_pull ? s_pull(src, frames, s_pull_ctx) : 0;
-        if (got < (size_t)frames) memset(src + got * 2, 0, (frames - got) * 2 * sizeof(int16_t));
+        if (got < (size_t)frames) memset(src + got * 2, 0, (frames - got) * 2 * sizeof(int32_t));
         int bytes = frames * ch * slot;
-        for (int f = 0; f < frames; f++) {            /* stereo S16 in -> the DAC's slot format */
+        for (int f = 0; f < frames; f++) {            /* stereo left-justified int32 in -> the DAC's slot format (little-endian, the top bytes) */
             for (int c = 0; c < ch; c++) {
-                int16_t v = src[f * 2 + (c & 1)];
-                if (slot == 2) { memcpy(out, &v, 2); out += 2; }
-                else if (slot == 3) { out[0] = 0; out[1] = v & 0xff; out[2] = v >> 8; out += 3; }
-                else { out[0] = out[1] = 0; out[2] = v & 0xff; out[3] = v >> 8; out += 4; }
+                int32_t s = src[f * 2 + (c & 1)];
+                if (slot == 2) { int16_t v = nsn_s32_to_s16(s, &rng); memcpy(out, &v, 2); out += 2; }
+                else if (slot == 3) { out[0] = (uint8_t)(s >> 8); out[1] = (uint8_t)(s >> 16); out[2] = (uint8_t)(s >> 24); out += 3; }
+                else { out[0] = (uint8_t)s; out[1] = (uint8_t)(s >> 8); out[2] = (uint8_t)(s >> 16); out[3] = (uint8_t)(s >> 24); out += 4; }
             }
         }
         t->isoc_packet_desc[i].num_bytes = bytes;

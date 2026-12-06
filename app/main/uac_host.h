@@ -16,8 +16,9 @@ typedef struct {
     uint32_t rate_min, rate_max;  /* from the clock's GET_RANGE (0 when it answered nothing) */
 } nsn_uac_info_t;
 
-/* Fill dst with `frames` stereo S16 frames (interleaved L,R); return frames written (the rest becomes silence). Runs in the USB task: be fast. */
-typedef size_t (*nsn_pcm_pull_t)(int16_t *dst, size_t frames, void *ctx);
+/* Fill dst with `frames` stereo frames (interleaved L,R) of left-justified int32 samples (pcm.h); return frames written (the rest becomes silence).
+ * Runs in the USB task: be fast. */
+typedef size_t (*nsn_pcm_pull_t)(int32_t *dst, size_t frames, void *ctx);
 
 esp_err_t nsn_uac_start(void);                                   /* USB host + tasks; attaches/detaches are handled by itself */
 void      nsn_uac_info(nsn_uac_info_t *out);

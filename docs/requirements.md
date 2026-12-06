@@ -277,3 +277,10 @@ Known limits: a VGM / VGZ larger than what PSRAM can give in one block (about 13
 - 這顆的端點 MPS 一律 776（照 384 kHz 宣告）；`MPS_MAX` 放寬到 1024，放不放得下由 FIFO 設定決定。
 - 測試：`tools/boxtest.py --uart` 在這顆上 94 項全過；`tools/usbprobe/`：只列出 USB 裝置與描述表的小韌體（燒在 0x10000，燒完要把播放器燒回去）。
 - 待確認：實際有沒有聲音（log 只看得到資料送出去，要耳朵確認）；async 回授端點沒有讀（長時間播放可能漂移）；熱插拔偶有 `panic` 重開原因（其實是整板斷電後的 `pwr_glitch`，未再重現）。
+
+## 2026-12-06 位元深度：環形緩衝改成靠左對齊 int32（照 JukeDial；主人：整個專案要支援 16／24／32，小尾巴的支援之後由他反向修回 JukeDial）
+- 解碼、音效、取樣率轉換本來就是 float；只有最後一步截成 16 位元。現在 `nsn_f32_to_s24l`（×2^23、四捨五入、夾住、左移 8）進環形緩衝（`RING_BYTES` 192 KB，一個 frame 8 位元組，仍約 0.5 秒）；16 位元來源左移 16，從 16 位元輸出出來原值不變（`tools/hosttest/pcm_test.c` 逐值驗證）。32 位元來源只能保留 24 位元（float 尾數）。
+- USB DAC：`pull32` 直接給 int32；alt 優先順序 立體聲 24 位元（3／4 位元組槽）> 32 位元 > 16 位元 > 其他；16 位元 alt 用 `nsn_s32_to_s16`（低位元非零才加 TPDF 抖動，靜音和 16 位元來源不加）。
+- 藍牙、Auracast、I2S 範本仍收 S16：`pull` 從同一個環取前 16 位元（同一個轉換）。**這三條路徑還沒在板上試過**（沒有耳機）。
+- 板上（DAWN PRO2，`sys` 的 `dac.bits` = 24）：16 位元 MP3、24 位元 FLAC 96 kHz／WAV、32 位元整數與浮點 WAV、192 kHz FLAC 都能播，掉幀 0；`boxtest --uart` 94 項全過。實際位元是否完整到 DAC 只能靠耳朵或擷取。
+- `boxtest.py --setup` 多了 `d24.flac d24.wav d32.wav d32f.wav`。

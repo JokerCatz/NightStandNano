@@ -36,6 +36,9 @@ FORMATS = {   # name: (rate, channels, ffmpeg codec options)
     "t.ogg": (44100, 2, ["-c:a", "libvorbis", "-q:a", "0"]), "t.opus": (48000, 2, ["-c:a", "libopus", "-b:a", "32k"]),
     "t.flac": (16000, 1, ["-c:a", "flac"]), "t.wav": (16000, 1, ["-c:a", "pcm_s16le"]), "t.aiff": (16000, 1, ["-c:a", "pcm_s16be"]),
     "t.tta": (16000, 1, ["-c:a", "tta"]),
+    # bit depth (the box keeps 24 bits inside; the USB DAC takes them as 24 bit when it can)
+    "d24.flac": (96000, 2, ["-c:a", "flac", "-sample_fmt", "s32"]), "d24.wav": (48000, 2, ["-c:a", "pcm_s24le"]),
+    "d32.wav": (48000, 2, ["-c:a", "pcm_s32le"]), "d32f.wav": (48000, 2, ["-c:a", "pcm_f32le"]),
 }
 LRC = "[ti:boxtest]\n[00:00.00]one\n[00:01.00]two\n[00:02.00]three\n"
 MODES = ("folder", "shuffle", "one", "once")          # st "mode" is the index

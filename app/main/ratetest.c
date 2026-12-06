@@ -73,7 +73,7 @@ bool nsn_ratetest_running(void) { return s_state == ST_RUNNING; }
 static int16_t s_tab[1024];
 static struct { uint32_t phase, step, n, ramp; int amp; } s_tone;
 
-static size_t tone_pull(int16_t *dst, size_t frames, void *ctx)
+static size_t tone_pull(int32_t *dst, size_t frames, void *ctx)   /* left-justified int32 (pcm.h) */
 {
     (void)ctx;
     for (size_t i = 0; i < frames; i++) {
@@ -81,7 +81,7 @@ static size_t tone_pull(int16_t *dst, size_t frames, void *ctx)
         if (s_tone.n < s_tone.ramp) v = (int)((int64_t)v * s_tone.n / s_tone.ramp);
         s_tone.n++;
         s_tone.phase += s_tone.step;
-        dst[2 * i] = dst[2 * i + 1] = (int16_t)v;
+        dst[2 * i] = dst[2 * i + 1] = (int32_t)v * 65536;
     }
     return frames;
 }
