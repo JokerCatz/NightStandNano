@@ -7941,7 +7941,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "b98b0c91" : "dev";
+      BUILD = true ? "861d1d05" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
@@ -9248,7 +9248,7 @@
       if (cmd === "ota check" || otaF.kind === "get") otaF.latest = q.get("ota") === "same" ? "0.2.6" : "0.2.7";
       return ["ota: started"];
     }
-    if (cmd.startsWith("ota ")) return ["ota: needs `ota get yes [force]`"];
+    if (cmd.startsWith("ota ")) return ["ota: needs `ota get yes`"];
     let j = otaJob();
     if (wifiOff && otaF.kind) j = { phase: "fail", done: 0, total: 0, err: "no_wifi" };
     const known2 = otaF.kind && !wifiOff && Date.now() - otaF.t0 > 1500;
