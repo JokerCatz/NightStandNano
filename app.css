@@ -1820,5 +1820,10 @@ div.warnbox {
   font-variant-numeric: tabular-nums;
   margin-right: .6rem;
 }
+.ctl[hidden],
+#otaAsk[hidden],
+#otaProg[hidden] {
+  display: none;
+}
 
 /* src/css/app.css */

@@ -1098,7 +1098,7 @@
         "Build:Jan  1 2026",
         "rst:0x1 (POWERON)",
         "I (31) boot: ESP-IDF v6.1 2nd stage bootloader",
-        "I (120) boot: Loaded app from partition at offset 0x10000",
+        "I (120) boot: Loaded app from partition at offset 0x20000",
         "I (480) nsn: NightStand Nano " + o.version,
         `I (520) hw: sd ${sd.mode === "spi" ? "spi" : "sdmmc"} ${c.sdC ? "custom" : "default"}: ${pins}; led ${c.ledC ? "custom" : "default"} gpio ${c.led.gpio} ${c.led.order}`,
         "I (700) card: mount " + (cardState() === "mounted" ? "ok" : cardState() === "none" ? "no card" : "failed 0x107"),
@@ -1554,7 +1554,8 @@
     bootloader: { off: 8192, max: 24576 },
     // up to the partition table
     "partition-table": { off: 32768, size: 3072 },
-    app: { off: 65536 },
+    app: { off: 131072 },
+    // ota_0; the box has two app slots (ota_0, ota_1) and updates itself into the idle one
     flashBytes: 16 << 20
   };
   var DEFAULT_NVS = { off: 36864, size: 24576 };
@@ -1704,7 +1705,7 @@
     if (boot.end > LAYOUT["partition-table"].off) throw err2("size", "bootloader");
     const ptEnd = LAYOUT["partition-table"].off + LAYOUT["partition-table"].size;
     const pt = partitionTable(d.subarray(LAYOUT["partition-table"].off, ptEnd), f.name + " @0x8000");
-    const app = await espImage(d, LAYOUT.app.off, f.name + " @0x10000");
+    const app = await espImage(d, LAYOUT.app.off, f.name + " @0x20000");
     if (!app.hasDesc) throw err2("no_desc", f.name);
     if (!allFF(d, boot.end, LAYOUT["partition-table"].off)) throw err2("gap", hex(boot.end));
     if (!allFF(d, ptEnd, LAYOUT.app.off)) throw err2("gap", hex(ptEnd));
@@ -1745,8 +1746,11 @@
     const nvs = rel.nvs;
     const erased = eraseSettings ? [{ name: "nvs", offset: nvs.off, size: nvs.size }] : [];
     for (const e of erased) parts.push({ name: e.name, offset: e.offset, data: new Uint8Array(e.size).fill(255) });
-    const kept = dataParts.filter((e) => !(eraseSettings && e.offset === nvs.off));
-    return { parts, erased, kept, totalBytes: parts.reduce((a, p) => a + p.data.length, 0) };
+    const ota = rel.entries.find((e) => e.type === 1 && e.subtype === 0);
+    const reset = ota ? [{ name: ota.name, offset: ota.offset, size: ota.size }] : [];
+    for (const e of reset) parts.push({ name: e.name, offset: e.offset, data: new Uint8Array(e.size).fill(255) });
+    const kept = dataParts.filter((e) => !(eraseSettings && e.offset === nvs.off) && !reset.some((r) => r.offset === e.offset));
+    return { parts, erased, reset, kept, totalBytes: parts.reduce((a, p) => a + p.data.length, 0) };
   }
   function chipCheck(info, rel) {
     const errors = [];
@@ -2556,5 +2560,5 @@
     setEsptool(esp);
     globalThis.__nsnDemo = { serial, esp, conn };
   } else conn = createConn();
-  startApp({ conn, esp, I18N, stamp: true ? "78cf3f5d" : "dev", demo, tab: q.get("tab") });
+  startApp({ conn, esp, I18N, stamp: true ? "168a6133" : "dev", demo, tab: q.get("tab") });
 })();

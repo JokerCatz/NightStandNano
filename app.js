@@ -683,6 +683,54 @@
         "set.night": { en: "Night mode", "zh-TW": "\u591C\u9593\u6A21\u5F0F", "zh-CN": "\u591C\u95F4\u6A21\u5F0F" },
         "set.viz": { en: "Visualizer style", "zh-TW": "\u8996\u89BA\u6A23\u5F0F", "zh-CN": "\u89C6\u89C9\u6837\u5F0F" },
         "set.lang": { en: "Language & help", "zh-TW": "\u8A9E\u8A00\u8207\u8AAA\u660E", "zh-CN": "\u8BED\u8A00\u4E0E\u8BF4\u660E" },
+        "ota.title": { en: "Firmware update", "zh-TW": "\u97CC\u9AD4\u66F4\u65B0", "zh-CN": "\u56FA\u4EF6\u66F4\u65B0" },
+        "ent.update": { en: "Version {v}", "zh-TW": "\u7248\u672C {v}", "zh-CN": "\u7248\u672C {v}" },
+        "ent.update.avail": { en: "New version {v} is available", "zh-TW": "\u6709\u65B0\u7248\u672C {v}", "zh-CN": "\u6709\u65B0\u7248\u672C {v}" },
+        "ota.unsupported": { en: "This firmware cannot update itself. Flash a newer one over USB once (flash page).", "zh-TW": "\u9019\u500B\u97CC\u9AD4\u4E0D\u80FD\u81EA\u884C\u66F4\u65B0\uFF0C\u8ACB\u5148\u7528 USB \u5230\u71D2\u9304\u9801\u5237\u4E00\u6B21\u8F03\u65B0\u7684\u7248\u672C\u3002", "zh-CN": "\u8FD9\u4E2A\u56FA\u4EF6\u4E0D\u80FD\u81EA\u884C\u66F4\u65B0\uFF0C\u8BF7\u5148\u7528 USB \u5230\u70E7\u5F55\u9875\u5237\u4E00\u6B21\u8F83\u65B0\u7684\u7248\u672C\u3002" },
+        "ota.version": { en: "Version", "zh-TW": "\u7248\u672C", "zh-CN": "\u7248\u672C" },
+        "ota.slot": { en: "Running from", "zh-TW": "\u57F7\u884C\u4E2D\u7684\u5206\u5340", "zh-CN": "\u8FD0\u884C\u4E2D\u7684\u5206\u533A" },
+        "ota.state": { en: "State", "zh-TW": "\u72C0\u614B", "zh-CN": "\u72B6\u6001" },
+        "ota.st.valid": { en: "Confirmed good", "zh-TW": "\u5DF2\u78BA\u8A8D\u6B63\u5E38", "zh-CN": "\u5DF2\u786E\u8BA4\u6B63\u5E38" },
+        "ota.st.pending": { en: "New image, being tested (30 s)", "zh-TW": "\u65B0\u7248\u672C\u6E2C\u8A66\u4E2D\uFF0830 \u79D2\uFF09", "zh-CN": "\u65B0\u7248\u672C\u6D4B\u8BD5\u4E2D\uFF0830 \u79D2\uFF09" },
+        "ota.st.new": { en: "New image", "zh-TW": "\u65B0\u7248\u672C", "zh-CN": "\u65B0\u7248\u672C" },
+        "ota.st.invalid": { en: "Marked bad", "zh-TW": "\u5DF2\u6A19\u70BA\u4E0D\u826F", "zh-CN": "\u5DF2\u6807\u4E3A\u4E0D\u826F" },
+        "ota.st.aborted": { en: "Rolled back", "zh-TW": "\u5DF2\u9000\u56DE", "zh-CN": "\u5DF2\u9000\u56DE" },
+        "ota.st.undefined": { en: "Written over USB", "zh-TW": "\u7531 USB \u71D2\u9304", "zh-CN": "\u7531 USB \u70E7\u5F55" },
+        "ota.other": { en: "Other slot", "zh-TW": "\u53E6\u4E00\u500B\u5206\u5340", "zh-CN": "\u53E6\u4E00\u4E2A\u5206\u533A" },
+        "ota.flash": { en: "Flash", "zh-TW": "\u5FEB\u9583\u8A18\u61B6\u9AD4", "zh-CN": "\u95EA\u5B58" },
+        "ota.flash.v": { en: "image {a} MB of {b} MB per slot ({p} %)", "zh-TW": "\u6620\u50CF {a} MB\uFF0C\u6BCF\u500B\u5206\u5340 {b} MB\uFF08{p} %\uFF09", "zh-CN": "\u6620\u50CF {a} MB\uFF0C\u6BCF\u4E2A\u5206\u533A {b} MB\uFF08{p} %\uFF09" },
+        "ota.sd": { en: "Card", "zh-TW": "\u8A18\u61B6\u5361", "zh-CN": "\u5B58\u50A8\u5361" },
+        "ota.sd.v": { en: "{free} free of {total}", "zh-TW": "\u5269\u9918 {free}\uFF0C\u5171 {total}", "zh-CN": "\u5269\u4F59 {free}\uFF0C\u5171 {total}" },
+        "ota.check": { en: "Check for update", "zh-TW": "\u6AA2\u67E5\u6709\u6C92\u6709\u65B0\u7248\u672C", "zh-CN": "\u68C0\u67E5\u6709\u6CA1\u6709\u65B0\u7248\u672C" },
+        "ota.checking": { en: "Asking GitHub\u2026", "zh-TW": "\u6B63\u5728\u5411 GitHub \u67E5\u8A62\u2026", "zh-CN": "\u6B63\u5728\u5411 GitHub \u67E5\u8BE2\u2026" },
+        "ota.nolatest": { en: "No answer yet", "zh-TW": "\u9084\u6C92\u6709\u7D50\u679C", "zh-CN": "\u8FD8\u6CA1\u6709\u7ED3\u679C" },
+        "ota.uptodate": { en: "Up to date ({v})", "zh-TW": "\u5DF2\u662F\u6700\u65B0\u7248\uFF08{v}\uFF09", "zh-CN": "\u5DF2\u662F\u6700\u65B0\u7248\uFF08{v}\uFF09" },
+        "ota.avail": { en: "New version available: {v}", "zh-TW": "\u6709\u65B0\u7248\u672C\uFF1A{v}", "zh-CN": "\u6709\u65B0\u7248\u672C\uFF1A{v}" },
+        "ota.go": { en: "Update to {v}\u2026", "zh-TW": "\u66F4\u65B0\u5230 {v}\u2026", "zh-CN": "\u66F4\u65B0\u5230 {v}\u2026" },
+        "ota.ask": { en: "About 5 MB is downloaded from GitHub, playback stops, and the box restarts by itself. If the new version does not run properly for 30 seconds it is dropped and the current one comes back.", "zh-TW": "\u6703\u5F9E GitHub \u4E0B\u8F09\u7D04 5 MB\uFF0C\u64AD\u653E\u6703\u505C\u6B62\uFF0C\u5B8C\u6210\u5F8C\u76D2\u5B50\u81EA\u5DF1\u91CD\u65B0\u555F\u52D5\u3002\u5982\u679C\u65B0\u7248\u672C\u555F\u52D5\u5F8C 30 \u79D2\u5167\u6C92\u6709\u6B63\u5E38\u904B\u4F5C\uFF0C\u6703\u81EA\u52D5\u9000\u56DE\u76EE\u524D\u7684\u7248\u672C\u3002", "zh-CN": "\u4F1A\u4ECE GitHub \u4E0B\u8F7D\u7EA6 5 MB\uFF0C\u64AD\u653E\u4F1A\u505C\u6B62\uFF0C\u5B8C\u6210\u540E\u76D2\u5B50\u81EA\u5DF1\u91CD\u65B0\u542F\u52A8\u3002\u5982\u679C\u65B0\u7248\u672C\u542F\u52A8\u540E 30 \u79D2\u5185\u6CA1\u6709\u6B63\u5E38\u8FD0\u884C\uFF0C\u4F1A\u81EA\u52A8\u9000\u56DE\u5F53\u524D\u7684\u7248\u672C\u3002" },
+        "ota.yes": { en: "Update now", "zh-TW": "\u958B\u59CB\u66F4\u65B0", "zh-CN": "\u5F00\u59CB\u66F4\u65B0" },
+        "ota.no": { en: "Cancel", "zh-TW": "\u53D6\u6D88", "zh-CN": "\u53D6\u6D88" },
+        "ota.cancel": { en: "Stop", "zh-TW": "\u4E2D\u6B62", "zh-CN": "\u4E2D\u6B62" },
+        "ota.restart": { en: "The box is restarting. Reconnect in about a minute.", "zh-TW": "\u76D2\u5B50\u6B63\u5728\u91CD\u65B0\u555F\u52D5\uFF0C\u8ACB\u7B49\u7D04\u4E00\u5206\u9418\u5F8C\u91CD\u65B0\u9023\u7DDA\u3002", "zh-CN": "\u76D2\u5B50\u6B63\u5728\u91CD\u65B0\u542F\u52A8\uFF0C\u8BF7\u7B49\u7EA6\u4E00\u5206\u949F\u540E\u91CD\u65B0\u8FDE\u63A5\u3002" },
+        "ota.failed": { en: "Not updated: {why}", "zh-TW": "\u6C92\u6709\u66F4\u65B0\uFF1A{why}", "zh-CN": "\u6CA1\u6709\u66F4\u65B0\uFF1A{why}" },
+        "ota.phase.check": { en: "Asking GitHub", "zh-TW": "\u67E5\u8A62\u4E2D", "zh-CN": "\u67E5\u8BE2\u4E2D" },
+        "ota.phase.download": { en: "Downloading and writing", "zh-TW": "\u4E0B\u8F09\u4E26\u5BEB\u5165", "zh-CN": "\u4E0B\u8F7D\u5E76\u5199\u5165" },
+        "ota.phase.write": { en: "Writing", "zh-TW": "\u5BEB\u5165\u4E2D", "zh-CN": "\u5199\u5165\u4E2D" },
+        "ota.phase.verify": { en: "Checking the SHA-256", "zh-TW": "\u6838\u5C0D SHA-256", "zh-CN": "\u6838\u5BF9 SHA-256" },
+        "ota.phase.reboot": { en: "Written and checked, restarting", "zh-TW": "\u5DF2\u5BEB\u5165\u4E26\u6838\u5C0D\uFF0C\u91CD\u65B0\u555F\u52D5\u4E2D", "zh-CN": "\u5DF2\u5199\u5165\u5E76\u6838\u5BF9\uFF0C\u91CD\u65B0\u542F\u52A8\u4E2D" },
+        "ota.err.no_wifi": { en: "the box is not on Wi-Fi", "zh-TW": "\u76D2\u5B50\u6C92\u6709\u9023\u4E0A Wi-Fi", "zh-CN": "\u76D2\u5B50\u6CA1\u6709\u8FDE\u4E0A Wi-Fi" },
+        "ota.err.release_not_reachable": { en: "GitHub is not reachable", "zh-TW": "\u9023\u4E0D\u5230 GitHub", "zh-CN": "\u8FDE\u4E0D\u5230 GitHub" },
+        "ota.err.release_not_found": { en: "no release found", "zh-TW": "\u627E\u4E0D\u5230\u767C\u884C\u7248\u672C", "zh-CN": "\u627E\u4E0D\u5230\u53D1\u884C\u7248\u672C" },
+        "ota.err.bad_manifest": { en: "the release list is unreadable", "zh-TW": "\u767C\u884C\u6E05\u55AE\u8B80\u4E0D\u61C2", "zh-CN": "\u53D1\u884C\u6E05\u5355\u8BFB\u4E0D\u61C2" },
+        "ota.err.same_version": { en: "this version is already running", "zh-TW": "\u5DF2\u7D93\u662F\u9019\u500B\u7248\u672C", "zh-CN": "\u5DF2\u7ECF\u662F\u8FD9\u4E2A\u7248\u672C" },
+        "ota.err.older_version": { en: "the release is older than the running version", "zh-TW": "\u767C\u884C\u7248\u672C\u6BD4\u57F7\u884C\u4E2D\u7684\u820A", "zh-CN": "\u53D1\u884C\u7248\u672C\u6BD4\u8FD0\u884C\u4E2D\u7684\u65E7" },
+        "ota.err.hash_mismatch": { en: "the download does not match its SHA-256 (nothing was switched)", "zh-TW": "\u4E0B\u8F09\u5167\u5BB9\u548C SHA-256 \u4E0D\u7B26\uFF08\u6C92\u6709\u5207\u63DB\uFF09", "zh-CN": "\u4E0B\u8F7D\u5185\u5BB9\u548C SHA-256 \u4E0D\u7B26\uFF08\u6CA1\u6709\u5207\u6362\uFF09" },
+        "ota.err.download_failed": { en: "the download failed", "zh-TW": "\u4E0B\u8F09\u5931\u6557", "zh-CN": "\u4E0B\u8F7D\u5931\u8D25" },
+        "ota.err.cancelled": { en: "stopped", "zh-TW": "\u5DF2\u4E2D\u6B62", "zh-CN": "\u5DF2\u4E2D\u6B62" },
+        "ota.err.image_for_another_chip": { en: "the image is for another chip", "zh-TW": "\u6620\u50CF\u4E0D\u662F\u7D66\u9019\u9846\u6676\u7247\u7684", "zh-CN": "\u6620\u50CF\u4E0D\u662F\u7ED9\u8FD9\u9897\u82AF\u7247\u7684" },
+        "ota.err.other_project": { en: "the image is another project", "zh-TW": "\u6620\u50CF\u662F\u5225\u7684\u5C08\u6848", "zh-CN": "\u6620\u50CF\u662F\u522B\u7684\u9879\u76EE" },
+        "ota.err.larger_than_the_slot": { en: "the image does not fit the slot", "zh-TW": "\u6620\u50CF\u6BD4\u5206\u5340\u5927", "zh-CN": "\u6620\u50CF\u6BD4\u5206\u533A\u5927" },
+        "ota.err.image_check_failed": { en: "the image failed its own check", "zh-TW": "\u6620\u50CF\u81EA\u8EAB\u6AA2\u67E5\u6C92\u901A\u904E", "zh-CN": "\u6620\u50CF\u81EA\u8EAB\u68C0\u67E5\u6CA1\u901A\u8FC7" },
         "set.diag": { en: "Diagnostics", "zh-TW": "\u8A3A\u65B7", "zh-CN": "\u8BCA\u65AD" },
         "set.problem": { en: "Needs attention", "zh-TW": "\u9700\u8981\u6CE8\u610F", "zh-CN": "\u9700\u8981\u6CE8\u610F" },
         "ent.output": { en: "Volume limit {n}", "zh-TW": "\u97F3\u91CF\u4E0A\u9650 {n}", "zh-CN": "\u97F3\u91CF\u4E0A\u9650 {n}" },
@@ -1159,7 +1207,7 @@
       return e;
     };
     const S = { info: null, scan: { busy: false, aps: null, msg: null }, msg: null, joining: false, tok: 0, lastWifi: void 0 };
-    let timer2 = 0, refreshing = null;
+    let timer3 = 0, refreshing = null;
     const head = el4("div", "cstate"), facts = el4("div", "ckv");
     const scanRow = el4("div", "row"), scanBtn = elT2("button", "ctl", "wifi.scan.btn"), scanMsg = el4("span", "mut grow");
     scanMsg.setAttribute("role", "status");
@@ -1210,7 +1258,7 @@
       for (let i = 1; i <= 4; i++) s.append(el4("i", i <= level ? "on" : ""));
       return s;
     };
-    function render3() {
+    function render4() {
       const on2 = isOn(), p = S.info;
       facts.textContent = "";
       head.className = "cstate";
@@ -1273,7 +1321,7 @@
         };
         scanList.append(li);
       }
-      render3();
+      render4();
     }
     function refresh() {
       if (refreshing) return refreshing;
@@ -1284,7 +1332,7 @@
           if (p) S.info = p;
         } finally {
           refreshing = null;
-          render3();
+          render4();
         }
       })();
       return refreshing;
@@ -1321,7 +1369,7 @@
         return;
       }
       S.joining = true;
-      render3();
+      render4();
       const tok = ++S.tok;
       const reply = send2("wifi set " + ssid + "|" + pw);
       pwIn.value = "";
@@ -1336,7 +1384,7 @@
       const line2 = r.find((l) => /^wifi set:/.test(l)) || "";
       let m;
       if (/^wifi set: ok/.test(line2)) {
-        render3();
+        render4();
         await watch(ssid, tok);
         return;
       }
@@ -1410,7 +1458,7 @@
         S.lastWifi = w;
         if (!first2 && isOn() && !S.scan.busy) refresh();
       }
-      render3();
+      render4();
     }
     function reset() {
       S.info = null;
@@ -1422,13 +1470,13 @@
       setMsg(null);
       renderScan();
     }
-    timer2 = setInterval(() => {
+    timer3 = setInterval(() => {
       if (isOn() && tabOpen() && !document.hidden && !S.scan.busy && !S.joining) refresh();
     }, 1e4);
-    render3();
+    render4();
     renderScan();
     return { load, onState, reset, rerender: () => {
-      render3();
+      render4();
     }, info: () => S.info };
   }
   var sleep2, unesc, RE_WIFI, stateKey;
@@ -7893,7 +7941,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "daf5acef" : "dev";
+      BUILD = true ? "b98b0c91" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
@@ -8165,7 +8213,7 @@
     render();
     renderFlashHint();
   }
-  var ver, hw, loaded, ledDisabled, word, renderFlashHint;
+  var ver, hw, loaded, fwVersion, ledDisabled, word, renderFlashHint;
   var init_fw2 = __esm({
     "src/js/pages/fw.js"() {
       init_app();
@@ -8174,6 +8222,7 @@
       ver = null;
       hw = null;
       loaded = false;
+      fwVersion = () => ver;
       ledDisabled = () => hw && hw.led ? hw.led.on === 0 : null;
       word = (prefix, v, fallbackOnly) => new RegExp("^(" + fallbackOnly + ")$").test(v) ? { key: prefix + v } : { raw: v || "" };
       renderFlashHint = () => {
@@ -8978,7 +9027,8 @@
       return ["play: ESP_OK"];
     };
     const reply = (cmd) => {
-      if (cmd === "ver") return ["ver 0.1.0-ee14d98-dirty idf=v6.1 chip=esp32s31 built=874f52d83"];
+      if (cmd === "ver") return ["ver 0.2.6 idf=v6.1 chip=esp32s31 built=874f52d83"];
+      if (cmd === "ota" || cmd.startsWith("ota ")) return otaReply(cmd);
       if (cmd === "hw") return hwReply();
       if (cmd === "ratetest" || cmd.startsWith("ratetest ")) return rtReply(cmd);
       if (cmd === "dacmax" || cmd.startsWith("dacmax ")) {
@@ -9033,8 +9083,10 @@
         ibig: 65536,
         pfree: 164e5,
         ptot: 16662608,
-        app: 5116368,
-        apart: 15728640,
+        app: 5124896,
+        apart: 8323072,
+        slot: "ota_0",
+        ota: "valid",
         nvs: [113, 756],
         dac: q.get("nodac") ? null : { name: "CX31993+97220 hifi audio", vid: 1739, pid: 5524, rmin: 8e3, rmax: 384e3, bits: 16, ch: 2 },
         btmode: "headphones",
@@ -9169,11 +9221,47 @@
     }, 33);
     connect();
   }
+  function otaJob() {
+    const q = new URLSearchParams(location.search);
+    const el4 = (Date.now() - otaF.t0) / 1e3, total = 5119360;
+    if (!otaF.kind) return { phase: "idle", done: 0, total: 0, err: "_" };
+    if (otaF.cancel) return { phase: "fail", done: 0, total, err: "cancelled" };
+    if (otaF.kind === "check") return el4 < 1.5 ? { phase: "check", done: 0, total: 0, err: "_" } : { phase: "idle", done: 0, total: 0, err: "_" };
+    if (el4 < 1) return { phase: "check", done: 0, total: 0, err: "_" };
+    if (el4 < 9) return { phase: "download", done: Math.round(total * (el4 - 1) / 8), total, err: "_" };
+    if (el4 < 10) return { phase: "verify", done: total, total, err: "_" };
+    return q.get("ota") === "fail" ? { phase: "fail", done: total, total, err: "hash_mismatch" } : { phase: "reboot", done: total, total, err: "_" };
+  }
+  function otaReply(cmd) {
+    const q = new URLSearchParams(location.search);
+    const wifiOff = q.get("ota") === "nowifi";
+    if (cmd === "ota cancel") {
+      otaF.cancel = true;
+      return ["ota: cancel asked"];
+    }
+    if (cmd === "ota check" || cmd === "ota get yes") {
+      const j2 = otaJob();
+      if (["check", "download", "verify"].includes(j2.phase)) return ["ota: busy"];
+      otaF.t0 = Date.now();
+      otaF.cancel = false;
+      otaF.kind = cmd === "ota check" ? "check" : "get";
+      if (cmd === "ota check" || otaF.kind === "get") otaF.latest = q.get("ota") === "same" ? "0.2.6" : "0.2.7";
+      return ["ota: started"];
+    }
+    if (cmd.startsWith("ota ")) return ["ota: needs `ota get yes [force]`"];
+    let j = otaJob();
+    if (wifiOff && otaF.kind) j = { phase: "fail", done: 0, total: 0, err: "no_wifi" };
+    const known2 = otaF.kind && !wifiOff && Date.now() - otaF.t0 > 1500;
+    const pct = j.total ? Math.floor(j.done * 100 / j.total) : 0;
+    return [`ota slot=ota_0 state=valid other=ota_1 other_ver=_ latest=${known2 ? otaF.latest : "_"} avail=${known2 && otaF.latest !== "0.2.6" ? 1 : 0} job=${j.phase} done=${j.done} total=${j.total} pct=${pct} kbps=${j.phase === "download" ? 640 : 0} err=${j.err}`];
+  }
+  var otaF;
   var init_box = __esm({
     "src/js/demo/box.js"() {
       init_app();
       init_link();
       init_frame();
+      otaF = { t0: 0, kind: "", latest: "", cancel: false };
     }
   });
 
@@ -9841,10 +9929,10 @@
       setT4(e, key, params);
       return e;
     };
-    let T = null, at = 0, syncing = null, busy3 = false, msg2 = null;
+    let T = null, at = 0, syncing = null, busy4 = false, msg2 = null;
     const clockV = el4("span"), srcV = el4("span"), zoneV = el4("span");
-    const kv3 = el4("div", "ckv");
-    kv3.append(elT2("span", "", "time.k.now"), clockV, elT2("span", "", "time.k.src"), srcV, elT2("span", "", "time.k.zone"), zoneV);
+    const kv4 = el4("div", "ckv");
+    kv4.append(elT2("span", "", "time.k.now"), clockV, elT2("span", "", "time.k.src"), srcV, elT2("span", "", "time.k.zone"), zoneV);
     const noClock = elT2("div", "mut cnote", "time.none.note");
     noClock.hidden = true;
     const syncBtn = elT2("button", "ctl", "time.sync");
@@ -9859,16 +9947,16 @@
     row2.style.marginTop = ".6rem";
     row2.append(syncBtn);
     box.textContent = "";
-    box.append(kv3, noClock, row2, chkLab, msgEl);
+    box.append(kv4, noClock, row2, chkLab, msgEl);
     function setMsg(key, params, kind) {
       msg2 = key;
       msgEl.className = "cmsg" + (kind ? " " + kind : "");
       if (key) setT4(msgEl, key, params);
       else setRaw4(msgEl, "");
     }
-    function render3() {
+    function render4() {
       const on2 = isOn();
-      syncBtn.disabled = !on2 || busy3;
+      syncBtn.disabled = !on2 || busy4;
       if (!T) {
         setRaw4(clockV, "\u2014");
         setRaw4(srcV, "\u2014");
@@ -9896,7 +9984,7 @@
         T = p;
         at = performance.now();
       }
-      render3();
+      render4();
       return p;
     }
     const nowSec = () => Math.floor(Date.now() / 1e3);
@@ -9922,9 +10010,9 @@
       return syncing;
     }
     async function syncNow() {
-      if (busy3 || !isOn()) return;
-      busy3 = true;
-      render3();
+      if (busy4 || !isOn()) return;
+      busy4 = true;
+      render4();
       setMsg(null);
       try {
         const r = await send2("time set " + nowSec() + (chk.checked ? " " + tzString() : ""));
@@ -9935,8 +10023,8 @@
         else setMsg("time.res.noreply", null, "bad");
         await read2();
       } finally {
-        busy3 = false;
-        render3();
+        busy4 = false;
+        render4();
       }
     }
     syncBtn.onclick = syncNow;
@@ -9949,19 +10037,19 @@
     };
     function reset() {
       T = null;
-      busy3 = false;
+      busy4 = false;
       setMsg(null);
-      render3();
+      render4();
     }
     setInterval(() => {
-      if (isOn() && tabOpen() && !document.hidden && !syncing && !busy3) read2();
+      if (isOn() && tabOpen() && !document.hidden && !syncing && !busy4) read2();
     }, 3e4);
-    render3();
+    render4();
     return {
       sync,
       load: read2,
       reset,
-      rerender: render3,
+      rerender: render4,
       info: () => T,
       clock: () => !T || T.src === "none" ? null : fmtLocal(T.unix + Math.floor((performance.now() - at) / 1e3), T.offsetMin)
     };
@@ -10014,6 +10102,201 @@
 
   // src/js/main.js
   init_fw2();
+
+  // src/js/pages/ota.js
+  init_app();
+  init_link();
+  init_health();
+
+  // src/js/lib/ota.js
+  function parseOta(lines) {
+    for (const l of lines || []) {
+      if (!/^ota slot=/.test(l)) continue;
+      const o = {};
+      for (const m of l.matchAll(/(\w+)=(\S*)/g)) o[m[1]] = m[2];
+      const us = (v) => v === void 0 || v === "_" ? "" : v;
+      return {
+        slot: us(o.slot),
+        state: us(o.state),
+        other: us(o.other),
+        otherVer: us(o.other_ver),
+        latest: us(o.latest),
+        avail: o.avail === "1",
+        job: { phase: us(o.job) || "idle", done: +o.done || 0, total: +o.total || 0, pct: +o.pct || 0, kbps: +o.kbps || 0, err: us(o.err) }
+      };
+    }
+    return null;
+  }
+  var jobBusy = (j) => !!j && ["check", "download", "write", "verify", "reboot"].includes(j.phase);
+  function parseStart(lines) {
+    for (const l of lines || []) {
+      if (/^ota: started/.test(l)) return "started";
+      if (/^ota: busy/.test(l)) return "busy";
+      if (/^ota: /.test(l)) return "refused";
+    }
+    return "";
+  }
+
+  // src/js/pages/ota.js
+  init_i18n();
+  init_fw2();
+  var O = null;
+  var SYS2 = null;
+  var busy3 = false;
+  var asked = false;
+  var lastPhase = "idle";
+  var checked = false;
+  var wentDown = false;
+  var timer2 = 0;
+  var supported = true;
+  var otaInfo = () => ({ ver: fwVersion() && fwVersion().version, latest: O && O.latest, avail: !!(O && O.avail) });
+  var MB2 = (n) => (n / 1048576).toFixed(1);
+  var errText = (w) => I18N.has("ota.err." + w) ? t2("ota.err." + w) : w.replace(/_/g, " ");
+  function kv3(k2, v, cls) {
+    const d4 = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span");
+    d4.className = "kv";
+    a.className = "mut";
+    setT2(a, k2);
+    b.className = "kvv" + (cls ? " " + cls : "");
+    if (Array.isArray(v)) setT2(b, v[0], v[1]);
+    else b.textContent = v;
+    d4.append(a, b);
+    return d4;
+  }
+  function render2() {
+    const on_ = app.link === "on";
+    const box = $("otaInfo");
+    box.textContent = "";
+    if (!on_) {
+      const s = document.createElement("span");
+      s.className = "mut";
+      setT2(s, "card.wait");
+      box.append(s);
+    } else if (!supported) {
+      const s = document.createElement("span");
+      s.className = "mut";
+      setT2(s, "ota.unsupported");
+      box.append(s);
+    } else if (O) {
+      const v = fwVersion();
+      box.append(kv3("ota.version", v ? v.version : "\u2014"));
+      box.append(kv3("ota.slot", O.slot || "\u2014"));
+      box.append(kv3("ota.state", O.state ? [I18N.has("ota.st." + O.state) ? "ota.st." + O.state : "ota.st.undefined"] : "\u2014", O.state === "pending" ? "warn" : O.state === "invalid" || O.state === "aborted" ? "bad" : ""));
+      if (O.otherVer) box.append(kv3("ota.other", O.otherVer + " (" + O.other + ")"));
+      if (SYS2 && SYS2.app && SYS2.apart) box.append(kv3("ota.flash", t2("ota.flash.v", { a: MB2(SYS2.app), b: MB2(SYS2.apart), p: Math.round(SYS2.app * 100 / SYS2.apart) })));
+      const c = app.ui.card && app.ui.card.info();
+      if (c && c.state === "mounted" && c.free !== null) box.append(kv3("ota.sd", t2("ota.sd.v", { free: fmtBytes(c.free), total: c.size !== null ? fmtBytes(c.size) : "?" })));
+    }
+    const j = O && O.job, running = jobBusy(j);
+    let line2 = "", cls = "mut";
+    if (j && j.phase === "check") line2 = t2("ota.checking");
+    else if (j && j.phase === "fail") {
+      line2 = t2("ota.failed", { why: errText(j.err) });
+      cls = "bad";
+    } else if (O && O.latest) line2 = O.avail ? t2("ota.avail", { v: O.latest }) : t2("ota.uptodate", { v: O.latest });
+    else if (checked && !running) line2 = t2("ota.nolatest");
+    const st2 = $("otaState");
+    st2.className = cls;
+    st2.textContent = line2;
+    const prog = $("otaProg");
+    prog.hidden = !(j && ["download", "write", "verify", "reboot"].includes(j.phase));
+    if (!prog.hidden) {
+      $("otaBar").value = j.phase === "reboot" ? 100 : j.pct;
+      $("otaBarText").textContent = t2("ota.phase." + j.phase) + (j.phase === "download" || j.phase === "write" ? " \xB7 " + MB2(j.done) + " / " + MB2(j.total) + " MB \xB7 " + j.pct + " %" + (j.kbps ? " \xB7 " + j.kbps + " KB/s" : "") : "");
+    }
+    $("otaRestart").hidden = !(j && j.phase === "reboot") && !wentDown;
+    $("otaCheck").disabled = !on_ || !supported || running || busy3;
+    const canUpdate = on_ && supported && O && O.avail && !running && !busy3;
+    $("otaGo").hidden = !canUpdate || asked;
+    $("otaGo").textContent = t2("ota.go", { v: O ? O.latest : "" });
+    $("otaAsk").hidden = !(canUpdate && asked);
+    $("otaCancel").hidden = !(j && ["download", "write"].includes(j.phase));
+  }
+  async function poll() {
+    if (app.route !== "settings/update" || app.link !== "on" || document.hidden || busy3) return;
+    busy3 = true;
+    try {
+      const o = parseOta(await sendQuiet("ota"));
+      if (!o) supported = false;
+      else {
+        supported = true;
+        O = o;
+      }
+      if (O && O.job.phase !== lastPhase) {
+        if (lastPhase === "check" && O.job.phase === "idle") checked = true;
+        lastPhase = O.job.phase;
+      }
+      if (!SYS2 || !jobBusy(O && O.job)) {
+        const s = parseSys(await sendQuiet("sys"));
+        if (s) SYS2 = s;
+      }
+    } finally {
+      busy3 = false;
+      render2();
+    }
+  }
+  var loop = () => {
+    clearInterval(timer2);
+    timer2 = setInterval(poll, 1e3);
+    poll();
+  };
+  async function start2(cmd) {
+    busy3 = true;
+    try {
+      const r = parseStart(await send(cmd));
+      if (r !== "started") {
+        checked = true;
+      }
+    } finally {
+      busy3 = false;
+    }
+    lastPhase = "check";
+    await poll();
+  }
+  function initOta() {
+    $("otaCheck").onclick = () => {
+      asked = false;
+      checked = false;
+      start2("ota check");
+    };
+    $("otaGo").onclick = () => {
+      asked = true;
+      render2();
+    };
+    $("otaNo").onclick = () => {
+      asked = false;
+      render2();
+    };
+    $("otaYes").onclick = () => {
+      asked = false;
+      wentDown = false;
+      start2("ota get yes");
+      render2();
+    };
+    $("otaCancel").onclick = () => send("ota cancel");
+    on("route", (key) => {
+      if (key === "settings/update") {
+        asked = false;
+        loop();
+        render2();
+      } else clearInterval(timer2);
+    });
+    on("linkoff", () => {
+      const wasReboot = O && O.job && O.job.phase === "reboot";
+      if (wasReboot) wentDown = true;
+      O = null;
+      SYS2 = null;
+      render2();
+    });
+    on("status", () => {
+      if (wentDown && app.link === "on") {
+        wentDown = false;
+      }
+    });
+    on("lang", render2);
+    on("fw", render2);
+    render2();
+  }
 
   // src/js/pages/settings.js
   init_app();
@@ -10090,7 +10373,7 @@
     a.classList.toggle("bad", level === "bad");
     badge.hidden = !level;
   }
-  function render2() {
+  function render3() {
     const st2 = app.state, on_ = app.link === "on" && !!st2, off = ["conn.off"];
     ent("output", on_ && typeof st2.vmax === "number" ? st2.dacmax > 0 ? ["ent.output.rate", { n: st2.vmax, r: khz(st2.dacmax) }] : ["ent.output", { n: st2.vmax }] : on_ ? null : off);
     const n = fxOnCount();
@@ -10123,17 +10406,21 @@
     const mode = app.viz && app.viz.host.modes().find((m) => m.id === app.viz.host.mode());
     ent("viz", mode ? [mode.labelKey] : null);
     ent("lang", [helpAll() ? "ent.lang.on" : "ent.lang.off", { l: LANG_NAMES[I18N.lang()] }]);
+    {
+      const o = otaInfo(), v = fwVersion();
+      ent("update", !on_ ? off : o.avail ? ["ent.update.avail", { v: o.latest }] : v ? ["ent.update", { v: v.version }] : null, o.avail ? "warn" : "");
+    }
     ent("diag", on_ ? ["ent.diag", { kb: Math.round(st2.mem / 1024), n: st2.und }] : t2("diag.build") + " " + BUILD);
   }
   function initSettings() {
-    on("status", render2);
-    on("linkoff", render2);
-    on("lang", render2);
-    on("fw", render2);
+    on("status", render3);
+    on("linkoff", render3);
+    on("lang", render3);
+    on("fw", render3);
     on("route", (key) => {
-      if (key === "settings") render2();
+      if (key === "settings") render3();
     });
-    render2();
+    render3();
   }
 
   // src/js/pages/lang.js
@@ -10161,7 +10448,7 @@
     "radio": { page: "p-radio", nav: "radio" },
     "ambient": { page: "p-ambient", nav: "ambient" },
     "settings": { page: "p-settings", nav: "settings" },
-    ...Object.fromEntries(["output", "fx", "night", "viz", "wifi", "time", "card", "keys", "led", "lang", "diag"].map((id) => ["settings/" + id, { page: "p-" + id, nav: "settings", parent: "settings" }]))
+    ...Object.fromEntries(["output", "fx", "night", "viz", "wifi", "time", "card", "keys", "led", "lang", "diag", "update"].map((id) => ["settings/" + id, { page: "p-" + id, nav: "settings", parent: "settings" }]))
   };
   var DEMO_ALIAS = { files: "music", noise: "ambient", bed: "settings/night", sys: "settings/diag", lyrics: "now/lyrics" };
   function demoRoute(name) {
@@ -10228,6 +10515,7 @@
   initOutput();
   initLed();
   initFw();
+  initOta();
   initBar();
   initLang();
   initSettings();
