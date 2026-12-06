@@ -76,6 +76,9 @@ static int s_hist[20], s_hn;                 /* shuffle history (indices), for "
 static volatile int s_sub, s_subn;           /* tune N of M inside a multi-tune file (NSF, SID, ...) */
 static volatile int s_skip;                  /* +1 next, -1 previous, 0 none */
 static volatile int64_t s_sleep_deadline_us; /* 0 = no timer */
+static volatile int64_t s_fadein_us, s_fadein_t0;   /* fade in of the session that runs now (0 = none); the next session's length is armed in s_pend_fade_us */
+static volatile int64_t s_pend_fade_us;
+static volatile uint32_t s_play_gen;         /* counts the starts: a change tells a watcher that somebody else started something */
 static volatile int s_out_pref;              /* NSN_OUT_AUTO, or the id of the wanted sink (sink.h) */
 static int s_sink;                           /* id of the sink consuming the ring now, 0 = none */
 static uint32_t s_link_rate;                 /* rate of that link; tracks are resampled to it when they differ */
@@ -310,6 +313,16 @@ static float sleep_fade(bool *over)
     if (left <= 0) { *over = true; return 0.0f; }
     float s = left / 1e6f;
     return s >= FADE_S ? 1.0f : s / FADE_S;
+}
+
+/* the fade-in factor 0..1 of the session that runs now (1 when none) */
+static float fadein_factor(void)
+{
+    int64_t len = s_fadein_us;
+    if (!len) return 1.0f;
+    int64_t el = esp_timer_get_time() - s_fadein_t0;
+    if (el >= len) { s_fadein_us = 0; return 1.0f; }
+    return el <= 0 ? 0.0f : (float)el / (float)len;
 }
 
 /* ---- the three built-in outputs, as sinks (sink.h). Each is a thin adapter to its module; ids 1..3 are fixed ---- */
@@ -776,7 +789,7 @@ static int play_one(void)
             if (cur->resume_after_drop) { snprintf(s_drop_path, sizeof s_drop_path, "%s", s_path); s_drop_us = esp_timer_get_time(); }
             res = 2; break;
         }
-        bool over; float fade = sleep_fade(&over);
+        bool over; float fade = sleep_fade(&over) * fadein_factor();
         if (over) { res = 2; break; }
         int n = t.be->render(t.h, fl, BLOCK);
         if (n == FMVGM_E_OVERLOAD && t.be == &pc_backend_fmvgm) {  /* the chips cannot be produced in time (the effects had their chance to step aside meanwhile): stop this file, go on with the next */
@@ -867,6 +880,7 @@ static void run_session(void)
     int fails = 0;
     nsn_fm_session_start();
     s_eof = false; s_underruns = 0; s_wr_frames = 0;
+    s_fadein_us = s_pend_fade_us; s_fadein_t0 = esp_timer_get_time(); s_pend_fade_us = 0;      /* a fade-in belongs to the session it was asked for */
     s_soft_pending = s_n > 0 && strcmp(s_list[s_idx], "bt:in") != 0;     /* a phone stream has its own volume in front of ours and must not be delayed */
     while (!s_stop && s_n > 0) {
         strlcpy(s_path, s_list[s_idx], sizeof s_path);
@@ -1043,11 +1057,23 @@ static esp_err_t start_u(const char *path, const char *pick, uint32_t off)
     s_stop = false; s_paused = false; s_active = true; s_pos_ms = 0; s_len_ms = -1;
     if (!s_task && xTaskCreatePinnedToCoreWithCaps(decode_task, "decode", 24 * 1024, NULL, 6, &s_task, 1, MALLOC_CAP_SPIRAM) != pdPASS) { s_active = false; return ESP_ERR_NO_MEM; }
     xTaskNotifyGive(s_task);
+    s_play_gen++;
     return ESP_OK;
 }
 
 static esp_err_t start(const char *path, const char *pick, uint32_t off) { api_lock(); esp_err_t e = start_u(path, pick, off); api_unlock(); return e; }
 esp_err_t nsn_player_play(const char *path) { return start(path, NULL, 0); }
+/* like nsn_player_play, and the session fades in over `fade_s` seconds */
+esp_err_t nsn_player_play_fade(const char *path, int fade_s)
+{
+    api_lock();
+    s_pend_fade_us = fade_s > 0 ? (int64_t)fade_s * 1000000 : 0;
+    esp_err_t e = start_u(path, NULL, 0);
+    if (e != ESP_OK) s_pend_fade_us = 0;
+    api_unlock();
+    return e;
+}
+uint32_t nsn_player_play_gen(void) { return s_play_gen; }
 /* like nsn_player_play; when the file is refused for its chips (ESP_ERR_NOT_SUPPORTED) `why` gets them ("YM2151, OKIM6295"), else "" */
 esp_err_t nsn_player_play_why(const char *path, char *why, size_t n)
 {
@@ -1089,6 +1115,10 @@ int nsn_player_sink(void) { return s_sink; }
 void nsn_player_skip(int dir) { if (s_active) s_skip = dir < 0 ? -1 : 1; }
 bool nsn_player_active(void) { return s_active; }
 
+void nsn_player_sleep_s(int seconds)
+{
+    s_sleep_deadline_us = seconds > 0 ? esp_timer_get_time() + (int64_t)seconds * 1000000 : 0;
+}
 void nsn_player_sleep(int minutes)
 {
     s_sleep_deadline_us = minutes > 0 ? esp_timer_get_time() + (int64_t)minutes * 60 * 1000000 : 0;

@@ -42,6 +42,9 @@ void nsn_player_ramp_dump(char *out, int n);      /* debug */
 void nsn_player_set_mode(int m);                 /* 0 folder repeat, 1 shuffle, 2 repeat one, 3 once */
 int  nsn_player_mode(void);
 void nsn_player_skip(int dir);                 /* +1 next, -1 previous (folder play) */
+void nsn_player_sleep_s(int seconds);          /* the same in seconds (the schedule ends a run at a minute boundary) */
+esp_err_t nsn_player_play_fade(const char *path, int fade_s);   /* like nsn_player_play; the session fades in over fade_s seconds */
+uint32_t nsn_player_play_gen(void);            /* counts every start (play, scene, radio, phone stream): a change = somebody started something */
 void nsn_player_sleep(int minutes);            /* 0 cancels; fades out over the last 30 s, then stops */
 enum { NSN_OUT_AUTO, NSN_OUT_DAC, NSN_OUT_BT, NSN_OUT_CAST, NSN_OUT_I2S };   /* = the sink ids of sink.h; CAST: Auracast broadcast (cast.h), never chosen by AUTO; I2S exists only with a board sink */
 void nsn_player_set_output(int pref);           /* applies from the next track; auto = the best present sink (sink.h auto_rank: DAC, then I2S if the board has one, then Bluetooth) */

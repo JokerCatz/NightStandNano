@@ -43,6 +43,7 @@
 #include "esp_app_desc.h"
 #include "esp_ota_ops.h"
 #include "ota.h"
+#include "schedule.h"
 #include "esp_image_format.h"
 #include "esp_system.h"
 #include "nvs.h"
@@ -883,6 +884,13 @@ static const char *reset_word(esp_reset_reason_t r)
     default: return "unknown";
     }
 }
+/* sched: scheduled sleep sound (schedule.h, docs/schedule-plan.md)
+ *   sched                      the state, then one line per segment and per excluded range
+ *   sched on|off | set <i> <days 0/1 x7 Mon..Sun> <HH:MM> <HH:MM> <noise:colour|scene:N|last> <vol|keep> [on|off] | del <i>
+ *   sched ex add <YYYY-MM-DD> [HH:MM] <YYYY-MM-DD> [HH:MM] | ex del <YYYY-MM-DD> [HH:MM] | skip */
+static void sched_emit(void *ctx, const char *line) { say((o_t *)ctx, "%s", line); }
+static void h_sched(o_t *o, char *args) { nsn_sched_cmd(args, sched_emit, o); }
+
 /* ota: the update state and the job (ota.h)
  *   ota                       "ota slot=<running slot> state=<valid|pending|..> other=<slot> other_ver=<version or empty> job=<..> done= total= pct= kbps= err="
  *   ota card yes [file]       update from /sdcard/_player/update (the `yes` is the page's confirm: a stray line cannot start it)
@@ -1077,6 +1085,7 @@ static const cmd_t k_cmds[] = {
     { "hw",      h_hw,      false },     /* the same */
     { "ver",     h_ver,     false },
     { "ota",     h_ota,     false },
+    { "sched",   h_sched,   false },
 };
 
 /* Framed commands (the control page, tools/boxtest.py): "@<id> <command>" is answered as
