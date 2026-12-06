@@ -7991,7 +7991,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "24bc688d" : "dev";
+      BUILD = true ? "8ea9db78" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
@@ -10549,13 +10549,14 @@
       c.end = t24("tEnd", () => changed(c));
       c.src = el4("select", { className: "viz-select", on: { change: () => changed(c) } });
       c.keep = el4("input", { type: "checkbox", id: "schKeep" + i, on: { change: () => changed(c) } });
-      c.vol = el4("input", { type: "range", min: 0, max: 100, step: 1, className: "ctl", on: { input: () => {
-        c.volv.textContent = c.vol.value;
-      }, change: () => {
+      c.v = 40;
+      c.volv = el4("output", { className: "volv" }, "40");
+      const step = (d4) => el4("button", { type: "button", className: "ctl vstep", "aria-label": (d4 > 0 ? "+" : "") + d4, on: { click: () => {
+        c.v = Math.max(0, Math.min(100, c.v + d4));
         c.keep.checked = false;
         changed(c);
-      } } });
-      c.volv = el4("span", { className: "mut val" });
+      } } }, (d4 > 0 ? "+" : "\u2212") + Math.abs(d4));
+      c.vol = el4("span", { className: "vbox" }, step(-5), step(-1), c.volv, step(1), step(5));
       c.msg = el4("div", { className: "mut", role: "status" });
       c.on.addEventListener("change", () => {
         if (c.on.checked && !c.days.some((b) => b.getAttribute("aria-pressed") === "true") && c.start.value === c.end.value) {
@@ -10572,7 +10573,7 @@
         el4("div", { className: "days", role: "group", "aria-label": t2("sch.days") }, ...c.days),
         el4("div", { className: "grid" }, el4("label", {}, t2("sch.start") + " ", c.start), el4("label", {}, t2("sch.end") + " ", c.end)),
         el4("div", { className: "grid" }, el4("label", {}, t2("sch.src") + " ", c.src)),
-        el4("div", { className: "grid" }, el4("label", {}, t2("sch.vol") + " ", c.vol, " ", c.volv), el4("label", { className: "check" }, c.keep, t2("sch.keep"))),
+        el4("div", { className: "grid" }, el4("div", { className: "vrow" }, t2("sch.vol") + " ", c.vol), el4("label", { className: "check" }, c.keep, t2("sch.keep"))),
         c.msg
       );
       c.card = card;
@@ -10581,11 +10582,11 @@
     }
     built = true;
   }
-  var read = (c) => ({ on: c.on.checked, days: c.days.map((b) => b.getAttribute("aria-pressed") === "true"), start: c.start.value, end: c.end.value, src: c.src.value || "last", vol: c.keep.checked ? -1 : +c.vol.value });
+  var read = (c) => ({ on: c.on.checked, days: c.days.map((b) => b.getAttribute("aria-pressed") === "true"), start: c.start.value, end: c.end.value, src: c.src.value || "last", vol: c.keep.checked ? -1 : c.v });
   async function changed(c) {
     const s = read(c), p = segProblem(s);
     edited.add(c.i);
-    c.volv.textContent = c.keep.checked ? "" : c.vol.value;
+    c.volv.textContent = c.keep.checked ? "\u2014" : String(c.v);
     if (!s.days.some(Boolean) && !s.on) {
       c.msg.className = "mut";
       c.msg.textContent = "";
@@ -10613,8 +10614,8 @@
     c.end.value = c.end.dataset.last = s.end;
     srcSelect(c.src, s.src);
     c.keep.checked = s.vol < 0;
-    c.vol.value = s.vol < 0 ? 40 : s.vol;
-    c.volv.textContent = s.vol < 0 ? "" : String(s.vol);
+    if (s.vol >= 0) c.v = s.vol;
+    c.volv.textContent = s.vol < 0 ? "\u2014" : String(s.vol);
   }
   function render3() {
     const on_ = app.link === "on", dis = !on_ || !S;
