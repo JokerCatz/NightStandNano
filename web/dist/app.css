@@ -1875,6 +1875,27 @@ div.warnbox {
   width: 5.5em;
   text-align: center;
 }
+.seg .vbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.seg .vstep {
+  min-width: 2.6rem;
+  min-height: 2.4rem;
+  padding: 0;
+}
+.seg .volv {
+  min-width: 2.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.seg .vrow {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
 .seg .bad {
   color: var(--bad);
 }

@@ -49,7 +49,9 @@ function build() {
     c.start = t24("tStart", () => changed(c)); c.end = t24("tEnd", () => changed(c));
     c.src = el("select", { className: "viz-select", on: { change: () => changed(c) } });
     c.keep = el("input", { type: "checkbox", id: "schKeep" + i, on: { change: () => changed(c) } });
-    c.vol = el("input", { type: "range", min: 0, max: 100, step: 1, className: "ctl", on: { input: () => { c.volv.textContent = c.vol.value; }, change: () => { c.keep.checked = false; changed(c); } } }); c.volv = el("span", { className: "mut val" });
+    c.v = 40; c.volv = el("output", { className: "volv" }, "40");
+    const step = d => el("button", { type: "button", className: "ctl vstep", "aria-label": (d > 0 ? "+" : "") + d, on: { click: () => { c.v = Math.max(0, Math.min(100, c.v + d)); c.keep.checked = false; changed(c); } } }, (d > 0 ? "+" : "−") + Math.abs(d));
+    c.vol = el("span", { className: "vbox" }, step(-5), step(-1), c.volv, step(1), step(5));
     c.msg = el("div", { className: "mut", role: "status" });
     c.on.addEventListener("change", () => {
       if (c.on.checked && !c.days.some(b => b.getAttribute("aria-pressed") === "true") && c.start.value === c.end.value) {       // an empty slot gets sensible defaults
@@ -62,17 +64,17 @@ function build() {
       el("div", { className: "days", role: "group", "aria-label": t("sch.days") }, ...c.days),
       el("div", { className: "grid" }, el("label", {}, t("sch.start") + " ", c.start), el("label", {}, t("sch.end") + " ", c.end)),
       el("div", { className: "grid" }, el("label", {}, t("sch.src") + " ", c.src)),
-      el("div", { className: "grid" }, el("label", {}, t("sch.vol") + " ", c.vol, " ", c.volv), el("label", { className: "check" }, c.keep, t("sch.keep"))),
+      el("div", { className: "grid" }, el("div", { className: "vrow" }, t("sch.vol") + " ", c.vol), el("label", { className: "check" }, c.keep, t("sch.keep"))),
       c.msg);
     c.card = card; cards.push(c); box.append(card);
   }
   built = true;
 }
-const read = c => ({ on: c.on.checked, days: c.days.map(b => b.getAttribute("aria-pressed") === "true"), start: c.start.value, end: c.end.value, src: c.src.value || "last", vol: c.keep.checked ? -1 : +c.vol.value });
+const read = c => ({ on: c.on.checked, days: c.days.map(b => b.getAttribute("aria-pressed") === "true"), start: c.start.value, end: c.end.value, src: c.src.value || "last", vol: c.keep.checked ? -1 : c.v });
 async function changed(c) {
   const s = read(c), p = segProblem(s);
   edited.add(c.i);
-  c.volv.textContent = c.keep.checked ? "" : c.vol.value;
+  c.volv.textContent = c.keep.checked ? "—" : String(c.v);
   if (!s.days.some(Boolean) && !s.on) {                                   // everything cleared: free the slot
     c.msg.className = "mut"; c.msg.textContent = "";
     await send("sched del " + (c.i + 1)); edited.delete(c.i); return poll();
@@ -88,7 +90,7 @@ function fillCard(c, s) {
   if (edited.has(c.i)) return;
   c.on.checked = s.on; s.days.forEach((d, k) => c.days[k].setAttribute("aria-pressed", d ? "true" : "false"));
   c.start.value = c.start.dataset.last = s.start; c.end.value = c.end.dataset.last = s.end; srcSelect(c.src, s.src);
-  c.keep.checked = s.vol < 0; c.vol.value = s.vol < 0 ? 40 : s.vol; c.volv.textContent = s.vol < 0 ? "" : String(s.vol);
+  c.keep.checked = s.vol < 0; if (s.vol >= 0) c.v = s.vol; c.volv.textContent = s.vol < 0 ? "—" : String(s.vol);
 }
 
 function render() {
