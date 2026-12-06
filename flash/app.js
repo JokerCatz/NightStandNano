@@ -48,9 +48,9 @@
     "tab.hw": { en: "Hardware setup", "zh-TW": "\u786C\u9AD4\u8A2D\u5B9A", "zh-CN": "\u786C\u4EF6\u8BBE\u7F6E" },
     // ---- flash tab ----
     "fl.intro": {
-      en: "Download the release file(s) from the Releases page, pick them here, then connect and write. An update keeps your settings (Wi-Fi, Bluetooth pairings, volume, pins) unless you tick the erase box. You only need this page (and the cable) for the first flash: after that the box updates itself from the control page (Settings, then Firmware update).",
-      "zh-TW": "\u5230 Releases \u9801\u9762\u4E0B\u8F09\u767C\u4F48\u6A94\uFF0C\u5728\u9019\u88E1\u9078\u53D6\uFF0C\u518D\u9023\u7DDA\u4E26\u5BEB\u5165\u3002\u66F4\u65B0\u6703\u4FDD\u7559\u4F60\u7684\u8A2D\u5B9A\uFF08Wi-Fi\u3001\u85CD\u7259\u914D\u5C0D\u3001\u97F3\u91CF\u3001\u8173\u4F4D\uFF09\uFF0C\u9664\u975E\u4F60\u52FE\u9078\u6E05\u9664\u8A2D\u5B9A\u3002\u53EA\u6709\u7B2C\u4E00\u6B21\u9700\u8981\u9019\u500B\u9801\u9762\u548C\u50B3\u8F38\u7DDA\uFF1A\u4E4B\u5F8C\u53EF\u4EE5\u5728\u63A7\u5236\u9801\uFF08\u8A2D\u5B9A\uFF0C\u518D\u9078\u97CC\u9AD4\u66F4\u65B0\uFF09\u8B93\u6A5F\u5668\u81EA\u5DF1\u66F4\u65B0\u3002",
-      "zh-CN": "\u5230 Releases \u9875\u9762\u4E0B\u8F7D\u53D1\u5E03\u6587\u4EF6\uFF0C\u5728\u8FD9\u91CC\u9009\u62E9\uFF0C\u518D\u8FDE\u63A5\u5E76\u5199\u5165\u3002\u66F4\u65B0\u4F1A\u4FDD\u7559\u4F60\u7684\u8BBE\u7F6E\uFF08Wi-Fi\u3001\u84DD\u7259\u914D\u5BF9\u3001\u97F3\u91CF\u3001\u5F15\u811A\uFF09\uFF0C\u9664\u975E\u4F60\u52FE\u9009\u6E05\u9664\u8BBE\u7F6E\u3002\u53EA\u6709\u7B2C\u4E00\u6B21\u9700\u8981\u8FD9\u4E2A\u9875\u9762\u548C\u6570\u636E\u7EBF\uFF1A\u4E4B\u540E\u53EF\u4EE5\u5728\u63A7\u5236\u9875\uFF08\u8BBE\u7F6E\uFF0C\u518D\u9009\u56FA\u4EF6\u66F4\u65B0\uFF09\u8BA9\u673A\u5668\u81EA\u5DF1\u66F4\u65B0\u3002"
+      en: "Download the release file(s) from the Releases page, pick them here, then connect and write. An update keeps your settings (Wi-Fi, Bluetooth pairings, volume, pins) unless you pick Full flash. You only need this page (and the cable) for the first flash: after that the box updates itself from the control page (Settings, then Firmware update).",
+      "zh-TW": "\u5230 Releases \u9801\u9762\u4E0B\u8F09\u767C\u4F48\u6A94\uFF0C\u5728\u9019\u88E1\u9078\u53D6\uFF0C\u518D\u9023\u7DDA\u4E26\u5BEB\u5165\u3002\u66F4\u65B0\u6703\u4FDD\u7559\u4F60\u7684\u8A2D\u5B9A\uFF08Wi-Fi\u3001\u85CD\u7259\u914D\u5C0D\u3001\u97F3\u91CF\u3001\u8173\u4F4D\uFF09\uFF0C\u9664\u975E\u4F60\u9078\u300C\u5168\u5237\u300D\u3002\u53EA\u6709\u7B2C\u4E00\u6B21\u9700\u8981\u9019\u500B\u9801\u9762\u548C\u50B3\u8F38\u7DDA\uFF1A\u4E4B\u5F8C\u53EF\u4EE5\u5728\u63A7\u5236\u9801\uFF08\u8A2D\u5B9A\uFF0C\u518D\u9078\u97CC\u9AD4\u66F4\u65B0\uFF09\u8B93\u6A5F\u5668\u81EA\u5DF1\u66F4\u65B0\u3002",
+      "zh-CN": "\u5230 Releases \u9875\u9762\u4E0B\u8F7D\u53D1\u5E03\u6587\u4EF6\uFF0C\u5728\u8FD9\u91CC\u9009\u62E9\uFF0C\u518D\u8FDE\u63A5\u5E76\u5199\u5165\u3002\u66F4\u65B0\u4F1A\u4FDD\u7559\u4F60\u7684\u8BBE\u7F6E\uFF08Wi-Fi\u3001\u84DD\u7259\u914D\u5BF9\u3001\u97F3\u91CF\u3001\u5F15\u811A\uFF09\uFF0C\u9664\u975E\u4F60\u9009\u201C\u5168\u5237\u201D\u3002\u53EA\u6709\u7B2C\u4E00\u6B21\u9700\u8981\u8FD9\u4E2A\u9875\u9762\u548C\u6570\u636E\u7EBF\uFF1A\u4E4B\u540E\u53EF\u4EE5\u5728\u63A7\u5236\u9875\uFF08\u8BBE\u7F6E\uFF0C\u518D\u9009\u56FA\u4EF6\u66F4\u65B0\uFF09\u8BA9\u673A\u5668\u81EA\u5DF1\u66F4\u65B0\u3002"
     },
     "fl.files.title": { en: "Which files?", "zh-TW": "\u8981\u9078\u54EA\u4E9B\u6A94\u6848\uFF1F", "zh-CN": "\u8981\u9009\u54EA\u4E9B\u6587\u4EF6\uFF1F" },
     "fl.files.body": {
@@ -75,6 +75,9 @@
     "fl.flashparams.diff": { en: "This board is flashed with dio, 80 MHz and 16 MB. A different header may not boot: use the files from the Releases page.", "zh-TW": "\u9019\u584A\u677F\u5B50\u7684\u8A2D\u5B9A\u662F dio\u300180 MHz\u300116 MB\u3002\u6A19\u982D\u4E0D\u540C\u53EF\u80FD\u7121\u6CD5\u958B\u6A5F\uFF1A\u8ACB\u7528 Releases \u9801\u9762\u7684\u6A94\u6848\u3002", "zh-CN": "\u8FD9\u5757\u677F\u5B50\u7684\u8BBE\u7F6E\u662F dio\u300180 MHz\u300116 MB\u3002\u5934\u90E8\u4E0D\u540C\u53EF\u80FD\u65E0\u6CD5\u542F\u52A8\uFF1A\u8BF7\u7528 Releases \u9875\u9762\u7684\u6587\u4EF6\u3002" },
     "fl.project.diff": { en: "The image is called \u201C{name}\u201D, not nightstand_nano: it may be another firmware.", "zh-TW": "\u9019\u500B\u6620\u50CF\u53EB\u300C{name}\u300D\uFF0C\u4E0D\u662F nightstand_nano\uFF1A\u53EF\u80FD\u662F\u5225\u7684\u97CC\u9AD4\u3002", "zh-CN": "\u8FD9\u4E2A\u6620\u50CF\u53EB\u201C{name}\u201D\uFF0C\u4E0D\u662F nightstand_nano\uFF1A\u53EF\u80FD\u662F\u522B\u7684\u56FA\u4EF6\u3002" },
     "fl.ok": { en: "The files look right.", "zh-TW": "\u6A94\u6848\u770B\u8D77\u4F86\u6B63\u78BA\u3002", "zh-CN": "\u6587\u4EF6\u770B\u8D77\u6765\u6B63\u786E\u3002" },
+    "fl.mode.title": { en: "What to do", "zh-TW": "\u8981\u505A\u4EC0\u9EBC", "zh-CN": "\u8981\u505A\u4EC0\u4E48" },
+    "fl.mode.update": { en: "Update: write the firmware and keep the settings (Wi-Fi, pairings, volume, pins)", "zh-TW": "\u66F4\u65B0\uFF1A\u5BEB\u5165\u97CC\u9AD4\uFF0C\u4FDD\u7559\u8A2D\u5B9A\uFF08Wi-Fi\u3001\u914D\u5C0D\u3001\u97F3\u91CF\u3001\u8173\u4F4D\uFF09", "zh-CN": "\u66F4\u65B0\uFF1A\u5199\u5165\u56FA\u4EF6\uFF0C\u4FDD\u7559\u8BBE\u7F6E\uFF08Wi-Fi\u3001\u914D\u5BF9\u3001\u97F3\u91CF\u3001\u5F15\u811A\uFF09" },
+    "fl.mode.full": { en: "Full flash: write the firmware and erase the settings; the box starts like a new one", "zh-TW": "\u5168\u5237\uFF1A\u5BEB\u5165\u97CC\u9AD4\u4E26\u6E05\u9664\u8A2D\u5B9A\uFF0C\u6A5F\u5668\u6703\u50CF\u5168\u65B0\u7684\u4E00\u6A23\u958B\u6A5F", "zh-CN": "\u5168\u5237\uFF1A\u5199\u5165\u56FA\u4EF6\u5E76\u6E05\u9664\u8BBE\u7F6E\uFF0C\u673A\u5668\u4F1A\u50CF\u5168\u65B0\u7684\u4E00\u6837\u542F\u52A8" },
     "fl.erase.label": { en: "Also erase the settings (NVS)", "zh-TW": "\u540C\u6642\u6E05\u9664\u8A2D\u5B9A\uFF08NVS\uFF09", "zh-CN": "\u540C\u65F6\u6E05\u9664\u8BBE\u7F6E\uFF08NVS\uFF09" },
     "fl.erase.warn": {
       en: "Erases the settings area ({off}, {size}). Wi-Fi settings, Bluetooth pairings, the volume and the hardware pin settings are lost and the box starts like a new one. Leave this off for an ordinary update.",
@@ -1866,6 +1869,7 @@
       $("#fl-write").disabled = phase !== "ready";
       show($("#fl-cancel"), phase === "ready" || phase === "confirm" || phase === "blocked");
       $("#fl-erase").disabled = busy || phase === "confirm";
+      $("#fl-mode-update").disabled = $("#fl-mode-full").disabled = busy || phase === "confirm";
       $("#fl-baud").disabled = busy || phase === "ready" || phase === "confirm" || phase === "blocked";
       show($("#fl-speed-note"), !!speedNote);
       $("#fl-speed-note").textContent = speedNote ? t2("fl.speed.fb." + speedNote.stage, { from: speedNote.from, to: speedNote.to }) : "";
@@ -2017,6 +2021,12 @@
       phase = "ready";
       render();
     });
+    const mode = () => {
+      $("#fl-erase").checked = $("#fl-mode-full").checked;
+      render();
+    };
+    $("#fl-mode-update").addEventListener("change", mode);
+    $("#fl-mode-full").addEventListener("change", mode);
     $("#fl-erase").addEventListener("change", render);
     conn2.on("state", (s) => {
       if (s === "console" && phase === "done") lostPort = false;
@@ -2561,5 +2571,5 @@
     setEsptool(esp);
     globalThis.__nsnDemo = { serial, esp, conn };
   } else conn = createConn();
-  startApp({ conn, esp, I18N, stamp: true ? "b0fbb125" : "dev", demo, tab: q.get("tab") });
+  startApp({ conn, esp, I18N, stamp: true ? "e1aceeea" : "dev", demo, tab: q.get("tab") });
 })();

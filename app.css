@@ -1825,5 +1825,14 @@ div.warnbox {
 #otaProg[hidden] {
   display: none;
 }
+.ent.caution {
+  box-shadow: inset 3px 0 0 var(--amb);
+}
+.ent.caution .ent-ic {
+  color: var(--amb);
+}
+.ent.caution .ent-t b {
+  color: var(--amb);
+}
 
 /* src/css/app.css */

@@ -796,6 +796,7 @@
         "hw.pending": { en: "Hardware settings are waiting to be applied; they take effect after a restart.", "zh-TW": "\u6709\u5C1A\u672A\u5957\u7528\u7684\u786C\u9AD4\u8A2D\u5B9A\uFF0C\u91CD\u65B0\u555F\u52D5\u5F8C\u751F\u6548\u3002", "zh-CN": "\u6709\u5C1A\u672A\u5E94\u7528\u7684\u786C\u4EF6\u8BBE\u7F6E\uFF0C\u91CD\u542F\u540E\u751F\u6548\u3002" },
         "hw.flasher": { en: "These pins can only be changed in the flasher page over USB; over Bluetooth they are read-only.", "zh-TW": "\u9019\u4E9B\u63A5\u8173\u8981\u5728\u71D2\u9304\u9801\u900F\u904E USB \u624D\u80FD\u4FEE\u6539\uFF1B\u85CD\u7259\u9023\u7DDA\u4E0B\u53EA\u80FD\u67E5\u770B\u3002", "zh-CN": "\u8FD9\u4E9B\u5F15\u811A\u9700\u8981\u5728\u70E7\u5F55\u9875\u901A\u8FC7 USB \u4FEE\u6539\uFF1B\u84DD\u7259\u8FDE\u63A5\u4E0B\u53EA\u80FD\u67E5\u770B\u3002" },
         "hw.none": { en: "This firmware reports no hardware information.", "zh-TW": "\u9019\u500B\u97CC\u9AD4\u6C92\u6709\u63D0\u4F9B\u786C\u9AD4\u8CC7\u8A0A\u3002", "zh-CN": "\u8FD9\u4E2A\u56FA\u4EF6\u6CA1\u6709\u63D0\u4F9B\u786C\u4EF6\u4FE1\u606F\u3002" },
+        "set.group.fw": { en: "Firmware", "zh-TW": "\u97CC\u9AD4", "zh-CN": "\u56FA\u4EF6" },
         "set.group.about": { en: "About", "zh-TW": "\u95DC\u65BC", "zh-CN": "\u5173\u4E8E" },
         "about.flash": { en: "Flash & hardware settings", "zh-TW": "\u71D2\u9304\u8207\u786C\u9AD4\u8A2D\u5B9A", "zh-CN": "\u70E7\u5F55\u4E0E\u786C\u4EF6\u8BBE\u7F6E" },
         "about.flash.d": { en: "Install or reflash the firmware over USB, set pins", "zh-TW": "\u7528 USB \u5B89\u88DD\u6216\u91CD\u5237\u97CC\u9AD4\u3001\u8A2D\u5B9A\u63A5\u8173", "zh-CN": "\u7528 USB \u5B89\u88C5\u6216\u91CD\u5237\u56FA\u4EF6\u3001\u8BBE\u7F6E\u5F15\u811A" },
@@ -7941,7 +7942,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "861d1d05" : "dev";
+      BUILD = true ? "73d96c39" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
