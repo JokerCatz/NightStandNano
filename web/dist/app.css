@@ -465,6 +465,25 @@ pre {
   flex: 1;
   min-width: 0;
 }
+.cb-vol {
+  flex-wrap: wrap;
+}
+.cb-vol input {
+  flex: 1 1 120px;
+}
+.cb-vol .vsb {
+  display: flex;
+  gap: 6px;
+  flex: 1 1 100%;
+  justify-content: center;
+}
+.cb-vol .vs {
+  flex: 1 1 0;
+  max-width: 4.5rem;
+  min-height: 36px;
+  padding: 0 4px;
+  font-size: .9rem;
+}
 .cb-vol .val {
   min-width: 2.4ch;
   color: var(--fg);

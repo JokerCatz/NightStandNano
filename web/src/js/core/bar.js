@@ -62,6 +62,11 @@ export function initBar() {
   $("btnPrev").onclick = async () => { await send("prev"); refreshStatus(); };
   $("vol").oninput = () => { $("volv").textContent = $("vol").value; };
   $("vol").onchange = () => send("vol " + $("vol").value);
+  let vsT = 0;                                                       // -5 -1 +1 +5: taps add up, the box is told once the taps stop
+  for (const b of document.querySelectorAll(".cb-vol .vs")) b.onclick = () => {
+    const v = $("vol"), n = Math.max(0, Math.min(+v.max, +v.value + +b.dataset.vs));
+    v.value = n; $("volv").textContent = n; clearTimeout(vsT); vsT = setTimeout(() => send("vol " + n).then(refreshStatus), 250);
+  };
   on("status", () => { renderTitle(); renderPlay(); });
   on("status", () => renderVolume());
   on("linkoff", () => { renderTitle(); renderPlay(); renderVolFor(); });
