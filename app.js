@@ -2057,6 +2057,14 @@
       $("volv").textContent = $("vol").value;
     };
     $("vol").onchange = () => send("vol " + $("vol").value);
+    let vsT = 0;
+    for (const b of document.querySelectorAll(".cb-vol .vs")) b.onclick = () => {
+      const v = $("vol"), n = Math.max(0, Math.min(+v.max, +v.value + +b.dataset.vs));
+      v.value = n;
+      $("volv").textContent = n;
+      clearTimeout(vsT);
+      vsT = setTimeout(() => send("vol " + n).then(refreshStatus), 250);
+    };
     on("status", () => {
       renderTitle();
       renderPlay();
@@ -7991,7 +7999,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "8ea9db78" : "dev";
+      BUILD = true ? "471111c7" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;

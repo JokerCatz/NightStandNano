@@ -44,8 +44,8 @@
 <meta name="color-scheme" content="light dark">
 <title>NightStand Nano – 控制頁</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%2711%27 fill=%27%230b6fd1%27/%3E%3Cpath d=%27M10 7.5l6 4.5-6 4.5z%27 fill=%27white%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="app.css?v=8ea9db78">
-<script src="app.js?v=8ea9db78" defer></script>
+<link rel="stylesheet" href="app.css?v=471111c7">
+<script src="app.js?v=471111c7" defer></script>
 </head>
 <body data-route="now">
 <div class="app">
@@ -424,6 +424,7 @@
     <svg class="ic" data-ic="vol" aria-hidden="true"></svg>
     <input class="ctl" type="range" id="vol" min="0" max="100" value="70" aria-label="音量" data-i18n-aria="vol.label" disabled>
     <span class="val" id="volv">70</span>
+    <div class="vsb"><button type="button" class="ctl vs" data-vs="-5" aria-label="-5" disabled>−5</button><button type="button" class="ctl vs" data-vs="-1" aria-label="-1" disabled>−1</button><button type="button" class="ctl vs" data-vs="1" aria-label="+1" disabled>+1</button><button type="button" class="ctl vs" data-vs="5" aria-label="+5" disabled>+5</button></div>
     <a class="cb-out" id="cbOut" href="#/now" hidden><svg class="ic" id="cbOutIc" data-ic="dac"></svg><span id="cbOutTxt"></span><span class="sr" id="volFor"></span></a>
   </div>
 </footer>
