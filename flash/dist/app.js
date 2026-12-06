@@ -48,9 +48,9 @@
     "tab.hw": { en: "Hardware setup", "zh-TW": "\u786C\u9AD4\u8A2D\u5B9A", "zh-CN": "\u786C\u4EF6\u8BBE\u7F6E" },
     // ---- flash tab ----
     "fl.intro": {
-      en: "Download the release file(s) from the Releases page, pick them here, then connect and write. An update keeps your settings (Wi-Fi, Bluetooth pairings, volume, pins) unless you tick the erase box.",
-      "zh-TW": "\u5230 Releases \u9801\u9762\u4E0B\u8F09\u767C\u4F48\u6A94\uFF0C\u5728\u9019\u88E1\u9078\u53D6\uFF0C\u518D\u9023\u7DDA\u4E26\u5BEB\u5165\u3002\u66F4\u65B0\u6703\u4FDD\u7559\u4F60\u7684\u8A2D\u5B9A\uFF08Wi-Fi\u3001\u85CD\u7259\u914D\u5C0D\u3001\u97F3\u91CF\u3001\u8173\u4F4D\uFF09\uFF0C\u9664\u975E\u4F60\u52FE\u9078\u6E05\u9664\u8A2D\u5B9A\u3002",
-      "zh-CN": "\u5230 Releases \u9875\u9762\u4E0B\u8F7D\u53D1\u5E03\u6587\u4EF6\uFF0C\u5728\u8FD9\u91CC\u9009\u62E9\uFF0C\u518D\u8FDE\u63A5\u5E76\u5199\u5165\u3002\u66F4\u65B0\u4F1A\u4FDD\u7559\u4F60\u7684\u8BBE\u7F6E\uFF08Wi-Fi\u3001\u84DD\u7259\u914D\u5BF9\u3001\u97F3\u91CF\u3001\u5F15\u811A\uFF09\uFF0C\u9664\u975E\u4F60\u52FE\u9009\u6E05\u9664\u8BBE\u7F6E\u3002"
+      en: "Download the release file(s) from the Releases page, pick them here, then connect and write. An update keeps your settings (Wi-Fi, Bluetooth pairings, volume, pins) unless you tick the erase box. You only need this page (and the cable) for the first flash: after that the box updates itself from the control page (Settings, then Firmware update).",
+      "zh-TW": "\u5230 Releases \u9801\u9762\u4E0B\u8F09\u767C\u4F48\u6A94\uFF0C\u5728\u9019\u88E1\u9078\u53D6\uFF0C\u518D\u9023\u7DDA\u4E26\u5BEB\u5165\u3002\u66F4\u65B0\u6703\u4FDD\u7559\u4F60\u7684\u8A2D\u5B9A\uFF08Wi-Fi\u3001\u85CD\u7259\u914D\u5C0D\u3001\u97F3\u91CF\u3001\u8173\u4F4D\uFF09\uFF0C\u9664\u975E\u4F60\u52FE\u9078\u6E05\u9664\u8A2D\u5B9A\u3002\u53EA\u6709\u7B2C\u4E00\u6B21\u9700\u8981\u9019\u500B\u9801\u9762\u548C\u50B3\u8F38\u7DDA\uFF1A\u4E4B\u5F8C\u53EF\u4EE5\u5728\u63A7\u5236\u9801\uFF08\u8A2D\u5B9A\uFF0C\u518D\u9078\u97CC\u9AD4\u66F4\u65B0\uFF09\u8B93\u6A5F\u5668\u81EA\u5DF1\u66F4\u65B0\u3002",
+      "zh-CN": "\u5230 Releases \u9875\u9762\u4E0B\u8F7D\u53D1\u5E03\u6587\u4EF6\uFF0C\u5728\u8FD9\u91CC\u9009\u62E9\uFF0C\u518D\u8FDE\u63A5\u5E76\u5199\u5165\u3002\u66F4\u65B0\u4F1A\u4FDD\u7559\u4F60\u7684\u8BBE\u7F6E\uFF08Wi-Fi\u3001\u84DD\u7259\u914D\u5BF9\u3001\u97F3\u91CF\u3001\u5F15\u811A\uFF09\uFF0C\u9664\u975E\u4F60\u52FE\u9009\u6E05\u9664\u8BBE\u7F6E\u3002\u53EA\u6709\u7B2C\u4E00\u6B21\u9700\u8981\u8FD9\u4E2A\u9875\u9762\u548C\u6570\u636E\u7EBF\uFF1A\u4E4B\u540E\u53EF\u4EE5\u5728\u63A7\u5236\u9875\uFF08\u8BBE\u7F6E\uFF0C\u518D\u9009\u56FA\u4EF6\u66F4\u65B0\uFF09\u8BA9\u673A\u5668\u81EA\u5DF1\u66F4\u65B0\u3002"
     },
     "fl.files.title": { en: "Which files?", "zh-TW": "\u8981\u9078\u54EA\u4E9B\u6A94\u6848\uFF1F", "zh-CN": "\u8981\u9009\u54EA\u4E9B\u6587\u4EF6\uFF1F" },
     "fl.files.body": {
@@ -100,6 +100,7 @@
     "fl.done.s1": { en: "Open the control page and connect to the box over Bluetooth.", "zh-TW": "\u6253\u958B\u63A7\u5236\u9801\uFF0C\u7528\u85CD\u7259\u9023\u4E0A\u6A5F\u5668\u3002", "zh-CN": "\u6253\u5F00\u63A7\u5236\u9875\uFF0C\u7528\u84DD\u7259\u8FDE\u4E0A\u673A\u5668\u3002" },
     "fl.done.s2": { en: "Set up Wi-Fi there (Settings, then Wi-Fi).", "zh-TW": "\u5728\u90A3\u88E1\u8A2D\u5B9A Wi-Fi\uFF08\u8A2D\u5B9A\uFF0C\u518D\u9078 Wi-Fi\uFF09\u3002", "zh-CN": "\u5728\u90A3\u91CC\u8BBE\u7F6E Wi-Fi\uFF08\u8BBE\u7F6E\uFF0C\u518D\u9009 Wi-Fi\uFF09\u3002" },
     "fl.done.s3": { en: "Only if your board differs from the defaults: set the SD card and LED pins on the Hardware setup tab of this page.", "zh-TW": "\u53EA\u6709\u677F\u5B50\u548C\u9810\u8A2D\u4E0D\u540C\u6642\uFF1A\u5230\u672C\u9801\u7684\u300C\u786C\u9AD4\u8A2D\u5B9A\u300D\u5206\u9801\u8A2D\u5B9A SD \u5361\u8207 LED \u8173\u4F4D\u3002", "zh-CN": "\u53EA\u6709\u677F\u5B50\u548C\u9ED8\u8BA4\u4E0D\u540C\u65F6\uFF1A\u5230\u672C\u9875\u7684\u201C\u786C\u4EF6\u8BBE\u7F6E\u201D\u5206\u9875\u8BBE\u7F6E SD \u5361\u4E0E LED \u5F15\u811A\u3002" },
+    "fl.done.s4": { en: "From now on you do not need the cable: update from the control page (Settings, then Firmware update).", "zh-TW": "\u4E4B\u5F8C\u4E0D\u7528\u518D\u63A5\u7DDA\uFF1A\u5230\u63A7\u5236\u9801\u7684\u300C\u8A2D\u5B9A\u300D\u518D\u9078\u300C\u97CC\u9AD4\u66F4\u65B0\u300D\u5C31\u80FD\u66F4\u65B0\u3002", "zh-CN": "\u4E4B\u540E\u4E0D\u7528\u518D\u63A5\u7EBF\uFF1A\u5230\u63A7\u5236\u9875\u7684\u201C\u8BBE\u7F6E\u201D\u518D\u9009\u201C\u56FA\u4EF6\u66F4\u65B0\u201D\u5C31\u80FD\u66F4\u65B0\u3002" },
     "btn.openControl": { en: "Open the control page", "zh-TW": "\u6253\u958B\u63A7\u5236\u9801", "zh-CN": "\u6253\u5F00\u63A7\u5236\u9875" },
     "fl.fail.write": {
       en: "Writing failed: {msg}. The flash may hold a half-written image. Do not unplug: click \u201CConnect and check the board\u201D and write again. If the box still does not start, hold BOOT, tap RESET and try again.",
@@ -2560,5 +2561,5 @@
     setEsptool(esp);
     globalThis.__nsnDemo = { serial, esp, conn };
   } else conn = createConn();
-  startApp({ conn, esp, I18N, stamp: true ? "168a6133" : "dev", demo, tab: q.get("tab") });
+  startApp({ conn, esp, I18N, stamp: true ? "b0fbb125" : "dev", demo, tab: q.get("tab") });
 })();

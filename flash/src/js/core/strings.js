@@ -53,9 +53,9 @@ export const STRINGS = {
 
   // ---- flash tab ----
   "fl.intro": {
-    en: "Download the release file(s) from the Releases page, pick them here, then connect and write. An update keeps your settings (Wi-Fi, Bluetooth pairings, volume, pins) unless you tick the erase box.",
-    "zh-TW": "到 Releases 頁面下載發佈檔，在這裡選取，再連線並寫入。更新會保留你的設定（Wi-Fi、藍牙配對、音量、腳位），除非你勾選清除設定。",
-    "zh-CN": "到 Releases 页面下载发布文件，在这里选择，再连接并写入。更新会保留你的设置（Wi-Fi、蓝牙配对、音量、引脚），除非你勾选清除设置。",
+    en: "Download the release file(s) from the Releases page, pick them here, then connect and write. An update keeps your settings (Wi-Fi, Bluetooth pairings, volume, pins) unless you tick the erase box. You only need this page (and the cable) for the first flash: after that the box updates itself from the control page (Settings, then Firmware update).",
+    "zh-TW": "到 Releases 頁面下載發佈檔，在這裡選取，再連線並寫入。更新會保留你的設定（Wi-Fi、藍牙配對、音量、腳位），除非你勾選清除設定。只有第一次需要這個頁面和傳輸線：之後可以在控制頁（設定，再選韌體更新）讓機器自己更新。",
+    "zh-CN": "到 Releases 页面下载发布文件，在这里选择，再连接并写入。更新会保留你的设置（Wi-Fi、蓝牙配对、音量、引脚），除非你勾选清除设置。只有第一次需要这个页面和数据线：之后可以在控制页（设置，再选固件更新）让机器自己更新。",
   },
   "fl.files.title": { en: "Which files?", "zh-TW": "要選哪些檔案？", "zh-CN": "要选哪些文件？" },
   "fl.files.body": {
@@ -105,6 +105,7 @@ export const STRINGS = {
   "fl.done.s1": { en: "Open the control page and connect to the box over Bluetooth.", "zh-TW": "打開控制頁，用藍牙連上機器。", "zh-CN": "打开控制页，用蓝牙连上机器。" },
   "fl.done.s2": { en: "Set up Wi-Fi there (Settings, then Wi-Fi).", "zh-TW": "在那裡設定 Wi-Fi（設定，再選 Wi-Fi）。", "zh-CN": "在那里设置 Wi-Fi（设置，再选 Wi-Fi）。" },
   "fl.done.s3": { en: "Only if your board differs from the defaults: set the SD card and LED pins on the Hardware setup tab of this page.", "zh-TW": "只有板子和預設不同時：到本頁的「硬體設定」分頁設定 SD 卡與 LED 腳位。", "zh-CN": "只有板子和默认不同时：到本页的“硬件设置”分页设置 SD 卡与 LED 引脚。" },
+  "fl.done.s4": { en: "From now on you do not need the cable: update from the control page (Settings, then Firmware update).", "zh-TW": "之後不用再接線：到控制頁的「設定」再選「韌體更新」就能更新。", "zh-CN": "之后不用再接线：到控制页的“设置”再选“固件更新”就能更新。" },
   "btn.openControl": { en: "Open the control page", "zh-TW": "打開控制頁", "zh-CN": "打开控制页" },
   "fl.fail.write": {
     en: "Writing failed: {msg}. The flash may hold a half-written image. Do not unplug: click “Connect and check the board” and write again. If the box still does not start, hold BOOT, tap RESET and try again.",
