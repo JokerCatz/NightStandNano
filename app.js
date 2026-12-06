@@ -731,6 +731,55 @@
         "ota.err.other_project": { en: "the image is another project", "zh-TW": "\u6620\u50CF\u662F\u5225\u7684\u5C08\u6848", "zh-CN": "\u6620\u50CF\u662F\u522B\u7684\u9879\u76EE" },
         "ota.err.larger_than_the_slot": { en: "the image does not fit the slot", "zh-TW": "\u6620\u50CF\u6BD4\u5206\u5340\u5927", "zh-CN": "\u6620\u50CF\u6BD4\u5206\u533A\u5927" },
         "ota.err.image_check_failed": { en: "the image failed its own check", "zh-TW": "\u6620\u50CF\u81EA\u8EAB\u6AA2\u67E5\u6C92\u901A\u904E", "zh-CN": "\u6620\u50CF\u81EA\u8EAB\u68C0\u67E5\u6CA1\u901A\u8FC7" },
+        "sch.d.mon": { en: "Mon", "zh-TW": "\u9031\u4E00", "zh-CN": "\u5468\u4E00" },
+        "sch.dd.mon": { en: "M", "zh-TW": "\u4E00", "zh-CN": "\u4E00" },
+        "sch.d.tue": { en: "Tue", "zh-TW": "\u9031\u4E8C", "zh-CN": "\u5468\u4E8C" },
+        "sch.dd.tue": { en: "Tu", "zh-TW": "\u4E8C", "zh-CN": "\u4E8C" },
+        "sch.d.wed": { en: "Wed", "zh-TW": "\u9031\u4E09", "zh-CN": "\u5468\u4E09" },
+        "sch.dd.wed": { en: "W", "zh-TW": "\u4E09", "zh-CN": "\u4E09" },
+        "sch.d.thu": { en: "Thu", "zh-TW": "\u9031\u56DB", "zh-CN": "\u5468\u56DB" },
+        "sch.dd.thu": { en: "Th", "zh-TW": "\u56DB", "zh-CN": "\u56DB" },
+        "sch.d.fri": { en: "Fri", "zh-TW": "\u9031\u4E94", "zh-CN": "\u5468\u4E94" },
+        "sch.dd.fri": { en: "F", "zh-TW": "\u4E94", "zh-CN": "\u4E94" },
+        "sch.d.sat": { en: "Sat", "zh-TW": "\u9031\u516D", "zh-CN": "\u5468\u516D" },
+        "sch.dd.sat": { en: "Sa", "zh-TW": "\u516D", "zh-CN": "\u516D" },
+        "sch.d.sun": { en: "Sun", "zh-TW": "\u9031\u65E5", "zh-CN": "\u5468\u65E5" },
+        "sch.dd.sun": { en: "Su", "zh-TW": "\u65E5", "zh-CN": "\u65E5" },
+        "sch.title": { en: "Scheduled sound", "zh-TW": "\u5B9A\u6642\u64AD\u653E", "zh-CN": "\u5B9A\u65F6\u64AD\u653E" },
+        "sch.master": { en: "Turn the schedule on", "zh-TW": "\u555F\u7528\u5B9A\u6642\u64AD\u653E", "zh-CN": "\u542F\u7528\u5B9A\u65F6\u64AD\u653E" },
+        "sch.about": { en: "Only white noise or a scene is played, and only once the clock is set. Whatever you play yourself always wins: 5 seconds after you stop, the scheduled sound comes back for the rest of the window. A run needs at least 5 minutes.", "zh-TW": "\u53EA\u6703\u64AD\u653E\u767D\u96DC\u8A0A\u6216\u5834\u666F\uFF0C\u8981\u5148\u6821\u597D\u6642\u9593\u624D\u6703\u52D5\u4F5C\u3002\u4F60\u81EA\u5DF1\u64AD\u653E\u7684\u6771\u897F\u6C38\u9060\u512A\u5148\uFF1A\u505C\u6B62\u5F8C 5 \u79D2\uFF0C\u6392\u7A0B\u7684\u8072\u97F3\u6703\u56DE\u4F86\u64AD\u5B8C\u5269\u4E0B\u7684\u6642\u6BB5\u3002\u6BCF\u6BB5\u81F3\u5C11 5 \u5206\u9418\u3002", "zh-CN": "\u53EA\u4F1A\u64AD\u653E\u767D\u566A\u97F3\u6216\u573A\u666F\uFF0C\u8981\u5148\u6821\u597D\u65F6\u95F4\u624D\u4F1A\u52A8\u4F5C\u3002\u4F60\u81EA\u5DF1\u64AD\u653E\u7684\u4E1C\u897F\u6C38\u8FDC\u4F18\u5148\uFF1A\u505C\u6B62\u540E 5 \u79D2\uFF0C\u6392\u7A0B\u7684\u58F0\u97F3\u4F1A\u56DE\u6765\u64AD\u5B8C\u5269\u4E0B\u7684\u65F6\u6BB5\u3002\u6BCF\u6BB5\u81F3\u5C11 5 \u5206\u949F\u3002" },
+        "sch.noclock": { en: "The clock is not set, so the schedule is paused. Connect the box to Wi-Fi, or open this page from a phone to set the time.", "zh-TW": "\u6642\u9418\u9084\u6C92\u6821\u6642\uFF0C\u6392\u7A0B\u66AB\u505C\u3002\u8ACB\u8B93\u76D2\u5B50\u9023\u4E0A Wi-Fi\uFF0C\u6216\u7528\u624B\u6A5F\u958B\u9019\u500B\u9801\u9762\u6821\u6642\u3002", "zh-CN": "\u65F6\u949F\u8FD8\u6CA1\u6821\u65F6\uFF0C\u6392\u7A0B\u6682\u505C\u3002\u8BF7\u8BA9\u76D2\u5B50\u8FDE\u4E0A Wi-Fi\uFF0C\u6216\u7528\u624B\u673A\u6253\u5F00\u8FD9\u4E2A\u9875\u9762\u6821\u65F6\u3002" },
+        "sch.tz": { en: "Time zone {tz}", "zh-TW": "\u6642\u5340 {tz}", "zh-CN": "\u65F6\u533A {tz}" },
+        "sch.off": { en: "schedule off", "zh-TW": "\u6392\u7A0B\u5DF2\u95DC\u9589", "zh-CN": "\u6392\u7A0B\u5DF2\u5173\u95ED" },
+        "sch.playing": { en: "segment {n} is playing", "zh-TW": "\u7B2C {n} \u6BB5\u64AD\u653E\u4E2D", "zh-CN": "\u7B2C {n} \u6BB5\u64AD\u653E\u4E2D" },
+        "sch.waiting": { en: "segment {n} is due, waiting for you to stop what is playing", "zh-TW": "\u7B2C {n} \u6BB5\u6642\u9593\u5230\u4E86\uFF0C\u7B49\u4F60\u505C\u6B62\u76EE\u524D\u64AD\u653E\u7684\u6771\u897F", "zh-CN": "\u7B2C {n} \u6BB5\u65F6\u95F4\u5230\u4E86\uFF0C\u7B49\u4F60\u505C\u6B62\u5F53\u524D\u64AD\u653E\u7684\u4E1C\u897F" },
+        "sch.next": { en: "next start {t}", "zh-TW": "\u4E0B\u4E00\u6B21 {t}", "zh-CN": "\u4E0B\u4E00\u6B21 {t}" },
+        "sch.nonext": { en: "no start ahead", "zh-TW": "\u63A5\u4E0B\u4F86\u6C92\u6709\u6392\u7A0B", "zh-CN": "\u63A5\u4E0B\u6765\u6CA1\u6709\u6392\u7A0B" },
+        "sch.seg": { en: "Segment {n}", "zh-TW": "\u7B2C {n} \u6BB5", "zh-CN": "\u7B2C {n} \u6BB5" },
+        "sch.days": { en: "Days of the week", "zh-TW": "\u661F\u671F", "zh-CN": "\u661F\u671F" },
+        "sch.start": { en: "Start", "zh-TW": "\u958B\u59CB", "zh-CN": "\u5F00\u59CB" },
+        "sch.end": { en: "End", "zh-TW": "\u7D50\u675F", "zh-CN": "\u7ED3\u675F" },
+        "sch.src": { en: "Sound", "zh-TW": "\u8072\u97F3", "zh-CN": "\u58F0\u97F3" },
+        "sch.src.last": { en: "The last one used", "zh-TW": "\u4E0A\u6B21\u4F7F\u7528\u7684", "zh-CN": "\u4E0A\u6B21\u4F7F\u7528\u7684" },
+        "sch.vol": { en: "Volume", "zh-TW": "\u97F3\u91CF", "zh-CN": "\u97F3\u91CF" },
+        "sch.keep": { en: "keep the current volume", "zh-TW": "\u7DAD\u6301\u76EE\u524D\u97F3\u91CF", "zh-CN": "\u4FDD\u6301\u5F53\u524D\u97F3\u91CF" },
+        "sch.err.days": { en: "Tick at least one day.", "zh-TW": "\u81F3\u5C11\u52FE\u4E00\u5929\u3002", "zh-CN": "\u81F3\u5C11\u52FE\u4E00\u5929\u3002" },
+        "sch.err.length": { en: "From start to end must be at least 5 minutes.", "zh-TW": "\u5F9E\u958B\u59CB\u5230\u7D50\u675F\u81F3\u5C11\u8981 5 \u5206\u9418\u3002", "zh-CN": "\u4ECE\u5F00\u59CB\u5230\u7ED3\u675F\u81F3\u5C11\u8981 5 \u5206\u949F\u3002" },
+        "sch.err.refused": { en: "The box did not accept this segment.", "zh-TW": "\u76D2\u5B50\u6C92\u6709\u63A5\u53D7\u9019\u4E00\u6BB5\u3002", "zh-CN": "\u76D2\u5B50\u6CA1\u6709\u63A5\u53D7\u8FD9\u4E00\u6BB5\u3002" },
+        "sch.ex.title": { en: "Excluded dates and times", "zh-TW": "\u6392\u9664\u7684\u65E5\u671F\u8207\u6642\u9593", "zh-CN": "\u6392\u9664\u7684\u65E5\u671F\u4E0E\u65F6\u95F4" },
+        "sch.ex.about": { en: "Nothing is played inside these ranges. The times default to 00:00 and 23:59, which is the whole day.", "zh-TW": "\u9019\u4E9B\u7BC4\u570D\u5167\u4E0D\u6703\u64AD\u653E\u3002\u6642\u9593\u9810\u8A2D\u5F9E 00:00 \u5230 23:59\uFF0C\u4E5F\u5C31\u662F\u6574\u5929\u3002", "zh-CN": "\u8FD9\u4E9B\u8303\u56F4\u5185\u4E0D\u4F1A\u64AD\u653E\u3002\u65F6\u95F4\u9ED8\u8BA4\u4ECE 00:00 \u5230 23:59\uFF0C\u4E5F\u5C31\u662F\u6574\u5929\u3002" },
+        "sch.ex.from": { en: "From", "zh-TW": "\u5F9E", "zh-CN": "\u4ECE" },
+        "sch.ex.to": { en: "To", "zh-TW": "\u5230", "zh-CN": "\u5230" },
+        "sch.ex.add": { en: "Add range", "zh-TW": "\u52A0\u5165\u6392\u9664", "zh-CN": "\u52A0\u5165\u6392\u9664" },
+        "sch.ex.del": { en: "Remove", "zh-TW": "\u79FB\u9664", "zh-CN": "\u79FB\u9664" },
+        "sch.ex.none": { en: "No excluded ranges", "zh-TW": "\u6C92\u6709\u6392\u9664\u7684\u7BC4\u570D", "zh-CN": "\u6CA1\u6709\u6392\u9664\u7684\u8303\u56F4" },
+        "sch.ex.needdate": { en: "Pick the first date.", "zh-TW": "\u8ACB\u5148\u9078\u7B2C\u4E00\u5929\u7684\u65E5\u671F\u3002", "zh-CN": "\u8BF7\u5148\u9009\u7B2C\u4E00\u5929\u7684\u65E5\u671F\u3002" },
+        "sch.ex.refused": { en: "Not added: the list is full (10), or the first moment is after the last.", "zh-TW": "\u6C92\u6709\u52A0\u5165\uFF1A\u6E05\u55AE\u5DF2\u6EFF\uFF0810 \u7D44\uFF09\uFF0C\u6216\u958B\u59CB\u665A\u65BC\u7D50\u675F\u3002", "zh-CN": "\u6CA1\u6709\u52A0\u5165\uFF1A\u5217\u8868\u5DF2\u6EE1\uFF0810 \u7EC4\uFF09\uFF0C\u6216\u5F00\u59CB\u665A\u4E8E\u7ED3\u675F\u3002" },
+        "sch.skip": { en: "Skip today", "zh-TW": "\u8DF3\u904E\u4ECA\u5929", "zh-CN": "\u8DF3\u8FC7\u4ECA\u5929" },
+        "sch.ent.off": { en: "Off", "zh-TW": "\u95DC\u9589", "zh-CN": "\u5173\u95ED" },
+        "sch.ent.noclock": { en: "Waiting for the clock", "zh-TW": "\u7B49\u5F85\u6821\u6642", "zh-CN": "\u7B49\u5F85\u6821\u65F6" },
+        "sch.ent.next": { en: "Next {t}", "zh-TW": "\u4E0B\u4E00\u6B21 {t}", "zh-CN": "\u4E0B\u4E00\u6B21 {t}" },
+        "sch.ent.none": { en: "On, nothing ahead", "zh-TW": "\u5DF2\u555F\u7528\uFF0C\u63A5\u4E0B\u4F86\u6C92\u6709\u6392\u7A0B", "zh-CN": "\u5DF2\u542F\u7528\uFF0C\u63A5\u4E0B\u6765\u6CA1\u6709\u6392\u7A0B" },
         "set.diag": { en: "Diagnostics", "zh-TW": "\u8A3A\u65B7", "zh-CN": "\u8BCA\u65AD" },
         "set.problem": { en: "Needs attention", "zh-TW": "\u9700\u8981\u6CE8\u610F", "zh-CN": "\u9700\u8981\u6CE8\u610F" },
         "ent.output": { en: "Volume limit {n}", "zh-TW": "\u97F3\u91CF\u4E0A\u9650 {n}", "zh-CN": "\u97F3\u91CF\u4E0A\u9650 {n}" },
@@ -914,8 +963,8 @@
       return v && typeof v === "object" && "t" in v ? t(v.t, v.p) : String(v);
     });
   }
-  function paramsOf(el4) {
-    const p = el4.getAttribute("data-i18n-p");
+  function paramsOf(el5) {
+    const p = el5.getAttribute("data-i18n-p");
     if (!p) return void 0;
     try {
       return JSON.parse(p);
@@ -930,8 +979,8 @@
       doc.documentElement.lang = lang;
       doc.title = t("app.title");
     }
-    for (const el4 of root.querySelectorAll("[data-i18n]")) el4.textContent = t(el4.getAttribute("data-i18n"), paramsOf(el4));
-    for (const [from, to] of ATTRS) for (const el4 of root.querySelectorAll("[" + from + "]")) el4.setAttribute(to, t(el4.getAttribute(from), paramsOf(el4)));
+    for (const el5 of root.querySelectorAll("[data-i18n]")) el5.textContent = t(el5.getAttribute("data-i18n"), paramsOf(el5));
+    for (const [from, to] of ATTRS) for (const el5 of root.querySelectorAll("[" + from + "]")) el5.setAttribute(to, t(el5.getAttribute(from), paramsOf(el5)));
   }
   function setT(node, key, params) {
     node.setAttribute("data-i18n", key);
@@ -1196,26 +1245,26 @@
   function mount(o) {
     const I2 = I18N, setT4 = I2.setT, setRaw4 = I2.setRaw, t6 = I2.t;
     const { box, send: send2, sendUntil: sendUntil2, getState, isOn, tabOpen } = o;
-    const el4 = (tag, cls, text) => {
+    const el5 = (tag, cls, text) => {
       const e = document.createElement(tag);
       if (cls) e.className = cls;
       if (text !== void 0) e.textContent = text;
       return e;
     };
     const elT2 = (tag, cls, key, params) => {
-      const e = el4(tag, cls);
+      const e = el5(tag, cls);
       setT4(e, key, params);
       return e;
     };
-    const S = { info: null, scan: { busy: false, aps: null, msg: null }, msg: null, joining: false, tok: 0, lastWifi: void 0 };
-    let timer3 = 0, refreshing = null;
-    const head = el4("div", "cstate"), facts = el4("div", "ckv");
-    const scanRow = el4("div", "row"), scanBtn = elT2("button", "ctl", "wifi.scan.btn"), scanMsg = el4("span", "mut grow");
+    const S2 = { info: null, scan: { busy: false, aps: null, msg: null }, msg: null, joining: false, tok: 0, lastWifi: void 0 };
+    let timer4 = 0, refreshing = null;
+    const head = el5("div", "cstate"), facts = el5("div", "ckv");
+    const scanRow = el5("div", "row"), scanBtn = elT2("button", "ctl", "wifi.scan.btn"), scanMsg = el5("span", "mut grow");
     scanMsg.setAttribute("role", "status");
     scanRow.append(scanBtn, scanMsg);
-    const scanList = el4("ul", "wscan");
+    const scanList = el5("ul", "wscan");
     scanList.hidden = true;
-    const nameIn = el4("input", "ctl"), pwIn = el4("input", "ctl"), pwBtn = elT2("button", "ctl", "wifi.pw.show");
+    const nameIn = el5("input", "ctl"), pwIn = el5("input", "ctl"), pwBtn = elT2("button", "ctl", "wifi.pw.show");
     nameIn.type = "text";
     nameIn.autocomplete = "off";
     nameIn.spellcheck = false;
@@ -1230,37 +1279,37 @@
     pwIn.placeholder = t6("wifi.pw.ph");
     pwBtn.setAttribute("aria-pressed", "false");
     const lab = (key, ...kids) => {
-      const l = el4("label", "wlab");
+      const l = el5("label", "wlab");
       l.append(elT2("span", "mut", key), ...kids);
       return l;
     };
-    const pwRow = el4("div", "wpw");
+    const pwRow = el5("div", "wpw");
     pwRow.append(pwIn, pwBtn);
     const note = elT2("div", "mut cnote", "wifi.insecure");
     const limits = elT2("div", "mut cnote help", "wifi.limits");
     const joinBtn = elT2("button", "ctl primary", "wifi.join"), forgetBtn = elT2("button", "ctl", "wifi.forget");
-    const act = el4("div", "row");
+    const act = el5("div", "row");
     act.style.marginTop = ".7rem";
     act.append(joinBtn, forgetBtn);
-    const msgEl = el4("div", "cmsg");
+    const msgEl = el5("div", "cmsg");
     msgEl.setAttribute("role", "status");
     box.textContent = "";
     box.append(head, facts, scanRow, scanList, lab("wifi.name.label", nameIn), lab("wifi.pw.label", pwRow), note, limits, act, msgEl);
     scanRow.style.marginTop = ".8rem";
     function setMsg(key, params, kind) {
-      S.msg = key ? { key, params, kind } : null;
+      S2.msg = key ? { key, params, kind } : null;
       msgEl.className = "cmsg" + (kind ? " " + kind : "");
       if (key) setT4(msgEl, key, params);
       else setRaw4(msgEl, "");
     }
     const bars = (level) => {
-      const s = el4("span", "sig");
+      const s = el5("span", "sig");
       s.setAttribute("aria-hidden", "true");
-      for (let i = 1; i <= 4; i++) s.append(el4("i", i <= level ? "on" : ""));
+      for (let i = 1; i <= 4; i++) s.append(el5("i", i <= level ? "on" : ""));
       return s;
     };
-    function render4() {
-      const on2 = isOn(), p = S.info;
+    function render5() {
+      const on2 = isOn(), p = S2.info;
       facts.textContent = "";
       head.className = "cstate";
       if (!p) setT4(head, on2 ? "wifi.reading" : "card.wait");
@@ -1271,7 +1320,7 @@
         if (/wrong|not found/i.test(p.state)) head.classList.add("bad");
         const row2 = (key, fill) => {
           facts.append(elT2("span", "", key));
-          const v = el4("span");
+          const v = el5("span");
           fill(v);
           facts.append(v);
         };
@@ -1279,36 +1328,36 @@
         if (p.state === "connected" && p.rssi !== null) row2("wifi.k.signal", (v) => {
           const lv = sigLevel(p.rssi);
           v.append(bars(lv));
-          const w = el4("span");
+          const w = el5("span");
           setT4(w, "wifi.sig.fmt", { q: { t: "wifi.sig." + lv }, rssi: p.rssi });
           v.append(w);
         });
         if (p.state === "connected" && p.ip && p.ip !== "0.0.0.0") row2("wifi.k.ip", (v) => setRaw4(v, p.ip));
         if (p.src !== "none") row2("wifi.k.src", (v) => setT4(v, "wifi.src." + p.src));
       }
-      scanBtn.disabled = !on2 || S.scan.busy;
-      setT4(scanBtn, S.scan.busy ? "wifi.scan.busyBtn" : "wifi.scan.btn");
-      joinBtn.disabled = !on2 || S.joining;
-      forgetBtn.disabled = !on2 || S.joining || !!p && p.src === "none";
+      scanBtn.disabled = !on2 || S2.scan.busy;
+      setT4(scanBtn, S2.scan.busy ? "wifi.scan.busyBtn" : "wifi.scan.btn");
+      joinBtn.disabled = !on2 || S2.joining;
+      forgetBtn.disabled = !on2 || S2.joining || !!p && p.src === "none";
       pwBtn.disabled = false;
       for (const e of [nameIn, pwIn]) e.disabled = !on2;
     }
     function renderScan() {
-      const sc = S.scan;
+      const sc = S2.scan;
       if (sc.busy) setT4(scanMsg, "wifi.scan.running");
       else if (sc.msg) setT4(scanMsg, sc.msg.key, sc.msg.params);
       else setRaw4(scanMsg, "");
       scanList.hidden = !(sc.aps && sc.aps.length);
       scanList.textContent = "";
       for (const ap of sc.aps || []) {
-        const li = el4("li");
+        const li = el5("li");
         li.tabIndex = 0;
         li.className = "wap";
-        const nm = el4("span", "nm");
+        const nm = el5("span", "nm");
         nm.textContent = ap.ssid || "\xA0";
         li.append(bars(sigLevel(ap.rssi)), nm);
         if (ap.secured) {
-          const k2 = el4("span", "lock", "\u{1F512}");
+          const k2 = el5("span", "lock", "\u{1F512}");
           k2.setAttribute("role", "img");
           k2.setAttribute("data-i18n-aria", "wifi.scan.secured");
           k2.setAttribute("aria-label", t6("wifi.scan.secured"));
@@ -1322,7 +1371,7 @@
         };
         scanList.append(li);
       }
-      render4();
+      render5();
     }
     function refresh() {
       if (refreshing) return refreshing;
@@ -1330,48 +1379,48 @@
         try {
           if (!isOn()) return;
           const p = parseWifi(await send2("wifi"));
-          if (p) S.info = p;
+          if (p) S2.info = p;
         } finally {
           refreshing = null;
-          render4();
+          render5();
         }
       })();
       return refreshing;
     }
     const load = () => refresh();
     async function scan() {
-      if (S.scan.busy || !isOn()) return;
-      S.scan.busy = true;
-      S.scan.msg = null;
+      if (S2.scan.busy || !isOn()) return;
+      S2.scan.busy = true;
+      S2.scan.msg = null;
       o.onBusy(true);
       renderScan();
       let r = [];
       try {
         r = await sendUntil2("wifi scan", /^wifi scan:/, 1e4);
       } finally {
-        S.scan.busy = false;
+        S2.scan.busy = false;
         o.onBusy(false);
       }
       const p = parseScan(r);
       if (p.status === "found") {
-        S.scan.aps = p.aps;
-        S.scan.msg = p.aps.length ? { key: "wifi.scan.found", params: { n: p.aps.length } } : { key: "wifi.scan.none" };
-      } else if (p.status === "busy") S.scan.msg = { key: "wifi.scan.isBusy" };
-      else if (p.status === "failed") S.scan.msg = { key: "wifi.scan.failed" };
-      else S.scan.msg = { key: "wifi.scan.noreply" };
+        S2.scan.aps = p.aps;
+        S2.scan.msg = p.aps.length ? { key: "wifi.scan.found", params: { n: p.aps.length } } : { key: "wifi.scan.none" };
+      } else if (p.status === "busy") S2.scan.msg = { key: "wifi.scan.isBusy" };
+      else if (p.status === "failed") S2.scan.msg = { key: "wifi.scan.failed" };
+      else S2.scan.msg = { key: "wifi.scan.noreply" };
       renderScan();
     }
     scanBtn.onclick = scan;
     async function join() {
-      if (S.joining || !isOn()) return;
+      if (S2.joining || !isOn()) return;
       const ssid = nameIn.value, pw = pwIn.value, bad = validate(ssid, pw);
       if (bad) {
         setMsg(bad.key, bad.params, "bad");
         return;
       }
-      S.joining = true;
-      render4();
-      const tok = ++S.tok;
+      S2.joining = true;
+      render5();
+      const tok = ++S2.tok;
       const reply = send2("wifi set " + ssid + "|" + pw);
       pwIn.value = "";
       hidePw();
@@ -1380,12 +1429,12 @@
       try {
         r = await reply;
       } finally {
-        S.joining = false;
+        S2.joining = false;
       }
       const line2 = r.find((l) => /^wifi set:/.test(l)) || "";
       let m;
       if (/^wifi set: ok/.test(line2)) {
-        render4();
+        render5();
         await watch(ssid, tok);
         return;
       }
@@ -1401,10 +1450,10 @@
       setMsg("wifi.set.trying", { s: 20 }, "");
       while (Date.now() - t0 < 2e4) {
         await sleep2(1e3);
-        if (tok !== S.tok || !isOn()) return;
+        if (tok !== S2.tok || !isOn()) return;
         await refresh();
-        const p = S.info, el0 = Date.now() - t0;
-        if (tok !== S.tok) return;
+        const p = S2.info, el0 = Date.now() - t0;
+        if (tok !== S2.tok) return;
         if (p && p.ssid === ssid) {
           if (p.state === "connecting") sawConnecting = true;
           if (p.state === "connected") {
@@ -1422,12 +1471,12 @@
         }
         setMsg("wifi.set.trying", { s: Math.max(0, 20 - Math.round(el0 / 1e3)) }, "");
       }
-      if (tok === S.tok) setMsg("wifi.set.timeout", null, "");
+      if (tok === S2.tok) setMsg("wifi.set.timeout", null, "");
     }
     async function forget() {
-      if (S.joining || !isOn()) return;
+      if (S2.joining || !isOn()) return;
       if (!globalThis.confirm(t6("wifi.forget.confirm"))) return;
-      S.tok++;
+      S2.tok++;
       const r = await send2("wifi forget");
       if (r.some((l) => /^wifi forget: ok/.test(l))) setMsg("wifi.forget.done", null, "good");
       else setMsg("wifi.forget.fail", null, "bad");
@@ -1454,31 +1503,31 @@
     };
     function onState(st2) {
       const w = st2 ? st2.wifi : void 0;
-      if (st2 && w !== S.lastWifi) {
-        const first2 = S.lastWifi === void 0;
-        S.lastWifi = w;
-        if (!first2 && isOn() && !S.scan.busy) refresh();
+      if (st2 && w !== S2.lastWifi) {
+        const first2 = S2.lastWifi === void 0;
+        S2.lastWifi = w;
+        if (!first2 && isOn() && !S2.scan.busy) refresh();
       }
-      render4();
+      render5();
     }
     function reset() {
-      S.info = null;
-      S.tok++;
-      S.joining = false;
-      S.lastWifi = void 0;
-      S.scan = { busy: false, aps: null, msg: null };
+      S2.info = null;
+      S2.tok++;
+      S2.joining = false;
+      S2.lastWifi = void 0;
+      S2.scan = { busy: false, aps: null, msg: null };
       o.onBusy(false);
       setMsg(null);
       renderScan();
     }
-    timer3 = setInterval(() => {
-      if (isOn() && tabOpen() && !document.hidden && !S.scan.busy && !S.joining) refresh();
+    timer4 = setInterval(() => {
+      if (isOn() && tabOpen() && !document.hidden && !S2.scan.busy && !S2.joining) refresh();
     }, 1e4);
-    render4();
+    render5();
     renderScan();
     return { load, onState, reset, rerender: () => {
-      render4();
-    }, info: () => S.info };
+      render5();
+    }, info: () => S2.info };
   }
   var sleep2, unesc, RE_WIFI, stateKey;
   var init_wifi = __esm({
@@ -2031,9 +2080,9 @@
       init_status();
       init_now();
       init_icons();
-      setAria = (el4, key) => {
-        el4.setAttribute("data-i18n-aria", key);
-        el4.setAttribute("aria-label", t2(key));
+      setAria = (el5, key) => {
+        el5.setAttribute("data-i18n-aria", key);
+        el5.setAttribute("aria-label", t2(key));
       };
     }
   });
@@ -3287,14 +3336,14 @@
       const d4 = typeof deps.dpr === "function" ? deps.dpr() : deps.dpr;
       return Math.min(Math.max(+d4 || 1, 1), 2);
     }, 1);
-    const read2 = (k2) => call(() => storage?.getItem(k2) ?? null, null);
+    const read3 = (k2) => call(() => storage?.getItem(k2) ?? null, null);
     const write2 = (k2, v) => call(() => {
       storage?.setItem(k2, v);
     }, void 0);
     const listeners2 = /* @__PURE__ */ new Set();
     let on2 = false;
-    let modeId = registry2.get(read2(KEY2.mode)) ? read2(KEY2.mode) : registry2.list()[0]?.id ?? null;
-    let themeName = read2(KEY2.theme);
+    let modeId = registry2.get(read3(KEY2.mode)) ? read3(KEY2.mode) : registry2.list()[0]?.id ?? null;
+    let themeName = read3(KEY2.theme);
     if (themeName !== "app" && !themeNamed(themeName)) themeName = "app";
     let appTheme = null;
     let container = null, canvas = null, ctx = null, pixels = null;
@@ -3320,7 +3369,7 @@
     function loadCfg(id) {
       let obj = null;
       try {
-        obj = JSON.parse(read2(KEY2.cfg(id)) ?? "null");
+        obj = JSON.parse(read3(KEY2.cfg(id)) ?? "null");
       } catch {
         obj = null;
       }
@@ -3537,19 +3586,19 @@
     return {
       // Puts the canvas (class viz-canvas; scaled up by CSS, pixelated) and the labels' canvas over it
       // (class viz-labels) into `el` and starts watching.
-      mount(el4) {
+      mount(el5) {
         if (container) unmount();
-        container = el4;
+        container = el5;
         canvas = doc.createElement("canvas");
         canvas.className = "viz-canvas";
         ctx = call(() => canvas.getContext("2d"), null);
-        el4.append(canvas);
+        el5.append(canvas);
         textCanvas = doc.createElement("canvas");
         textCanvas.className = "viz-labels";
         call(() => textCanvas.setAttribute("aria-hidden", "true"), void 0);
         const tctx = call(() => textCanvas.getContext("2d"), null);
         layer = tctx ? createLabelLayer({ canvas: textCanvas, ctx: tctx }) : null;
-        el4.append(textCanvas);
+        el5.append(textCanvas);
         size();
         doc.addEventListener?.("visibilitychange", onVisibility);
         update();
@@ -5636,7 +5685,7 @@
       const m = host.modes().find((x) => x.id === host.mode());
       return m ? t6(m.labelKey) : "";
     };
-    function build2() {
+    function build3() {
       const p = host.plugin();
       controls = [];
       presetSel = null;
@@ -5709,7 +5758,7 @@
     function sync() {
       setText(name, modeLabel());
       const p = host.plugin();
-      if ((p ? p.id : null) !== builtFor || !modeSel) build2();
+      if ((p ? p.id : null) !== builtFor || !modeSel) build3();
       else refresh();
     }
     I18N.onChange(() => {
@@ -6624,7 +6673,7 @@
     };
   }
   function createRb({ fetch, storage, setTimeout: setT4 = globalThis.setTimeout, clearTimeout: clearT = globalThis.clearTimeout } = {}) {
-    const read2 = (k2) => {
+    const read3 = (k2) => {
       try {
         return storage.getItem(k2) || "";
       } catch {
@@ -6637,7 +6686,7 @@
       } catch {
       }
     };
-    let last = read2(LAST_KEY);
+    let last = read3(LAST_KEY);
     if (!isHost(last)) last = "";
     let hosts = BUILTIN.slice();
     let discovered = false;
@@ -7942,7 +7991,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "73d96c39" : "dev";
+      BUILD = true ? "f4361a9b" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
@@ -8486,7 +8535,7 @@
     $("dConn").className = "dot" + (on2 ? " on" : rc ? " warn" : "");
     setT2($("connTxt"), app.castStarting && app.link !== "off" ? "conn.castStarting" : on2 ? "conn.on" : rc ? "conn.reconnecting" : "conn.off");
     setT2($("btnConnect"), on2 ? "btn.disconnect" : rc ? "btn.cancel" : "btn.connect");
-    for (const el4 of document.querySelectorAll(".ctl")) el4.disabled = !on2;
+    for (const el5 of document.querySelectorAll(".ctl")) el5.disabled = !on2;
     if (app.link === "off") {
       app.target.fill(0);
       app.state = null;
@@ -9030,6 +9079,7 @@
     const reply = (cmd) => {
       if (cmd === "ver") return ["ver 0.2.6 idf=v6.1 chip=esp32s31 built=874f52d83"];
       if (cmd === "ota" || cmd.startsWith("ota ")) return otaReply(cmd);
+      if (cmd === "sched" || cmd.startsWith("sched ")) return schedReply(cmd);
       if (cmd === "hw") return hwReply();
       if (cmd === "ratetest" || cmd.startsWith("ratetest ")) return rtReply(cmd);
       if (cmd === "dacmax" || cmd.startsWith("dacmax ")) {
@@ -9222,15 +9272,83 @@
     }, 33);
     connect();
   }
+  function schedReply(cmd) {
+    const q = new URLSearchParams(location.search), p2 = (n) => String(n).padStart(2, "0");
+    const t6 = cmd.split(/\s+/).slice(1), hm2 = (x) => /^([01]\d|2[0-3]):[0-5]\d$/.test(x), dt = (x) => /^\d{4}-\d\d-\d\d$/.test(x);
+    const len = (a, b) => {
+      const A = +a.slice(0, 2) * 60 + +a.slice(3), B = +b.slice(0, 2) * 60 + +b.slice(3);
+      return B > A ? B - A : B < A ? B + 1440 - A : 0;
+    };
+    const now = /* @__PURE__ */ new Date(), nowS = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+    const empty = { on: 0, days: "0000000", start: "00:00", end: "00:00", src: "last", vol: "keep" };
+    if (t6[0] === "on" || t6[0] === "off") {
+      schedF.on = t6[0] === "on";
+      return ["sched: " + t6[0]];
+    }
+    if (t6[0] === "set") {
+      const i = +t6[1] - 1;
+      if (!(i >= 0 && i < 5) || !/^[01]{7}$/.test(t6[2] || "") || !hm2(t6[3] || "") || !hm2(t6[4] || "") || !/^(last|noise:\w+|scene:\d+)$/.test(t6[5] || "")) return ["sched: refused bad value"];
+      if (!t6[2].includes("1") || len(t6[3], t6[4]) < 5) return ["sched: refused a segment needs a day and at least 5 minutes"];
+      schedF.segs[i] = { on: t6[7] === "off" ? 0 : 1, days: t6[2], start: t6[3], end: t6[4], src: t6[5], vol: t6[6] };
+      return ["sched: ok"];
+    }
+    if (t6[0] === "del") {
+      const i = +t6[1] - 1;
+      if (!(i >= 0 && i < 5)) return ["sched: refused no such segment"];
+      schedF.segs[i] = { ...empty };
+      return ["sched: ok"];
+    }
+    if (t6[0] === "skip") {
+      const d4 = nowS.slice(0, 10);
+      if (schedF.ex.length >= 10) return ["sched: refused the excluded list is full"];
+      schedF.ex.push({ from: d4 + " 00:00", to: d4 + " 23:59" });
+      return ["sched: ok"];
+    }
+    if (t6[0] === "ex" && t6[1] === "add") {
+      let k2 = 2;
+      const d1 = t6[k2++];
+      let t1 = "00:00";
+      if (t6[k2] && t6[k2].includes(":")) t1 = t6[k2++];
+      const d22 = t6[k2++];
+      let t22 = "23:59";
+      if (t6[k2] && t6[k2].includes(":")) t22 = t6[k2++];
+      if (!dt(d1 || "") || !dt(d22 || "") || !hm2(t1) || !hm2(t22) || d1 + t1 > d22 + t22 || schedF.ex.length >= 10) return ["sched: refused"];
+      schedF.ex.push({ from: d1 + " " + t1, to: d22 + " " + t22 });
+      schedF.ex.sort((a, b) => a.from < b.from ? -1 : 1);
+      return ["sched: ok"];
+    }
+    if (t6[0] === "ex" && t6[1] === "del") {
+      const n = schedF.ex.length;
+      schedF.ex = schedF.ex.filter((r) => r.from !== t6[2] + " " + (t6[3] || "00:00"));
+      return [n === schedF.ex.length ? "sched: refused no such range" : "sched: ok"];
+    }
+    if (t6.length) return ["sched: refused"];
+    const clock2 = q.get("sched") !== "noclock";
+    let next = "-";
+    if (clock2 && schedF.on) {
+      for (let d4 = 0; d4 < 8 && next === "-"; d4++) for (const g2 of schedF.segs) {
+        if (!g2.on) continue;
+        const day = new Date(now.getTime() + d4 * 864e5), wd = (day.getDay() + 6) % 7;
+        if (g2.days[wd] === "1") {
+          const c = `${day.getFullYear()}-${p2(day.getMonth() + 1)}-${p2(day.getDate())} ${g2.start}`;
+          if (c > nowS && (next === "-" || c < next)) next = c;
+        }
+      }
+    }
+    const out = [`sched on=${schedF.on ? 1 : 0} clock=${clock2 ? "ok" : "none"} tz=CST-8 now=${clock2 ? nowS : "-"} active=0 owner=0 next=${next}`];
+    schedF.segs.forEach((g2, i) => out.push(`sched seg ${i + 1} on=${g2.on} days=${g2.days} start=${g2.start} end=${g2.end} src=${g2.src} vol=${g2.vol}`));
+    for (const r of schedF.ex) out.push(`sched ex ${r.from} ${r.to}`);
+    return out;
+  }
   function otaJob() {
     const q = new URLSearchParams(location.search);
-    const el4 = (Date.now() - otaF.t0) / 1e3, total = 5119360;
+    const el5 = (Date.now() - otaF.t0) / 1e3, total = 5119360;
     if (!otaF.kind) return { phase: "idle", done: 0, total: 0, err: "_" };
     if (otaF.cancel) return { phase: "fail", done: 0, total, err: "cancelled" };
-    if (otaF.kind === "check") return el4 < 1.5 ? { phase: "check", done: 0, total: 0, err: "_" } : { phase: "idle", done: 0, total: 0, err: "_" };
-    if (el4 < 1) return { phase: "check", done: 0, total: 0, err: "_" };
-    if (el4 < 9) return { phase: "download", done: Math.round(total * (el4 - 1) / 8), total, err: "_" };
-    if (el4 < 10) return { phase: "verify", done: total, total, err: "_" };
+    if (otaF.kind === "check") return el5 < 1.5 ? { phase: "check", done: 0, total: 0, err: "_" } : { phase: "idle", done: 0, total: 0, err: "_" };
+    if (el5 < 1) return { phase: "check", done: 0, total: 0, err: "_" };
+    if (el5 < 9) return { phase: "download", done: Math.round(total * (el5 - 1) / 8), total, err: "_" };
+    if (el5 < 10) return { phase: "verify", done: total, total, err: "_" };
     return q.get("ota") === "fail" ? { phase: "fail", done: total, total, err: "hash_mismatch" } : { phase: "reboot", done: total, total, err: "_" };
   }
   function otaReply(cmd) {
@@ -9256,12 +9374,13 @@
     const pct = j.total ? Math.floor(j.done * 100 / j.total) : 0;
     return [`ota slot=ota_0 state=valid other=ota_1 other_ver=_ latest=${known2 ? otaF.latest : "_"} avail=${known2 && otaF.latest !== "0.2.6" ? 1 : 0} job=${j.phase} done=${j.done} total=${j.total} pct=${pct} kbps=${j.phase === "download" ? 640 : 0} err=${j.err}`];
   }
-  var otaF;
+  var schedF, otaF;
   var init_box = __esm({
     "src/js/demo/box.js"() {
       init_app();
       init_link();
       init_frame();
+      schedF = { on: false, segs: Array.from({ length: 5 }, () => ({ on: 0, days: "0000000", start: "00:00", end: "00:00", src: "last", vol: "keep" })), ex: [] };
       otaF = { t0: 0, kind: "", latest: "", cancel: false };
     }
   });
@@ -9358,7 +9477,7 @@
   }
   function mount2(o) {
     const { box, banner, send: send2, getState, isOn, tabOpen } = o;
-    const S = { card: null, test: null, testMsg: null, check: null, checkBusy: false, fmt: { phase: "idle", plan: null, code: "", deadline: 0, msg: null, result: null } };
+    const S2 = { card: null, test: null, testMsg: null, check: null, checkBusy: false, fmt: { phase: "idle", plan: null, code: "", deadline: 0, msg: null, result: null } };
     let loading = null, lastCard = null, lastCc = null, testTimer = 0, fmtTimer = 0, cdTimer = 0, polling = false, fmtPolling = false, fmtBusy = false, fmtSig = "";
     const factsEl = el3("div", "cfacts"), checkEl = el3("div"), testEl = el3("div"), fmtEl = el3("div");
     box.textContent = "";
@@ -9371,7 +9490,7 @@
       const st2 = getState();
       if (st2 && st2.card) return st2.card;
       if (!st2 && !isOn()) return "";
-      return S.card ? { mounted: "ok", unreadable: "bad", none: "none" }[S.card.state] || "" : "";
+      return S2.card ? { mounted: "ok", unreadable: "bad", none: "none" }[S2.card.state] || "" : "";
     }
     function renderBanner() {
       const st2 = getState(), k2 = st2 && st2.card;
@@ -9382,8 +9501,8 @@
     }
     function renderCheck() {
       checkEl.textContent = "";
-      if (kind() !== "ok" || !S.check) return;
-      const C = S.check;
+      if (kind() !== "ok" || !S2.check) return;
+      const C = S2.check;
       checkEl.append(elT("h4", "", "card.cc.title"));
       if (C.state === "running") checkEl.append(elT("div", "mut", "card.cc.running"));
       else if (C.state === "none") checkEl.append(elT("div", "mut", "card.checking"));
@@ -9400,17 +9519,17 @@
       }
       const b = elT("button", "", "card.cc.run");
       b.type = "button";
-      b.disabled = S.checkBusy || !isOn() || C.state === "running";
+      b.disabled = S2.checkBusy || !isOn() || C.state === "running";
       b.onclick = async () => {
-        S.checkBusy = true;
+        S2.checkBusy = true;
         renderCheck();
         try {
           await send2("cardcheck run");
           await new Promise((r) => setTimeout(r, 1500));
           const c = parseCheck(await send2("cardcheck"));
-          if (c) S.check = c;
+          if (c) S2.check = c;
         } finally {
-          S.checkBusy = false;
+          S2.checkBusy = false;
           renderAll();
         }
       };
@@ -9419,7 +9538,7 @@
       checkEl.append(row2);
     }
     function renderFacts() {
-      const k2 = kind(), c = S.card;
+      const k2 = kind(), c = S2.card;
       factsEl.textContent = "";
       if (!isOn() && !getState()) {
         factsEl.append(elT("div", "mut", "card.wait"));
@@ -9456,7 +9575,7 @@
     function renderTest() {
       testEl.textContent = "";
       if (kind() !== "ok") return;
-      const T = S.test, running = !!(T && T.running);
+      const T = S2.test, running = !!(T && T.running);
       testEl.append(elT("div", "csub", "card.test.title"));
       const row2 = el3("div", "row");
       for (const kd of ["raw", "file"]) {
@@ -9487,8 +9606,8 @@
         p.append(r2);
         testEl.append(p);
       }
-      if (S.testMsg) {
-        const m = elT("div", "cmsg" + (S.testMsg.bad ? " bad" : ""), S.testMsg.key, S.testMsg.params);
+      if (S2.testMsg) {
+        const m = elT("div", "cmsg" + (S2.testMsg.bad ? " bad" : ""), S2.testMsg.key, S2.testMsg.params);
         m.setAttribute("role", "status");
         testEl.append(m);
       }
@@ -9559,20 +9678,20 @@
       testEl.append(res);
     }
     async function startTest(kd) {
-      S.testMsg = null;
+      S2.testMsg = null;
       const r = await send2("cardtest " + kd);
       const line2 = r.find((l) => /^cardtest:/.test(l)) || "";
       let m;
-      if (/^cardtest: started/.test(line2)) S.test = Object.assign(S.test || parseTest([]), { running: true, kind: kd, pct: 0, fail: null });
-      else if (m = /^cardtest: refused\s*(.*)$/.exec(line2)) S.testMsg = { key: "card.test.refused", params: { why: reasonP(m[1].trim() || "?") }, bad: true };
-      else S.testMsg = { key: "card.test.noreply", bad: true };
+      if (/^cardtest: started/.test(line2)) S2.test = Object.assign(S2.test || parseTest([]), { running: true, kind: kd, pct: 0, fail: null });
+      else if (m = /^cardtest: refused\s*(.*)$/.exec(line2)) S2.testMsg = { key: "card.test.refused", params: { why: reasonP(m[1].trim() || "?") }, bad: true };
+      else S2.testMsg = { key: "card.test.noreply", bad: true };
       renderTest();
       schedule2();
-      if (S.test && S.test.running) pollTest();
+      if (S2.test && S2.test.running) pollTest();
     }
     async function cancelTest() {
       const r = await send2("cardtest cancel");
-      S.testMsg = r.some((l) => /cancelled/.test(l)) ? { key: "card.test.cancelled" } : null;
+      S2.testMsg = r.some((l) => /cancelled/.test(l)) ? { key: "card.test.cancelled" } : null;
       await pollTest();
     }
     async function pollTest() {
@@ -9581,7 +9700,7 @@
       try {
         const p = parseTest(await send2("cardtest"));
         if (p.seen) {
-          S.test = p;
+          S2.test = p;
         }
       } finally {
         polling = false;
@@ -9590,7 +9709,7 @@
       schedule2();
     }
     function schedule2() {
-      const want = isOn() && !document.hidden && tabOpen() && S.test && S.test.running;
+      const want = isOn() && !document.hidden && tabOpen() && S2.test && S2.test.running;
       if (want && !testTimer) testTimer = setInterval(() => {
         if (!isOn() || document.hidden || !tabOpen()) {
           schedule2();
@@ -9602,14 +9721,14 @@
         clearInterval(testTimer);
         testTimer = 0;
       }
-      const fwant = isOn() && S.fmt.phase === "running";
+      const fwant = isOn() && S2.fmt.phase === "running";
       if (fwant && !fmtTimer) fmtTimer = setInterval(pollFmt, 1e3);
       else if (!fwant && fmtTimer) {
         clearInterval(fmtTimer);
         fmtTimer = 0;
       }
     }
-    const F10 = S.fmt;
+    const F10 = S2.fmt;
     function fmtVisible() {
       return kind() === "bad" || F10.phase === "running" || F10.phase === "result";
     }
@@ -9817,15 +9936,15 @@
         try {
           if (!isOn()) return;
           const c = parseCard(await send2("card"));
-          if (c) S.card = c;
+          if (c) S2.card = c;
           lastCard = (getState() || {}).card || lastCard;
-          if (S.card && S.card.state === "mounted") {
+          if (S2.card && S2.card.state === "mounted") {
             const p = parseTest(await send2("cardtest"));
-            if (p.seen) S.test = p;
+            if (p.seen) S2.test = p;
             const c2 = parseCheck(await send2("cardcheck"));
-            if (c2) S.check = c2;
+            if (c2) S2.check = c2;
           }
-          if (F10.phase === "running" || S.card && (S.card.state === "unreadable" || S.card.fmt === "running")) {
+          if (F10.phase === "running" || S2.card && (S2.card.state === "unreadable" || S2.card.fmt === "running")) {
             const r = await send2("cardfmt status");
             const m = /^cardfmt state (\w+)/.exec(r.find((l) => /^cardfmt state\b/.test(l)) || "");
             if (m && m[1] === "running" && F10.phase !== "running") setPhase("running");
@@ -9854,10 +9973,10 @@
     function reset() {
       lastCard = null;
       lastCc = null;
-      S.card = null;
-      S.test = null;
-      S.testMsg = null;
-      S.check = null;
+      S2.card = null;
+      S2.test = null;
+      S2.testMsg = null;
+      S2.check = null;
       clearInterval(cdTimer);
       cdTimer = 0;
       Object.assign(F10, { phase: "idle", plan: null, code: "", msg: null, result: null });
@@ -9868,7 +9987,7 @@
       else schedule2();
     });
     renderAll();
-    return { onState, load, reset, rerender: renderAll, info: () => S.card };
+    return { onState, load, reset, rerender: renderAll, info: () => S2.card };
   }
 
   // src/js/pages/device.js
@@ -9919,32 +10038,32 @@
   function mount3(o) {
     const I2 = I18N, setT4 = I2.setT, setRaw4 = I2.setRaw;
     const { box, send: send2, isOn, tabOpen } = o;
-    const el4 = (tag, cls, text) => {
+    const el5 = (tag, cls, text) => {
       const e = document.createElement(tag);
       if (cls) e.className = cls;
       if (text !== void 0) e.textContent = text;
       return e;
     };
     const elT2 = (tag, cls, key, params) => {
-      const e = el4(tag, cls);
+      const e = el5(tag, cls);
       setT4(e, key, params);
       return e;
     };
-    let T = null, at = 0, syncing = null, busy4 = false, msg2 = null;
-    const clockV = el4("span"), srcV = el4("span"), zoneV = el4("span");
-    const kv4 = el4("div", "ckv");
+    let T = null, at = 0, syncing = null, busy5 = false, msg2 = null;
+    const clockV = el5("span"), srcV = el5("span"), zoneV = el5("span");
+    const kv4 = el5("div", "ckv");
     kv4.append(elT2("span", "", "time.k.now"), clockV, elT2("span", "", "time.k.src"), srcV, elT2("span", "", "time.k.zone"), zoneV);
     const noClock = elT2("div", "mut cnote", "time.none.note");
     noClock.hidden = true;
     const syncBtn = elT2("button", "ctl", "time.sync");
-    const chk = el4("input", "ctl");
+    const chk = el5("input", "ctl");
     chk.type = "checkbox";
     chk.checked = autoOn();
-    const chkLab = el4("label", "rchk");
+    const chkLab = el5("label", "rchk");
     chkLab.append(chk, elT2("span", "", "time.auto"));
-    const msgEl = el4("div", "cmsg");
+    const msgEl = el5("div", "cmsg");
     msgEl.setAttribute("role", "status");
-    const row2 = el4("div", "row");
+    const row2 = el5("div", "row");
     row2.style.marginTop = ".6rem";
     row2.append(syncBtn);
     box.textContent = "";
@@ -9955,9 +10074,9 @@
       if (key) setT4(msgEl, key, params);
       else setRaw4(msgEl, "");
     }
-    function render4() {
+    function render5() {
       const on2 = isOn();
-      syncBtn.disabled = !on2 || busy4;
+      syncBtn.disabled = !on2 || busy5;
       if (!T) {
         setRaw4(clockV, "\u2014");
         setRaw4(srcV, "\u2014");
@@ -9978,14 +10097,14 @@
       setRaw4(clockV, fmtLocal(T.unix + Math.floor((performance.now() - at) / 1e3), T.offsetMin));
     }
     setInterval(tick, 1e3);
-    async function read2() {
+    async function read3() {
       if (!isOn()) return null;
       const p = parseTime(await send2("time"));
       if (p) {
         T = p;
         at = performance.now();
       }
-      render4();
+      render5();
       return p;
     }
     const nowSec = () => Math.floor(Date.now() / 1e3);
@@ -9993,7 +10112,7 @@
       if (syncing) return syncing;
       syncing = (async () => {
         try {
-          const p = await read2();
+          const p = await read3();
           if (!p) return;
           const mine = tzString(), auto = chk.checked;
           if (p.src === "none" || p.src === "client") {
@@ -10003,7 +10122,7 @@
             const r = await send2("time tz " + mine);
             if (!r.some((l) => /^time tz: ok/.test(l))) o.log("time tz: " + (r[0] || "no reply"));
           } else return;
-          await read2();
+          await read3();
         } finally {
           syncing = null;
         }
@@ -10011,9 +10130,9 @@
       return syncing;
     }
     async function syncNow() {
-      if (busy4 || !isOn()) return;
-      busy4 = true;
-      render4();
+      if (busy5 || !isOn()) return;
+      busy5 = true;
+      render5();
       setMsg(null);
       try {
         const r = await send2("time set " + nowSec() + (chk.checked ? " " + tzString() : ""));
@@ -10022,10 +10141,10 @@
         else if (/^time set: zone only/.test(line2)) setMsg("time.res.zone", null, "good");
         else if (m) setMsg("time.res.refused", { why: m[1] || "?" }, "bad");
         else setMsg("time.res.noreply", null, "bad");
-        await read2();
+        await read3();
       } finally {
-        busy4 = false;
-        render4();
+        busy5 = false;
+        render5();
       }
     }
     syncBtn.onclick = syncNow;
@@ -10038,19 +10157,19 @@
     };
     function reset() {
       T = null;
-      busy4 = false;
+      busy5 = false;
       setMsg(null);
-      render4();
+      render5();
     }
     setInterval(() => {
-      if (isOn() && tabOpen() && !document.hidden && !syncing && !busy4) read2();
+      if (isOn() && tabOpen() && !document.hidden && !syncing && !busy5) read3();
     }, 3e4);
-    render4();
+    render5();
     return {
       sync,
-      load: read2,
+      load: read3,
       reset,
-      rerender: render4,
+      rerender: render5,
       info: () => T,
       clock: () => !T || T.src === "none" ? null : fmtLocal(T.unix + Math.floor((performance.now() - at) / 1e3), T.offsetMin)
     };
@@ -10299,6 +10418,296 @@
     render2();
   }
 
+  // src/js/pages/schedule.js
+  init_app();
+  init_link();
+  init_i18n();
+
+  // src/js/lib/sched.js
+  var SEGS = 5;
+  var MIN_RUN = 5;
+  function parseSched(lines) {
+    let h = null;
+    const segs = [], ex = [];
+    for (const l of lines || []) {
+      let m;
+      if (!h && (m = /^sched on=(\d) clock=(\w+) tz=(\S*) now=(\d{4}-\d\d-\d\d \d\d:\d\d|-) active=(\d+) owner=(\d) next=(\d{4}-\d\d-\d\d \d\d:\d\d|-)\s*$/.exec(l)))
+        h = { on: m[1] === "1", clock: m[2] === "ok", tz: m[3], now: m[4] === "-" ? "" : m[4], active: +m[5], owner: m[6] === "1", next: m[7] === "-" ? "" : m[7] };
+      else if (m = /^sched seg (\d+) on=(\d) days=([01]{7}) start=(\d\d:\d\d) end=(\d\d:\d\d) src=(\S+) vol=(\d+|keep)\s*$/.exec(l))
+        segs[+m[1] - 1] = { on: m[2] === "1", days: [...m[3]].map((c) => c === "1"), start: m[4], end: m[5], src: m[6], vol: m[7] === "keep" ? -1 : +m[7] };
+      else if (m = /^sched ex (\d{4}-\d\d-\d\d \d\d:\d\d) (\d{4}-\d\d-\d\d \d\d:\d\d)\s*$/.exec(l)) ex.push({ from: m[1], to: m[2] });
+    }
+    if (!h || segs.length !== SEGS || segs.some((s) => !s)) return null;
+    return { ...h, segs, ex };
+  }
+  var hm = (s) => {
+    const m = /^(\d\d):(\d\d)$/.exec(s);
+    return m ? +m[1] * 60 + +m[2] : -1;
+  };
+  function segLen(start3, end) {
+    const a = hm(start3), b = hm(end);
+    if (a < 0 || b < 0 || a === b) return 0;
+    return b > a ? b - a : b + 1440 - a;
+  }
+  function segProblem(s) {
+    if (!s.days.some(Boolean)) return "days";
+    if (segLen(s.start, s.end) < MIN_RUN) return "length";
+    return "";
+  }
+  function setCmd(i, s) {
+    return `sched set ${i + 1} ${s.days.map((d4) => d4 ? "1" : "0").join("")} ${s.start} ${s.end} ${s.src} ${s.vol < 0 ? "keep" : s.vol} ${s.on ? "on" : "off"}`;
+  }
+  function exText(r) {
+    const d4 = (s) => {
+      const m = /^\d{4}-(\d\d)-(\d\d)/.exec(s);
+      return +m[1] + "/" + +m[2];
+    };
+    const whole = r.from.endsWith("00:00") && r.to.endsWith("23:59");
+    const one = r.from.slice(0, 10) === r.to.slice(0, 10);
+    if (whole) return { text: one ? d4(r.from) : d4(r.from) + " ~ " + d4(r.to), whole };
+    return { text: d4(r.from) + " " + r.from.slice(11) + " ~ " + d4(r.to) + " " + r.to.slice(11), whole };
+  }
+  function exAddCmd(d1, t1, d22, t22) {
+    return `sched ex add ${d1} ${t1 || "00:00"} ${d22 || d1} ${t22 || "23:59"}`;
+  }
+  var exDelCmd = (r) => `sched ex del ${r.from.slice(0, 10)} ${r.from.slice(11)}`;
+  function weekdayOf(s) {
+    const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s);
+    if (!m) return -1;
+    return (new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay() + 6) % 7;
+  }
+
+  // src/js/pages/schedule.js
+  var S = null;
+  var busy4 = false;
+  var timer3 = 0;
+  var scenes = [];
+  var built = false;
+  var edited = /* @__PURE__ */ new Set();
+  var NOISE = ["white", "pink", "brown", "blue", "violet", "grey", "green", "velvet"];
+  var DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+  var nextText = (n) => {
+    if (!n) return "";
+    const w = weekdayOf(n);
+    return +n.slice(5, 7) + "/" + +n.slice(8, 10) + " " + (w >= 0 ? t2("sch.d." + DAYS[w]) + " " : "") + n.slice(11);
+  };
+  var schedInfo = () => S ? { on: S.on, clock: S.clock, next: S.next, nextText: nextText(S.next) } : null;
+  var el4 = (tag, props = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k2, v] of Object.entries(props)) {
+      if (k2 === "on") for (const [ev, fn] of Object.entries(v)) e.addEventListener(ev, fn);
+      else if (k2 in e && k2 !== "list") e[k2] = v;
+      else e.setAttribute(k2, v);
+    }
+    e.append(...kids);
+    return e;
+  };
+  async function loadScenes2() {
+    const r = await sendQuiet("scene");
+    scenes = r.map((l) => l.match(/^(\d+) ([^|]+)(?:\|(.+))?$/)).filter(Boolean).map((m) => ({ n: +m[1], en: m[2], zh: m[3] || "" }));
+  }
+  var sceneName2 = (s) => I18N.lang() !== "en" && s.zh ? s.zh : s.en;
+  function srcSelect(sel, value2) {
+    sel.textContent = "";
+    sel.append(el4("option", { value: "last" }, t2("sch.src.last")));
+    for (const c of NOISE) sel.append(el4("option", { value: "noise:" + c }, t2("noise." + c)));
+    for (const s of scenes) sel.append(el4("option", { value: "scene:" + s.n }, sceneName2(s)));
+    sel.value = [...sel.options].some((o) => o.value === value2) ? value2 : "last";
+  }
+  var cards = [];
+  function build2() {
+    const box = $("schSegs");
+    box.textContent = "";
+    cards.length = 0;
+    for (let i = 0; i < SEGS; i++) {
+      const c = { i };
+      c.on = el4("input", { type: "checkbox", id: "schOn" + i });
+      c.days = DAYS.map((d4, k2) => el4("button", { type: "button", className: "ctl", "aria-pressed": "false", on: { click: () => {
+        c.days[k2].setAttribute("aria-pressed", c.days[k2].getAttribute("aria-pressed") === "true" ? "false" : "true");
+        changed(c);
+      } } }, t2("sch.dd." + d4)));
+      c.start = el4("input", { type: "time", className: "tStart", on: { change: () => changed(c) } });
+      c.end = el4("input", { type: "time", className: "tEnd", on: { change: () => changed(c) } });
+      c.src = el4("select", { className: "viz-select", on: { change: () => changed(c) } });
+      c.keep = el4("input", { type: "checkbox", id: "schKeep" + i, on: { change: () => changed(c) } });
+      c.vol = el4("input", { type: "range", min: 0, max: 100, step: 1, className: "ctl", on: { input: () => {
+        c.volv.textContent = c.vol.value;
+      }, change: () => {
+        c.keep.checked = false;
+        changed(c);
+      } } });
+      c.volv = el4("span", { className: "mut val" });
+      c.msg = el4("div", { className: "mut", role: "status" });
+      c.on.addEventListener("change", () => {
+        if (c.on.checked && !c.days.some((b) => b.getAttribute("aria-pressed") === "true") && c.start.value === c.end.value) {
+          c.days.forEach((b) => b.setAttribute("aria-pressed", "true"));
+          c.start.value = "22:30";
+          c.end.value = "06:30";
+        }
+        changed(c);
+      });
+      const card = el4(
+        "div",
+        { className: "card seg" },
+        el4("div", { className: "row" }, el4("label", { className: "check" }, c.on, el4("b", {}, t2("sch.seg", { n: i + 1 })))),
+        el4("div", { className: "days", role: "group", "aria-label": t2("sch.days") }, ...c.days),
+        el4("div", { className: "grid" }, el4("label", {}, t2("sch.start") + " ", c.start), el4("label", {}, t2("sch.end") + " ", c.end)),
+        el4("div", { className: "grid" }, el4("label", {}, t2("sch.src") + " ", c.src)),
+        el4("div", { className: "grid" }, el4("label", {}, t2("sch.vol") + " ", c.vol, " ", c.volv), el4("label", { className: "check" }, c.keep, t2("sch.keep"))),
+        c.msg
+      );
+      c.card = card;
+      cards.push(c);
+      box.append(card);
+    }
+    built = true;
+  }
+  var read = (c) => ({ on: c.on.checked, days: c.days.map((b) => b.getAttribute("aria-pressed") === "true"), start: c.start.value, end: c.end.value, src: c.src.value || "last", vol: c.keep.checked ? -1 : +c.vol.value });
+  async function changed(c) {
+    const s = read(c), p = segProblem(s);
+    edited.add(c.i);
+    c.volv.textContent = c.keep.checked ? "" : c.vol.value;
+    if (!s.days.some(Boolean) && !s.on) {
+      c.msg.className = "mut";
+      c.msg.textContent = "";
+      await send("sched del " + (c.i + 1));
+      edited.delete(c.i);
+      return poll2();
+    }
+    if (p) {
+      c.msg.className = "bad";
+      c.msg.textContent = t2("sch.err." + p);
+      return;
+    }
+    const r = await send(setCmd(c.i, s));
+    const ok = r.some((l) => /^sched: ok/.test(l));
+    c.msg.className = ok ? "mut" : "bad";
+    c.msg.textContent = ok ? "" : t2("sch.err.refused");
+    if (ok) edited.delete(c.i);
+    poll2();
+  }
+  function fillCard(c, s) {
+    if (edited.has(c.i)) return;
+    c.on.checked = s.on;
+    s.days.forEach((d4, k2) => c.days[k2].setAttribute("aria-pressed", d4 ? "true" : "false"));
+    c.start.value = s.start;
+    c.end.value = s.end;
+    srcSelect(c.src, s.src);
+    c.keep.checked = s.vol < 0;
+    c.vol.value = s.vol < 0 ? 40 : s.vol;
+    c.volv.textContent = s.vol < 0 ? "" : String(s.vol);
+  }
+  function render3() {
+    const on_ = app.link === "on", dis = !on_ || !S;
+    $("schOn").disabled = dis;
+    $("schExAdd").disabled = dis;
+    $("schSkip").disabled = dis;
+    if (!built) build2();
+    if (S) {
+      $("schOn").checked = S.on;
+      S.segs.forEach((s, i) => fillCard(cards[i], s));
+      const st2 = $("schStatus");
+      st2.className = "mut";
+      if (!S.clock) {
+        st2.className = "bad";
+        st2.textContent = t2("sch.noclock");
+      } else {
+        const bits = [t2("sch.tz", { tz: S.tz })];
+        if (!S.on) bits.push(t2("sch.off"));
+        else if (S.active > 0 && S.owner) bits.push(t2("sch.playing", { n: S.active }));
+        else if (S.active > 0) bits.push(t2("sch.waiting", { n: S.active }));
+        if (S.on && S.next) bits.push(t2("sch.next", { t: nextText(S.next) }));
+        else if (S.on) bits.push(t2("sch.nonext"));
+        st2.textContent = bits.join(" \xB7 ");
+      }
+      const ul = $("schEx");
+      ul.textContent = "";
+      if (!S.ex.length) {
+        const li = el4("li", { className: "mut" }, t2("sch.ex.none"));
+        li.style.cursor = "default";
+        ul.append(li);
+      }
+      for (const r of S.ex) {
+        const x = exText(r), li = el4(
+          "li",
+          {},
+          el4("span", { title: r.from + " ~ " + r.to }, x.text),
+          " ",
+          el4("button", { type: "button", className: "ctl", "aria-label": t2("sch.ex.del") + " " + x.text, on: { click: async () => {
+            await send(exDelCmd(r));
+            poll2();
+          } } }, "\u2715")
+        );
+        li.style.cursor = "default";
+        ul.append(li);
+      }
+    }
+  }
+  async function poll2() {
+    if (app.route !== "settings/schedule" || app.link !== "on" || document.hidden || busy4) return;
+    busy4 = true;
+    try {
+      const s = parseSched(await sendQuiet("sched"));
+      if (s) S = s;
+    } finally {
+      busy4 = false;
+      render3();
+    }
+  }
+  var loop2 = () => {
+    clearInterval(timer3);
+    timer3 = setInterval(poll2, 5e3);
+    poll2();
+  };
+  function initSchedule() {
+    $("schOn").onchange = async () => {
+      await send($("schOn").checked ? "sched on" : "sched off");
+      poll2();
+    };
+    $("schExAdd").onclick = async () => {
+      const d1 = $("schD1").value;
+      if (!d1) {
+        $("schExMsg").textContent = t2("sch.ex.needdate");
+        return;
+      }
+      const r = await send(exAddCmd(d1, $("schT1").value, $("schD2").value, $("schT2").value));
+      const ok = r.some((l) => /^sched: ok/.test(l));
+      $("schExMsg").textContent = ok ? "" : t2("sch.ex.refused");
+      if (ok) {
+        $("schD1").value = "";
+        $("schD2").value = "";
+        $("schT1").value = "00:00";
+        $("schT2").value = "23:59";
+      }
+      poll2();
+    };
+    $("schSkip").onclick = async () => {
+      const r = await send("sched skip");
+      $("schExMsg").textContent = r.some((l) => /^sched: ok/.test(l)) ? "" : t2("sch.ex.refused");
+      poll2();
+    };
+    on("route", async (key) => {
+      if (key === "settings/schedule") {
+        edited.clear();
+        await loadScenes2();
+        built = false;
+        loop2();
+      } else clearInterval(timer3);
+    });
+    on("linkoff", () => {
+      S = null;
+      render3();
+    });
+    on("lang", () => {
+      built = false;
+      render3();
+    });
+    on("status", () => {
+      if (app.route === "settings") render3();
+    });
+    render3();
+  }
+
   // src/js/pages/settings.js
   init_app();
   init_i18n();
@@ -10310,7 +10719,7 @@
   // src/js/core/help.js
   init_app();
   var KEY4 = "nsn.help";
-  var read = () => {
+  var read2 = () => {
     try {
       const v = localStorage.getItem(KEY4);
       return v === "1" ? true : v === "0" ? false : null;
@@ -10324,7 +10733,7 @@
     } catch {
     }
   };
-  var all = read() !== false;
+  var all = read2() !== false;
   var over = /* @__PURE__ */ new Map();
   var helpAll = () => all;
   function setHelpAll(v) {
@@ -10337,27 +10746,27 @@
     if (sw) sw.checked = v;
   }
   var pageOn = (key) => over.has(key) ? over.get(key) : all;
-  function applyPage(el4) {
-    const key = el4.dataset.page, onNow = pageOn(key);
-    el4.classList.toggle("help-on", onNow);
-    const b = el4.querySelector(".hbtn");
+  function applyPage(el5) {
+    const key = el5.dataset.page, onNow = pageOn(key);
+    el5.classList.toggle("help-on", onNow);
+    const b = el5.querySelector(".hbtn");
     if (b) b.setAttribute("aria-pressed", String(onNow));
   }
   function applyAll() {
-    for (const el4 of document.querySelectorAll(".page")) applyPage(el4);
+    for (const el5 of document.querySelectorAll(".page")) applyPage(el5);
   }
   function initHelp() {
     applyAll();
     $("helpSw").checked = all;
     $("helpSw").onchange = () => setHelpAll($("helpSw").checked);
-    $("helpNotice").hidden = read() !== null;
+    $("helpNotice").hidden = read2() !== null;
     $("helpOk").onclick = () => setHelpAll(all);
     $("helpOff").onclick = () => setHelpAll(false);
-    for (const el4 of document.querySelectorAll(".page")) {
-      const b = el4.querySelector(".hbtn");
+    for (const el5 of document.querySelectorAll(".page")) {
+      const b = el5.querySelector(".hbtn");
       if (b) b.onclick = () => {
-        over.set(el4.dataset.page, !pageOn(el4.dataset.page));
-        applyPage(el4);
+        over.set(el5.dataset.page, !pageOn(el5.dataset.page));
+        applyPage(el5);
       };
     }
   }
@@ -10374,7 +10783,7 @@
     a.classList.toggle("bad", level === "bad");
     badge.hidden = !level;
   }
-  function render3() {
+  function render4() {
     const st2 = app.state, on_ = app.link === "on" && !!st2, off = ["conn.off"];
     ent("output", on_ && typeof st2.vmax === "number" ? st2.dacmax > 0 ? ["ent.output.rate", { n: st2.vmax, r: khz(st2.dacmax) }] : ["ent.output", { n: st2.vmax }] : on_ ? null : off);
     const n = fxOnCount();
@@ -10408,20 +10817,24 @@
     ent("viz", mode ? [mode.labelKey] : null);
     ent("lang", [helpAll() ? "ent.lang.on" : "ent.lang.off", { l: LANG_NAMES[I18N.lang()] }]);
     {
+      const sc = schedInfo();
+      ent("schedule", !on_ ? off : !sc ? null : !sc.on ? ["sch.ent.off"] : !sc.clock ? ["sch.ent.noclock"] : sc.next ? ["sch.ent.next", { t: sc.nextText }] : ["sch.ent.none"], on_ && sc && sc.on && !sc.clock ? "warn" : "");
+    }
+    {
       const o = otaInfo(), v = fwVersion();
       ent("update", !on_ ? off : o.avail ? ["ent.update.avail", { v: o.latest }] : v ? ["ent.update", { v: v.version }] : null, o.avail ? "warn" : "");
     }
     ent("diag", on_ ? ["ent.diag", { kb: Math.round(st2.mem / 1024), n: st2.und }] : t2("diag.build") + " " + BUILD);
   }
   function initSettings() {
-    on("status", render3);
-    on("linkoff", render3);
-    on("lang", render3);
-    on("fw", render3);
+    on("status", render4);
+    on("linkoff", render4);
+    on("lang", render4);
+    on("fw", render4);
     on("route", (key) => {
-      if (key === "settings") render3();
+      if (key === "settings") render4();
     });
-    render3();
+    render4();
   }
 
   // src/js/pages/lang.js
@@ -10449,7 +10862,7 @@
     "radio": { page: "p-radio", nav: "radio" },
     "ambient": { page: "p-ambient", nav: "ambient" },
     "settings": { page: "p-settings", nav: "settings" },
-    ...Object.fromEntries(["output", "fx", "night", "viz", "wifi", "time", "card", "keys", "led", "lang", "diag", "update"].map((id) => ["settings/" + id, { page: "p-" + id, nav: "settings", parent: "settings" }]))
+    ...Object.fromEntries(["output", "fx", "night", "viz", "wifi", "time", "card", "keys", "led", "lang", "diag", "update", "schedule"].map((id) => ["settings/" + id, { page: "p-" + id, nav: "settings", parent: "settings" }]))
   };
   var DEMO_ALIAS = { files: "music", noise: "ambient", bed: "settings/night", sys: "settings/diag", lyrics: "now/lyrics" };
   function demoRoute(name) {
@@ -10517,6 +10930,7 @@
   initLed();
   initFw();
   initOta();
+  initSchedule();
   initBar();
   initLang();
   initSettings();

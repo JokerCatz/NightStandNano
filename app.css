@@ -1825,6 +1825,53 @@ div.warnbox {
 #otaProg[hidden] {
   display: none;
 }
+.schex {
+  display: grid;
+  gap: .5rem;
+  margin: .6rem 0;
+}
+.schex label {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.schex input {
+  min-height: 36px;
+}
+.seg {
+  margin-top: .8rem;
+}
+.seg .days {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: .5rem 0;
+}
+.seg .days button {
+  min-width: 2.4rem;
+  min-height: 2.4rem;
+  border-radius: 999px;
+  padding: 0;
+}
+.seg .days button[aria-pressed=true] {
+  background: var(--acc);
+  color: #fff;
+  border-color: var(--acc);
+}
+.seg .grid {
+  display: flex;
+  gap: .8rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: .4rem 0;
+}
+.seg .grid input[type=time] {
+  min-height: 36px;
+}
+.seg .bad {
+  color: var(--bad);
+}
 .ent.caution {
   box-shadow: inset 3px 0 0 var(--amb);
 }
