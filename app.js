@@ -1442,6 +1442,57 @@
     }
   });
 
+  // src/js/lib/frame.js
+  function newReader() {
+    let buf = "", cur = 0;
+    return {
+      feed(text) {
+        buf += text;
+        const ev = [];
+        let i;
+        while ((i = buf.indexOf("\n")) >= 0) {
+          const line2 = buf.slice(0, i);
+          buf = buf.slice(i + 1);
+          if (line2[0] === STX) {
+            const id = +line2.slice(1);
+            if (id > 0) {
+              cur = id;
+              ev.push({ t: "start", id });
+              continue;
+            }
+          }
+          if (line2[0] === ETX) {
+            const m = /^\x03(\d+) (\d+)$/.exec(line2);
+            if (m) {
+              const id = +m[1];
+              if (cur === id) cur = 0;
+              ev.push({ t: "end", id, n: +m[2] });
+              continue;
+            }
+          }
+          ev.push({ t: "line", id: cur, text: line2 });
+        }
+        return ev;
+      },
+      reset() {
+        buf = "";
+        cur = 0;
+      }
+    };
+  }
+  function newIds() {
+    let n = 0;
+    return () => n = n % 999999 + 1;
+  }
+  var STX, ETX, frameCmd;
+  var init_frame = __esm({
+    "src/js/lib/frame.js"() {
+      STX = "";
+      ETX = "";
+      frameCmd = (id, cmd) => `@${id} ${cmd}`;
+    }
+  });
+
   // src/js/core/status.js
   async function refreshStatus() {
     if (app.scanBusy) return;
@@ -1745,24 +1796,25 @@
     setT2($("btnPlayDir").lastElementChild, inZip(app.cwd) ? "files.playZip" : "files.playDir");
   }
   async function ls(dir) {
-    const prev = app.cwd;
-    app.cwd = dir.replace(/\/+$/, "") || "/";
-    $("cwd").textContent = app.cwd;
+    const tok = ++lsTok, prev = app.cwd, base = dir.replace(/\/+$/, "") || "/";
+    app.cwd = base;
+    $("cwd").textContent = base;
     playDirLabel();
     playMsg(null);
-    const lines = await send("ls " + app.cwd);
+    const lines = await send("ls " + base);
+    if (tok !== lsTok) return;
     const ul = $("list");
     if (app.link !== "on" && !lines.length) return;
-    const keep = app.cwd === prev ? ul.scrollTop : 0;
+    const keep = base === prev ? ul.scrollTop : 0;
     ul.textContent = "";
-    const items = lines.filter((l) => l && l !== "ls: cannot open" && l !== "?").sort((a, b) => b.endsWith("/") - a.endsWith("/") || a.localeCompare(b));
+    const items = lines.filter((l) => !notEntry(l)).sort((a, b) => b.endsWith("/") - a.endsWith("/") || a.localeCompare(b));
     for (const name of items) {
       const li = document.createElement("li"), isDir = name.endsWith("/"), zip = isZipEntry(name);
       li.tabIndex = 0;
       li.dataset.name = name;
       if (zip) li.classList.add("zip");
       li.textContent = (zip ? "\u{1F4E6} " : isDir ? "\u{1F4C1} " : "\u266A ") + (isDir ? name.slice(0, -1) : name);
-      li.onclick = () => isDir ? ls(app.cwd + "/" + name.slice(0, -1)) : play(app.cwd + "/" + name);
+      li.onclick = () => isDir ? ls(base + "/" + name.slice(0, -1)) : play(base + "/" + name);
       ul.appendChild(li);
     }
     if (!items.length) ul.appendChild(emptyLi("files.empty"));
@@ -1814,7 +1866,7 @@
       for (const li of $("list").children) li.classList.toggle("cur", !!state.file && li.dataset.name === state.file && state.st !== "idle");
     });
   }
-  var msgTimer, msgView;
+  var msgTimer, msgView, lsTok, notEntry;
   var init_music = __esm({
     "src/js/pages/music.js"() {
       init_app();
@@ -1825,6 +1877,8 @@
       init_evfeed();
       msgTimer = 0;
       msgView = null;
+      lsTok = 0;
+      notEntry = (l) => !l || l === "ls: cannot open" || l === "?" || /^\{".*\}$/.test(l);
     }
   });
 
@@ -7839,7 +7893,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "581ef57f" : "dev";
+      BUILD = true ? "daf5acef" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
@@ -8203,20 +8257,14 @@
     for (const r of w) r(ok);
   }
   function onEvt(ev) {
-    evtBuf += dec.decode(ev.target.value);
-    let i;
-    while ((i = evtBuf.indexOf("\n")) >= 0) {
-      const line2 = evtBuf.slice(0, i);
-      evtBuf = evtBuf.slice(i + 1);
-      if (!(pending && pending.quiet)) log("< " + line2);
-      if (pending) {
-        pending.lines.push(line2);
-        if (pending.until) {
-          if (pending.until.test(line2)) finish();
-        } else {
-          clearTimeout(pending.t);
-          pending.t = setTimeout(finish, 250);
-        }
+    for (const e of reader.feed(evtDec.decode(ev.target.value, { stream: true }))) {
+      const mine = pending && e.id === pending.id;
+      if (e.t === "line") {
+        if (!(pending && pending.quiet && mine)) log("< " + e.text);
+        if (mine) pending.lines.push(e.text);
+      } else if (e.t === "end" && mine) {
+        if (e.n !== pending.lines.length) log(`reply ${e.id}: ${pending.lines.length} of ${e.n} lines arrived`);
+        finish();
       }
     }
   }
@@ -8237,23 +8285,28 @@
     if (pending || !queue.length || !app.chCmd) return;
     const p = pending = queue.shift();
     p.lines = [];
+    p.id = nextId();
     if (!p.quiet) log("> " + logCmd(p.cmd));
-    app.chCmd.writeValueWithResponse(enc.encode(p.cmd)).then(() => {
-      if (pending !== p) return;
-      if (p.fast) finish();
-      else p.t = setTimeout(finish, p.until ? p.ms : 1500);
+    p.t = setTimeout(() => {
+      if (pending === p) {
+        log(`no reply to "${logCmd(p.cmd)}"`);
+        finish();
+      }
+    }, p.ms || TIMEOUT);
+    app.chCmd.writeValueWithResponse(enc.encode(frameCmd(p.id, p.cmd))).then(() => {
+      if (pending === p && p.fast) finish();
     }).catch((e) => {
       log("write failed: " + e);
       if (pending === p) finish();
     });
   }
-  function enqueue(cmd, fast, until, ms, quiet) {
+  function enqueue(cmd, fast, ms, quiet) {
     return new Promise((resolve) => {
       if (app.link === "off" && !app.chCmd) {
         resolve([]);
         return;
       }
-      queue.push({ cmd, resolve, fast, until, ms, quiet });
+      queue.push({ cmd, resolve, fast, ms, quiet });
       pump();
     });
   }
@@ -8285,7 +8338,8 @@
     app.chSpec.removeEventListener("characteristicvaluechanged", onSpec);
     app.chSpec.addEventListener("characteristicvaluechanged", onSpec);
     await app.chSpec.startNotifications();
-    evtBuf = "";
+    reader.reset();
+    evtDec = new TextDecoder();
     app.chCmd = cmd;
   }
   async function connect() {
@@ -8322,7 +8376,7 @@
   function onDisconnected() {
     clearInterval(pollTimer);
     app.chCmd = null;
-    evtBuf = "";
+    reader.reset();
     dropCommands();
     if (app.link === "reconnecting") return;
     if (app.userDisc || app.link === "off") {
@@ -8407,11 +8461,12 @@
       } else connect();
     };
   }
-  var UUID, SVC, CMD, EVT, SPEC, dec, enc, pollTimer, rcTok, RC_DELAYS, RC_EVERY, RC_MAX, linkWaiters, waitLink, pending, queue, evtBuf, send, sendQuiet, sendFast, sendUntil, LOG_REDACT, logCmd, gattSetup, setGattSetup;
+  var UUID, SVC, CMD, EVT, SPEC, dec, enc, pollTimer, rcTok, RC_DELAYS, RC_EVERY, RC_MAX, linkWaiters, waitLink, pending, queue, reader, nextId, evtDec, TIMEOUT, send, sendQuiet, sendFast, sendUntil, LOG_REDACT, logCmd, gattSetup, setGattSetup;
   var init_link = __esm({
     "src/js/core/link.js"() {
       init_app();
       init_wifi();
+      init_frame();
       init_status();
       init_session();
       UUID = (n) => `7f2a000${n}-a1c4-4e53-9a31-6e73616e6f00`;
@@ -8430,11 +8485,14 @@
       waitLink = () => app.link === "on" ? Promise.resolve(true) : app.link === "off" ? Promise.resolve(false) : new Promise((r) => linkWaiters.push(r));
       pending = null;
       queue = [];
-      evtBuf = "";
+      reader = newReader();
+      nextId = newIds();
+      evtDec = new TextDecoder();
+      TIMEOUT = 8e3;
       send = (cmd) => enqueue(cmd, false);
-      sendQuiet = (cmd) => enqueue(cmd, false, void 0, void 0, true);
+      sendQuiet = (cmd) => enqueue(cmd, false, 0, true);
       sendFast = (cmd) => enqueue(cmd, true);
-      sendUntil = (cmd, re, ms) => enqueue(cmd, false, re, ms || 1e4);
+      sendUntil = (cmd, re, ms) => enqueue(cmd, false, ms || 1e4);
       LOG_REDACT = [redact];
       logCmd = (c) => LOG_REDACT.reduce((s, f) => f(s), c);
       gattSetup = realGattSetup;
@@ -9085,13 +9143,15 @@
     };
     const fakeCh = { writeValueWithResponse: (b) => {
       if (!fakeDev.gatt.connected) return Promise.reject(new Error("GATT Server is disconnected"));
-      const c = dec.decode(b), res = reply(c);
+      const m = /^@(\d+) ([\s\S]*)$/.exec(dec.decode(b)), id = m ? m[1] : 0, res = reply(m ? m[2] : dec.decode(b));
       const emit2 = (lines, ms) => setTimeout(() => {
         if (fakeDev.gatt.connected) onEvt({ target: { value: enc.encode(lines.join("\n") + "\n") } });
       }, ms);
-      if (Array.isArray(res)) {
-        if (res.length) emit2(res, 5);
-      } else for (const [ms, lines] of res.chunks) emit2(lines, ms);
+      const chunks = Array.isArray(res) ? [[5, res]] : res.chunks, n = chunks.reduce((k2, [, l]) => k2 + l.length, 0);
+      const last = chunks.reduce((t6, [ms]) => Math.max(t6, ms), 5);
+      if (id) emit2([STX + id], 1);
+      for (const [ms, lines] of chunks) if (lines.length) emit2(lines, ms);
+      if (id) emit2([ETX + id + " " + n], last + 1);
       return Promise.resolve();
     } };
     app.dev = fakeDev;
@@ -9113,6 +9173,7 @@
     "src/js/demo/box.js"() {
       init_app();
       init_link();
+      init_frame();
     }
   });
 
