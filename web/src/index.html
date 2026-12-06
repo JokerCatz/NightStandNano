@@ -336,8 +336,8 @@
     <p class="mut" data-i18n="sch.ex.about">這些範圍內不會播放。時間預設從 00:00 到 23:59，也就是整天。</p>
     <ul class="list" id="schEx"></ul>
     <div class="schex">
-      <label><span data-i18n="sch.ex.from">從</span> <input type="date" id="schD1"> <input type="time" id="schT1" value="00:00"></label>
-      <label><span data-i18n="sch.ex.to">到</span> <input type="date" id="schD2"> <input type="time" id="schT2" value="23:59"></label>
+      <label><span data-i18n="sch.ex.from">從</span> <input type="date" id="schD1"> <input type="text" id="schT1" value="00:00" size="5" maxlength="5" inputmode="numeric" placeholder="HH:MM"></label>
+      <label><span data-i18n="sch.ex.to">到</span> <input type="date" id="schD2"> <input type="text" id="schT2" value="23:59" size="5" maxlength="5" inputmode="numeric" placeholder="HH:MM"></label>
     </div>
     <div class="row"><button class="ctl" type="button" id="schExAdd" data-i18n="sch.ex.add">加入排除</button><button class="ctl" type="button" id="schSkip" data-i18n="sch.skip">跳過今天</button></div>
     <div class="mut" id="schExMsg" role="status"></div>

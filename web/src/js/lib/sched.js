@@ -21,6 +21,13 @@ export function parseSched(lines) {
   return { ...h, segs, ex };
 }
 
+// "0001", "1:5", "6", "06:00" -> "HH:MM" (24-hour), or "" when it is not a time
+export function normTime(s) {
+  const m = /^\s*(\d{1,2})(?::?(\d{1,2}))?\s*$/.exec(String(s)) || /^\s*(\d{2})(\d{2})\s*$/.exec(String(s));
+  if (!m) return "";
+  const h = +m[1], mi = m[2] === undefined ? 0 : +m[2];
+  return h > 23 || mi > 59 ? "" : String(h).padStart(2, "0") + ":" + String(mi).padStart(2, "0");
+}
 const hm = s => { const m = /^(\d\d):(\d\d)$/.exec(s); return m ? +m[1] * 60 + +m[2] : -1; };
 // length of a segment in minutes (an end before the start runs into the next morning); 0 when they are equal or not times
 export function segLen(start, end) { const a = hm(start), b = hm(end); if (a < 0 || b < 0 || a === b) return 0; return b > a ? b - a : b + 1440 - a; }

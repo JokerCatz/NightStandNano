@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseSched, segLen, segProblem, setCmd, exText, exAddCmd, exDelCmd, weekdayOf, segEmpty } from "../src/js/lib/sched.js";
+import { normTime, parseSched, segLen, segProblem, setCmd, exText, exAddCmd, exDelCmd, weekdayOf, segEmpty } from "../src/js/lib/sched.js";
 
 const seg = i => `sched seg ${i} on=${i === 1 ? 1 : 0} days=${i === 1 ? "1111100" : "0000000"} start=${i === 1 ? "22:30" : "00:00"} end=${i === 1 ? "06:30" : "00:00"} src=${i === 1 ? "noise:brown" : "last"} vol=${i === 1 ? "40" : "keep"}`;
 const lines = ["sched on=1 clock=ok tz=CST-8 now=2026-12-07 22:31 active=1 owner=1 next=2026-12-08 22:30", ...[1, 2, 3, 4, 5].map(seg), "sched ex 2026-12-02 00:00 2026-12-06 23:59", "sched ex 2026-12-20 18:00 2026-12-21 09:00"];
@@ -38,3 +38,6 @@ test("exText: whole days read as 12/2 ~ 12/6, partial ones carry the times", () 
   assert.deepEqual(exText({ from: "2026-12-20 18:00", to: "2026-12-21 09:00" }), { text: "12/20 18:00 ~ 12/21 09:00", whole: false });
 });
 test("weekdayOf: Monday is 0", () => { assert.equal(weekdayOf("2026-12-07 22:30"), 0); assert.equal(weekdayOf("2026-12-13 01:00"), 6); assert.equal(weekdayOf("x"), -1); });
+test("normTime: 24-hour, forgiving", () => {
+  assert.equal(normTime("00:01"), "00:01"); assert.equal(normTime("0001"), "00:01"); assert.equal(normTime("6"), "06:00"); assert.equal(normTime("1:5"), "01:05"); assert.equal(normTime("24:00"), ""); assert.equal(normTime("12:61"), ""); assert.equal(normTime("x"), "");
+});

@@ -250,9 +250,9 @@ await check("schedule: turn on, set a segment, exclude a range, skip today, dele
   need((await page.$eval(seg1 + " .tStart", e => e.value)) === "22:30", "defaults not filled");
   await page.click(seg1 + " .days button:nth-child(6)"); await page.click(seg1 + " .days button:nth-child(7)"); await sleep(1500);
   need(/下一次/.test(await page.$eval("#schStatus", e => e.textContent)), "no next start in the status");
-  await page.fill(seg1 + " .tEnd", "22:32"); await sleep(800);
+  await page.fill(seg1 + " .tEnd", "22:32"); await page.dispatchEvent(seg1 + " .tEnd", "change"); await sleep(800);
   need(/至少/.test(await page.$eval(seg1 + " [role=status]", e => e.textContent)), "a 2-minute segment is not refused");
-  await page.fill(seg1 + " .tEnd", "06:30"); await sleep(1200);
+  await page.fill(seg1 + " .tEnd", "06:30"); await page.dispatchEvent(seg1 + " .tEnd", "change"); await sleep(1200);
   await page.fill("#schD1", "2026-12-02"); await page.fill("#schD2", "2026-12-06"); await page.click("#schExAdd"); await sleep(1500);
   need(/12\/2 ~ 12\/6/.test(await page.$eval("#schEx", e => e.textContent)), "range not listed: " + await page.$eval("#schEx", e => e.textContent));
   await page.fill("#schD1", "2026-12-20"); await page.fill("#schT1", "18:00"); await page.fill("#schD2", "2026-12-21"); await page.fill("#schT2", "09:00"); await page.click("#schExAdd"); await sleep(1500);

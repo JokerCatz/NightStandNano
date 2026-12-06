@@ -1839,6 +1839,10 @@ div.warnbox {
 .schex input {
   min-height: 36px;
 }
+.schex input[type=text] {
+  width: 5.5em;
+  text-align: center;
+}
 .seg {
   margin-top: .8rem;
 }
@@ -1866,8 +1870,10 @@ div.warnbox {
   align-items: center;
   margin: .4rem 0;
 }
-.seg .grid input[type=time] {
+.seg .grid input[type=text] {
   min-height: 36px;
+  width: 5.5em;
+  text-align: center;
 }
 .seg .bad {
   color: var(--bad);

@@ -4,7 +4,7 @@
 import { app, $, on, t, setT } from "../core/app.js";
 import { send, sendQuiet } from "../core/link.js";
 import { I18N } from "../core/i18n.js";
-import { parseSched, segProblem, setCmd, segEmpty, exText, exAddCmd, exDelCmd, weekdayOf, SEGS } from "../lib/sched.js";
+import { normTime, parseSched, segProblem, setCmd, segEmpty, exText, exAddCmd, exDelCmd, weekdayOf, SEGS } from "../lib/sched.js";
 
 let S = null, busy = false, timer = 0, scenes = [], built = false;
 const edited = new Set();                                   // segments the user is changing now: the poll does not overwrite them
@@ -31,6 +31,13 @@ function srcSelect(sel, value) {
   sel.value = [...sel.options].some(o => o.value === value) ? value : "last";
 }
 
+// a 24-hour time box (the browser's time input follows the locale and shows 00:01 as 12:01 AM)
+function t24(cls, fn) {
+  const e = el("input", { type: "text", className: cls, placeholder: "HH:MM", maxLength: 5, size: 5, inputMode: "numeric", value: "00:00" });
+  e.dataset.last = e.value;
+  e.addEventListener("change", () => { const v = normTime(e.value); e.value = v || e.dataset.last; if (v) { e.dataset.last = v; fn(); } });
+  return e;
+}
 // ---- the five segment cards ----
 const cards = [];
 function build() {
@@ -39,7 +46,7 @@ function build() {
     const c = { i };
     c.on = el("input", { type: "checkbox", id: "schOn" + i });
     c.days = DAYS.map((d, k) => el("button", { type: "button", className: "ctl", "aria-pressed": "false", on: { click: () => { c.days[k].setAttribute("aria-pressed", c.days[k].getAttribute("aria-pressed") === "true" ? "false" : "true"); changed(c); } } }, t("sch.dd." + d)));
-    c.start = el("input", { type: "time", className: "tStart", on: { change: () => changed(c) } }); c.end = el("input", { type: "time", className: "tEnd", on: { change: () => changed(c) } });
+    c.start = t24("tStart", () => changed(c)); c.end = t24("tEnd", () => changed(c));
     c.src = el("select", { className: "viz-select", on: { change: () => changed(c) } });
     c.keep = el("input", { type: "checkbox", id: "schKeep" + i, on: { change: () => changed(c) } });
     c.vol = el("input", { type: "range", min: 0, max: 100, step: 1, className: "ctl", on: { input: () => { c.volv.textContent = c.vol.value; }, change: () => { c.keep.checked = false; changed(c); } } }); c.volv = el("span", { className: "mut val" });
@@ -80,7 +87,7 @@ async function changed(c) {
 function fillCard(c, s) {
   if (edited.has(c.i)) return;
   c.on.checked = s.on; s.days.forEach((d, k) => c.days[k].setAttribute("aria-pressed", d ? "true" : "false"));
-  c.start.value = s.start; c.end.value = s.end; srcSelect(c.src, s.src);
+  c.start.value = c.start.dataset.last = s.start; c.end.value = c.end.dataset.last = s.end; srcSelect(c.src, s.src);
   c.keep.checked = s.vol < 0; c.vol.value = s.vol < 0 ? 40 : s.vol; c.volv.textContent = s.vol < 0 ? "" : String(s.vol);
 }
 
@@ -125,10 +132,11 @@ export function initSchedule() {
     const r = await send(exAddCmd(d1, $("schT1").value, $("schD2").value, $("schT2").value));
     const ok = r.some(l => /^sched: ok/.test(l));
     $("schExMsg").textContent = ok ? "" : t("sch.ex.refused");
-    if (ok) { $("schD1").value = ""; $("schD2").value = ""; $("schT1").value = "00:00"; $("schT2").value = "23:59"; }
+    if (ok) { $("schD1").value = ""; $("schD2").value = ""; $("schT1").value = $("schT1").dataset.last = "00:00"; $("schT2").value = $("schT2").dataset.last = "23:59"; }
     poll();
   };
   $("schSkip").onclick = async () => { const r = await send("sched skip"); $("schExMsg").textContent = r.some(l => /^sched: ok/.test(l)) ? "" : t("sch.ex.refused"); poll(); };
+  for (const id of ["schT1", "schT2"]) { const e = $(id); e.dataset.last = e.value; e.addEventListener("change", () => { const v = normTime(e.value); e.value = v || e.dataset.last; if (v) e.dataset.last = v; }); }
   on("route", async key => { if (key === "settings/schedule") { edited.clear(); await loadScenes(); built = false; loop(); } else clearInterval(timer); });
   on("linkoff", () => { S = null; render(); });
   on("lang", () => { built = false; render(); });
