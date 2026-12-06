@@ -29,6 +29,10 @@ python -m esptool --chip esp32s31 -b 460800 --before default-reset --after hard-
 
 Each release's notes have the full commands and the SHA-256 sums.
 
+## Updating
+
+After the first flash over USB, updates need no cable: open the control page, **Settings › Firmware update**, press *Check for update*, and if there is a newer version agree to *Update*. The box downloads it from the latest GitHub release itself, checks its SHA-256, writes the idle one of its two app slots and restarts; a new version that does not run properly for 30 seconds is dropped and the old one comes back. Only a newer version is ever written. A UART flash is needed again only if the bootloader or the partition table changes.
+
 ## What goes on the card
 
 Your music goes at the top of the card (any folders). Everything of the box's own is in `_player/` (to back it up, copy that folder); the layout is the same as JukeDial's.
