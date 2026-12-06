@@ -57,12 +57,13 @@ test("write plan: offsets and sizes, settings kept", async () => {
   for (const x of p.parts) assert.ok(x.offset + x.data.length <= 0x9000 || x.offset >= 0xf000, x.name);
   assert.equal(p.totalBytes, p.parts.reduce((a, x) => a + x.data.length, 0));
 });
-test("write plan with erase settings: the nvs region from the table, blank", async () => {
+test("write plan, full flash: every partition but the app slot is blanked", async () => {
   const r = await analyze(three()), p = planWrite(r, { eraseSettings: true });
-  assert.deepEqual(p.erased, [{ name: "nvs", offset: 0x9000, size: 0x6000 }]);
+  assert.deepEqual(p.erased.map((e) => e.name), ["nvs", "otadata", "phy_init", "ota_1"]);   // everything except the slot the app goes to
+  assert.deepEqual(p.kept, []); assert.deepEqual(p.reset, []);
   const e = p.parts.find((x) => x.name === "nvs");
   assert.equal(e.name, "nvs"); assert.equal(e.offset, 0x9000); assert.equal(e.data.length, 0x6000); assert.ok(e.data.every((b) => b === 0xff));
-  assert.deepEqual(p.kept.map((k) => k.name), ["phy_init"]);
+  assert.equal(p.parts.find((x) => x.name === "ota_1").data.length, 0x7f0000);
 });
 test("erase uses the nvs entry of the image's own table, and falls back to partitions.csv values", async () => {
   const moved = [["nvs", 1, 2, 0xa000, 0x8000], ["phy_init", 1, 1, 0x12000, 0x1000], ["ota_0", 0, 0x10, 0x30000, 0xe00000]];

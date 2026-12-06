@@ -62,12 +62,12 @@ export function initFlashTab({ conn, esp, t, lang }) {
     if (rel) {
       const erase = $("#fl-erase").checked, plan = planWrite(rel, { eraseSettings: erase });
       show($("#fl-erase-warn"), erase);
-      $("#fl-erase-warn").textContent = t("fl.erase.warn", { off: hex(rel.nvs.off), size: kb(rel.nvs.size) });
+      $("#fl-erase-warn").textContent = t("fl.erase.warn", { list: plan.erased.map((e) => e.name).join(", "), size: kb(plan.erased.reduce((a, e) => a + e.size, 0)) });
       const list = (a) => a.map((p) => partName(p.name) + " " + hex(p.offset)).join(", ");
       const kept = plan.kept.map((e) => e.name + " " + hex(e.offset)).join(", ");
       const pl = $("#fl-plan"); pl.replaceChildren(...[el("div", {}, el("b", {}, t("fl.plan.title"))),
         ...plan.parts.filter((p) => !plan.erased.some((e) => e.offset === p.offset)).map((p) => el("div", { class: "mono" }, `${partName(p.name)}  ${hex(p.offset)}  ${kb(p.data.length)}`)),
-        plan.erased.length ? el("div", { class: "warn" }, t("fl.plan.erased", { list: list(plan.erased) + " (" + kb(rel.nvs.size) + ")" })) : null,
+        plan.erased.length ? el("div", { class: "warn" }, t("fl.plan.erased", { list: list(plan.erased) + " (" + kb(plan.erased.reduce((a, e) => a + e.size, 0)) + ")" })) : null,
         kept ? el("div", { class: "mut" }, t("fl.plan.kept", { list: kept })) : null].filter(Boolean));
     }
     // buttons
@@ -123,8 +123,9 @@ export function initFlashTab({ conn, esp, t, lang }) {
   }
   function askWrite() {
     if (phase !== "ready") return;
-    if ($("#fl-erase").checked) { $("#fl-confirm-text").textContent = t("fl.erase.warn", { off: hex(rel.nvs.off), size: kb(rel.nvs.size) }); phase = "confirm"; render(); } else write();
+    if ($("#fl-erase").checked) { $("#fl-confirm-text").textContent = t("fl.erase.warn", { list: plan0().erased.map((e) => e.name).join(", "), size: kb(plan0().erased.reduce((a, e) => a + e.size, 0)) }); phase = "confirm"; render(); } else write();
   }
+  const plan0 = () => planWrite(rel, { eraseSettings: true });
   async function write() {
     if (!sess || !rel || (phase !== "ready" && phase !== "confirm")) return;
     const plan = planWrite(rel, { eraseSettings: $("#fl-erase").checked });

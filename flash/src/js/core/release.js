@@ -198,14 +198,20 @@ const pad4 = (d) => { if (d.length % 4 === 0) return d; const o = new Uint8Array
 export function planWrite(rel, { eraseSettings = false } = {}) {
   const parts = rel.parts.map((p) => ({ name: p.role, offset: p.offset, data: pad4(p.data) }));
   const dataParts = rel.entries.filter((e) => e.type === 1).map((e) => ({ name: e.name, offset: e.offset, size: e.size }));
-  const nvs = rel.nvs;
-  const erased = eraseSettings ? [{ name: "nvs", offset: nvs.off, size: nvs.size }] : [];
-  for (const e of erased) parts.push({ name: e.name, offset: e.offset, data: new Uint8Array(e.size).fill(0xff) });
-  // otadata (data / ota) is always blanked: after a USB flash the box must start from ota_0, where the app was just written, not from the slot an earlier update chose
+  const nvs = rel.nvs, blank = (e) => parts.push({ name: e.name, offset: e.offset, data: new Uint8Array(e.size).fill(0xff) });
+  // Full flash: every partition of the table except the one the app is written to is blanked (settings, otadata, phy_init, the other app slot): a factory-new box
+  let erased = [];
+  if (eraseSettings) {
+    erased = rel.entries.filter((e) => e.offset !== LAYOUT.app.off).map((e) => ({ name: e.name, offset: e.offset, size: e.size }));
+    if (!erased.some((e) => e.offset === nvs.off)) erased.push({ name: "nvs", offset: nvs.off, size: nvs.size });
+    erased.sort((a, b) => a.offset - b.offset);
+    for (const e of erased) blank(e);
+  }
+  // Update: otadata (data / ota) is blanked anyway: after a USB flash the box must start from ota_0, where the app was just written, not from the slot an earlier update chose
   const ota = rel.entries.find((e) => e.type === 1 && e.subtype === 0);
-  const reset = ota ? [{ name: ota.name, offset: ota.offset, size: ota.size }] : [];
-  for (const e of reset) parts.push({ name: e.name, offset: e.offset, data: new Uint8Array(e.size).fill(0xff) });
-  const kept = dataParts.filter((e) => !(eraseSettings && e.offset === nvs.off) && !reset.some((r) => r.offset === e.offset));
+  const reset = !eraseSettings && ota ? [{ name: ota.name, offset: ota.offset, size: ota.size }] : [];
+  for (const e of reset) blank(e);
+  const kept = eraseSettings ? [] : dataParts.filter((e) => !reset.some((r) => r.offset === e.offset));
   return { parts, erased, reset, kept, totalBytes: parts.reduce((a, p) => a + p.data.length, 0) };
 }
 

@@ -29,9 +29,10 @@ Flashing runs at 460800 baud; if the speed change or the first write fails the p
 Manual command line (what the page does, for the release notes): `python -m esptool --chip esp32s31 -b 460800 --before default-reset --after hard-reset --no-stub write-flash --flash-mode dio --flash-size 16MB --flash-freq 80m 0x0 NightStandNano-<version>-full.bin`
 (this erases the settings area, unlike the page) or `... 0x2000 bootloader.bin 0x8000 partition-table.bin 0x20000 nightstand_nano.bin`.
 
-A flash keeps settings: only bootloader, table and app are written. "Also erase the settings (NVS)" (off by default, with a warning) additionally
-blanks the `nvs` partition of the image's own table (0x9000, 0x6000 per `app/partitions.csv`): Wi-Fi settings, Bluetooth pairings, volume and the
-hardware pin settings are lost. `phy_init` (0x11000) is never touched. `otadata` (0xF000, 0x2000) is always blanked, so the box starts from `ota_0`, where the app was just written (the box has two app slots, `ota_0` and `ota_1`; after an over-the-air update the other one runs).
+Two modes. **Update** (the default) writes bootloader, table and app and keeps the settings (Wi-Fi settings, Bluetooth pairings, volume and the hardware pin
+settings in `nvs`, and `phy_init`); `otadata` (0xF000, 0x2000) is always blanked, so the box starts from `ota_0`, where the app was just written (the box has two
+app slots, `ota_0` and `ota_1`; after an over-the-air update the other one runs). **Full flash** also blanks every other partition of the image's own table
+(`nvs`, `otadata`, `phy_init`, and the other app slot `ota_1`, 0x7F0000 bytes): a factory-new box, after a confirmation. It takes longer because of the erase.
 
 ## Hardware tab: console protocol (115200 baud, text lines)
 
