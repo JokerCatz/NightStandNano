@@ -77,12 +77,12 @@
     "fl.ok": { en: "The files look right.", "zh-TW": "\u6A94\u6848\u770B\u8D77\u4F86\u6B63\u78BA\u3002", "zh-CN": "\u6587\u4EF6\u770B\u8D77\u6765\u6B63\u786E\u3002" },
     "fl.mode.title": { en: "What to do", "zh-TW": "\u8981\u505A\u4EC0\u9EBC", "zh-CN": "\u8981\u505A\u4EC0\u4E48" },
     "fl.mode.update": { en: "Update: write the firmware and keep the settings (Wi-Fi, pairings, volume, pins)", "zh-TW": "\u66F4\u65B0\uFF1A\u5BEB\u5165\u97CC\u9AD4\uFF0C\u4FDD\u7559\u8A2D\u5B9A\uFF08Wi-Fi\u3001\u914D\u5C0D\u3001\u97F3\u91CF\u3001\u8173\u4F4D\uFF09", "zh-CN": "\u66F4\u65B0\uFF1A\u5199\u5165\u56FA\u4EF6\uFF0C\u4FDD\u7559\u8BBE\u7F6E\uFF08Wi-Fi\u3001\u914D\u5BF9\u3001\u97F3\u91CF\u3001\u5F15\u811A\uFF09" },
-    "fl.mode.full": { en: "Full flash: write the firmware and erase the settings; the box starts like a new one", "zh-TW": "\u5168\u5237\uFF1A\u5BEB\u5165\u97CC\u9AD4\u4E26\u6E05\u9664\u8A2D\u5B9A\uFF0C\u6A5F\u5668\u6703\u50CF\u5168\u65B0\u7684\u4E00\u6A23\u958B\u6A5F", "zh-CN": "\u5168\u5237\uFF1A\u5199\u5165\u56FA\u4EF6\u5E76\u6E05\u9664\u8BBE\u7F6E\uFF0C\u673A\u5668\u4F1A\u50CF\u5168\u65B0\u7684\u4E00\u6837\u542F\u52A8" },
+    "fl.mode.full": { en: "Full flash: erase everything (settings, the other app slot) and write the firmware, like a factory-new box", "zh-TW": "\u5168\u5237\uFF1A\u5168\u90E8\u6E05\u5149\uFF08\u8A2D\u5B9A\u3001\u53E6\u4E00\u500B\u61C9\u7528\u7A0B\u5F0F\u5206\u5340\uFF09\uFF0C\u518D\u5BEB\u5165\u97CC\u9AD4\uFF0C\u50CF\u539F\u5EE0\u5168\u65B0\u4E00\u6A23", "zh-CN": "\u5168\u5237\uFF1A\u5168\u90E8\u6E05\u5149\uFF08\u8BBE\u7F6E\u3001\u53E6\u4E00\u4E2A\u5E94\u7528\u7A0B\u5E8F\u5206\u533A\uFF09\uFF0C\u518D\u5199\u5165\u56FA\u4EF6\uFF0C\u50CF\u539F\u5382\u5168\u65B0\u4E00\u6837" },
     "fl.erase.label": { en: "Also erase the settings (NVS)", "zh-TW": "\u540C\u6642\u6E05\u9664\u8A2D\u5B9A\uFF08NVS\uFF09", "zh-CN": "\u540C\u65F6\u6E05\u9664\u8BBE\u7F6E\uFF08NVS\uFF09" },
     "fl.erase.warn": {
-      en: "Erases the settings area ({off}, {size}). Wi-Fi settings, Bluetooth pairings, the volume and the hardware pin settings are lost and the box starts like a new one. For an ordinary update choose Update instead.",
-      "zh-TW": "\u6703\u6E05\u9664\u8A2D\u5B9A\u5340\uFF08{off}\uFF0C{size}\uFF09\u3002Wi-Fi \u8A2D\u5B9A\u3001\u85CD\u7259\u914D\u5C0D\u3001\u97F3\u91CF\u548C\u786C\u9AD4\u8173\u4F4D\u8A2D\u5B9A\u90FD\u6703\u6D88\u5931\uFF0C\u6A5F\u5668\u6703\u50CF\u5168\u65B0\u7684\u4E00\u6A23\u958B\u6A5F\u3002\u4E00\u822C\u66F4\u65B0\u8ACB\u6539\u9078\u300C\u66F4\u65B0\u300D\u3002",
-      "zh-CN": "\u4F1A\u6E05\u9664\u8BBE\u7F6E\u533A\uFF08{off}\uFF0C{size}\uFF09\u3002Wi-Fi \u8BBE\u7F6E\u3001\u84DD\u7259\u914D\u5BF9\u3001\u97F3\u91CF\u548C\u786C\u4EF6\u5F15\u811A\u8BBE\u7F6E\u90FD\u4F1A\u6D88\u5931\uFF0C\u673A\u5668\u4F1A\u50CF\u5168\u65B0\u7684\u4E00\u6837\u542F\u52A8\u3002\u4E00\u822C\u66F4\u65B0\u8BF7\u6539\u9009\u201C\u66F4\u65B0\u201D\u3002"
+      en: "Full flash erases everything on the box: {list} ({size}). Wi-Fi settings, Bluetooth pairings, the volume, the hardware pin settings and the other app slot are lost and the box starts like a new one. For an ordinary update choose Update instead.",
+      "zh-TW": "\u5168\u5237\u6703\u6E05\u9664\u6A5F\u5668\u4E0A\u7684\u6240\u6709\u6771\u897F\uFF1A{list}\uFF08{size}\uFF09\u3002Wi-Fi \u8A2D\u5B9A\u3001\u85CD\u7259\u914D\u5C0D\u3001\u97F3\u91CF\u3001\u786C\u9AD4\u8173\u4F4D\u8A2D\u5B9A\u548C\u53E6\u4E00\u500B\u61C9\u7528\u7A0B\u5F0F\u5206\u5340\u90FD\u6703\u6D88\u5931\uFF0C\u6A5F\u5668\u6703\u50CF\u5168\u65B0\u7684\u4E00\u6A23\u958B\u6A5F\u3002\u4E00\u822C\u66F4\u65B0\u8ACB\u6539\u9078\u300C\u66F4\u65B0\u300D\u3002",
+      "zh-CN": "\u5168\u5237\u4F1A\u6E05\u9664\u673A\u5668\u4E0A\u7684\u6240\u6709\u4E1C\u897F\uFF1A{list}\uFF08{size}\uFF09\u3002Wi-Fi \u8BBE\u7F6E\u3001\u84DD\u7259\u914D\u5BF9\u3001\u97F3\u91CF\u3001\u786C\u4EF6\u5F15\u811A\u8BBE\u7F6E\u548C\u53E6\u4E00\u4E2A\u5E94\u7528\u7A0B\u5E8F\u5206\u533A\u90FD\u4F1A\u6D88\u5931\uFF0C\u673A\u5668\u4F1A\u50CF\u5168\u65B0\u7684\u4E00\u6837\u542F\u52A8\u3002\u4E00\u822C\u66F4\u65B0\u8BF7\u6539\u9009\u201C\u66F4\u65B0\u201D\u3002"
     },
     "fl.plan.title": { en: "What will be written", "zh-TW": "\u5C07\u8981\u5BEB\u5165\u7684\u5167\u5BB9", "zh-CN": "\u5C06\u8981\u5199\u5165\u7684\u5185\u5BB9" },
     "fl.plan.kept": { en: "Left alone (settings survive): {list}", "zh-TW": "\u4E0D\u6703\u52D5\uFF08\u8A2D\u5B9A\u4FDD\u7559\uFF09\uFF1A{list}", "zh-CN": "\u4E0D\u4F1A\u52A8\uFF08\u8BBE\u7F6E\u4FDD\u7559\uFF09\uFF1A{list}" },
@@ -93,8 +93,8 @@
     "fl.checking": { en: "Putting the board into its bootloader (DTR/RTS reset)\u2026", "zh-TW": "\u6B63\u5728\u8B93\u6A5F\u5668\u9032\u5165\u555F\u52D5\u8F09\u5165\u5668\uFF08DTR/RTS \u91CD\u8A2D\uFF09\u2026", "zh-CN": "\u6B63\u5728\u8BA9\u673A\u5668\u8FDB\u5165\u5F15\u5BFC\u52A0\u8F7D\u5668\uFF08DTR/RTS \u590D\u4F4D\uFF09\u2026" },
     "fl.found": { en: "Found {chip}, flash {size}, link {baud} baud.", "zh-TW": "\u627E\u5230 {chip}\uFF0C\u5FEB\u9583 {size}\uFF0C\u9023\u7DDA\u901F\u7387 {baud} baud\u3002", "zh-CN": "\u627E\u5230 {chip}\uFF0C\u95EA\u5B58 {size}\uFF0C\u8FDE\u63A5\u901F\u7387 {baud} baud\u3002" },
     "fl.ready": { en: "The board and the files fit. Ready to write.", "zh-TW": "\u6A5F\u5668\u8207\u6A94\u6848\u76F8\u7B26\uFF0C\u53EF\u4EE5\u5BEB\u5165\u3002", "zh-CN": "\u673A\u5668\u4E0E\u6587\u4EF6\u76F8\u7B26\uFF0C\u53EF\u4EE5\u5199\u5165\u3002" },
-    "fl.confirm.title": { en: "Really erase the settings too?", "zh-TW": "\u771F\u7684\u8981\u4E00\u4F75\u6E05\u9664\u8A2D\u5B9A\u55CE\uFF1F", "zh-CN": "\u771F\u7684\u8981\u4E00\u5E76\u6E05\u9664\u8BBE\u7F6E\u5417\uFF1F" },
-    "btn.fl.confirm": { en: "Yes, erase settings and write", "zh-TW": "\u662F\uFF0C\u6E05\u9664\u8A2D\u5B9A\u4E26\u5BEB\u5165", "zh-CN": "\u662F\uFF0C\u6E05\u9664\u8BBE\u7F6E\u5E76\u5199\u5165" },
+    "fl.confirm.title": { en: "Really erase everything?", "zh-TW": "\u771F\u7684\u8981\u5168\u90E8\u6E05\u9664\u55CE\uFF1F", "zh-CN": "\u771F\u7684\u8981\u5168\u90E8\u6E05\u9664\u5417\uFF1F" },
+    "btn.fl.confirm": { en: "Yes, erase everything and write", "zh-TW": "\u662F\uFF0C\u5168\u90E8\u6E05\u9664\u4E26\u5BEB\u5165", "zh-CN": "\u662F\uFF0C\u5168\u90E8\u6E05\u9664\u5E76\u5199\u5165" },
     "fl.writing": { en: "Writing {name}\u2026 {pct}%", "zh-TW": "\u6B63\u5728\u5BEB\u5165{name}\u2026 {pct}%", "zh-CN": "\u6B63\u5728\u5199\u5165{name}\u2026 {pct}%" },
     "fl.verifying": { en: "Verifying {name}\u2026", "zh-TW": "\u6B63\u5728\u9A57\u8B49{name}\u2026", "zh-CN": "\u6B63\u5728\u9A8C\u8BC1{name}\u2026" },
     "fl.finishing": { en: "Restarting the board\u2026", "zh-TW": "\u6B63\u5728\u91CD\u65B0\u555F\u52D5\u6A5F\u5668\u2026", "zh-CN": "\u6B63\u5728\u91CD\u542F\u673A\u5668\u2026" },
@@ -1747,13 +1747,18 @@
   function planWrite(rel, { eraseSettings = false } = {}) {
     const parts = rel.parts.map((p) => ({ name: p.role, offset: p.offset, data: pad4(p.data) }));
     const dataParts = rel.entries.filter((e) => e.type === 1).map((e) => ({ name: e.name, offset: e.offset, size: e.size }));
-    const nvs = rel.nvs;
-    const erased = eraseSettings ? [{ name: "nvs", offset: nvs.off, size: nvs.size }] : [];
-    for (const e of erased) parts.push({ name: e.name, offset: e.offset, data: new Uint8Array(e.size).fill(255) });
+    const nvs = rel.nvs, blank = (e) => parts.push({ name: e.name, offset: e.offset, data: new Uint8Array(e.size).fill(255) });
+    let erased = [];
+    if (eraseSettings) {
+      erased = rel.entries.filter((e) => e.offset !== LAYOUT.app.off).map((e) => ({ name: e.name, offset: e.offset, size: e.size }));
+      if (!erased.some((e) => e.offset === nvs.off)) erased.push({ name: "nvs", offset: nvs.off, size: nvs.size });
+      erased.sort((a, b) => a.offset - b.offset);
+      for (const e of erased) blank(e);
+    }
     const ota = rel.entries.find((e) => e.type === 1 && e.subtype === 0);
-    const reset = ota ? [{ name: ota.name, offset: ota.offset, size: ota.size }] : [];
-    for (const e of reset) parts.push({ name: e.name, offset: e.offset, data: new Uint8Array(e.size).fill(255) });
-    const kept = dataParts.filter((e) => !(eraseSettings && e.offset === nvs.off) && !reset.some((r) => r.offset === e.offset));
+    const reset = !eraseSettings && ota ? [{ name: ota.name, offset: ota.offset, size: ota.size }] : [];
+    for (const e of reset) blank(e);
+    const kept = eraseSettings ? [] : dataParts.filter((e) => !reset.some((r) => r.offset === e.offset));
     return { parts, erased, reset, kept, totalBytes: parts.reduce((a, p) => a + p.data.length, 0) };
   }
   function chipCheck(info, rel) {
@@ -1851,14 +1856,14 @@
       if (rel) {
         const erase = $("#fl-erase").checked, plan = planWrite(rel, { eraseSettings: erase });
         show($("#fl-erase-warn"), erase);
-        $("#fl-erase-warn").textContent = t2("fl.erase.warn", { off: hex(rel.nvs.off), size: kb(rel.nvs.size) });
+        $("#fl-erase-warn").textContent = t2("fl.erase.warn", { list: plan.erased.map((e) => e.name).join(", "), size: kb(plan.erased.reduce((a, e) => a + e.size, 0)) });
         const list = (a) => a.map((p) => partName(p.name) + " " + hex(p.offset)).join(", ");
         const kept = plan.kept.map((e) => e.name + " " + hex(e.offset)).join(", ");
         const pl = $("#fl-plan");
         pl.replaceChildren(...[
           el("div", {}, el("b", {}, t2("fl.plan.title"))),
           ...plan.parts.filter((p) => !plan.erased.some((e) => e.offset === p.offset)).map((p) => el("div", { class: "mono" }, `${partName(p.name)}  ${hex(p.offset)}  ${kb(p.data.length)}`)),
-          plan.erased.length ? el("div", { class: "warn" }, t2("fl.plan.erased", { list: list(plan.erased) + " (" + kb(rel.nvs.size) + ")" })) : null,
+          plan.erased.length ? el("div", { class: "warn" }, t2("fl.plan.erased", { list: list(plan.erased) + " (" + kb(plan.erased.reduce((a, e) => a + e.size, 0)) + ")" })) : null,
           kept ? el("div", { class: "mut" }, t2("fl.plan.kept", { list: kept })) : null
         ].filter(Boolean));
       }
@@ -1950,11 +1955,12 @@
     function askWrite() {
       if (phase !== "ready") return;
       if ($("#fl-erase").checked) {
-        $("#fl-confirm-text").textContent = t2("fl.erase.warn", { off: hex(rel.nvs.off), size: kb(rel.nvs.size) });
+        $("#fl-confirm-text").textContent = t2("fl.erase.warn", { list: plan0().erased.map((e) => e.name).join(", "), size: kb(plan0().erased.reduce((a, e) => a + e.size, 0)) });
         phase = "confirm";
         render();
       } else write();
     }
+    const plan0 = () => planWrite(rel, { eraseSettings: true });
     async function write() {
       if (!sess || !rel || phase !== "ready" && phase !== "confirm") return;
       const plan = planWrite(rel, { eraseSettings: $("#fl-erase").checked });
@@ -2571,5 +2577,5 @@
     setEsptool(esp);
     globalThis.__nsnDemo = { serial, esp, conn };
   } else conn = createConn();
-  startApp({ conn, esp, I18N, stamp: true ? "31488b3d" : "dev", demo, tab: q.get("tab") });
+  startApp({ conn, esp, I18N, stamp: true ? "73374ce5" : "dev", demo, tab: q.get("tab") });
 })();

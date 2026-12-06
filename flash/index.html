@@ -17,7 +17,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>NightStand Nano – 燒錄與硬體設定</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="app.css?v=31488b3d">
+<link rel="stylesheet" href="app.css?v=73374ce5">
 </head>
 <body>
 <header class="top">
@@ -72,7 +72,7 @@
     <div id="fl-opts" hidden>
       <fieldset class="modes" id="fl-modes"><legend class="small" data-i18n="fl.mode.title">要做什麼</legend>
         <label class="check"><input type="radio" name="fl-mode" id="fl-mode-update" checked> <span data-i18n="fl.mode.update">更新：寫入韌體，保留設定（Wi-Fi、配對、音量、腳位）</span></label>
-        <label class="check"><input type="radio" name="fl-mode" id="fl-mode-full"> <span class="warn" data-i18n="fl.mode.full">全刷：寫入韌體並清除設定，機器會像全新的一樣開機</span></label>
+        <label class="check"><input type="radio" name="fl-mode" id="fl-mode-full"> <span class="warn" data-i18n="fl.mode.full">全刷：全部清光（設定、另一個應用程式分區），再寫入韌體，像原廠全新一樣</span></label>
       </fieldset>
       <input type="checkbox" id="fl-erase" hidden>
       <p class="warn small" id="fl-erase-warn" hidden></p>
@@ -92,9 +92,9 @@
     <p class="chip ok" id="fl-found" hidden></p>
     <p class="chip warn small" id="fl-speed-note" hidden></p>
     <div id="fl-confirm" class="confirm" hidden>
-      <p class="warn" data-i18n="fl.confirm.title">真的要一併清除設定嗎？</p>
+      <p class="warn" data-i18n="fl.confirm.title">真的要全部清除嗎？</p>
       <p class="small" id="fl-confirm-text"></p>
-      <div class="row"><button class="danger" id="fl-confirm-yes" data-i18n="btn.fl.confirm">是，清除設定並寫入</button><button id="fl-confirm-no" data-i18n="btn.fl.cancel">取消</button></div>
+      <div class="row"><button class="danger" id="fl-confirm-yes" data-i18n="btn.fl.confirm">是，全部清除並寫入</button><button id="fl-confirm-no" data-i18n="btn.fl.cancel">取消</button></div>
     </div>
     <div id="fl-prog" hidden>
       <progress id="fl-bar" max="1000" value="0"></progress>
@@ -205,6 +205,6 @@
 <footer class="wrap foot mut small">
   <span id="build-stamp"></span> · <span data-i18n="foot.legal">頁面：LGPL-2.1-or-later。燒錄使用 esptool-js（Apache-2.0）。</span>
 </footer>
-<script src="app.js?v=31488b3d"></script>
+<script src="app.js?v=73374ce5"></script>
 </body>
 </html>
