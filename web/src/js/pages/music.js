@@ -34,6 +34,8 @@ let lsTok = 0;
 // a line of an `ls` reply that cannot be an entry: a status / JSON line of another command that arrived late (the reply is "what came
 // before 250 ms of quiet", so a slow answer to the previous command can land here), the error line, "?"
 export const notEntry = l => !l || l === "ls: cannot open" || l === "?" || /^\{".*\}$/.test(l);
+// the box keeps its own files (settings, logs, the scene pack, test files) in /sdcard/_player: not music, so it is not listed at the top of the card
+export const isSystemEntry = (base, l) => base === "/sdcard" && l.replace(/\/$/, "") === "_player";
 export async function ls(dir) {
   const tok = ++lsTok, prev = app.cwd, base = dir.replace(/\/+$/, "") || "/";
   app.cwd = base;
@@ -42,7 +44,7 @@ export async function ls(dir) {
   if (tok !== lsTok) return;                                              // a newer folder was asked for meanwhile: that one is drawn
   const ul = $("list"); if (app.link !== "on" && !lines.length) return;   // dropped meanwhile: keep the list as it is
   const keep = base === prev ? ul.scrollTop : 0; ul.textContent = "";
-  const items = lines.filter(l => !notEntry(l)).sort((a, b) => (b.endsWith("/") - a.endsWith("/")) || a.localeCompare(b));
+  const items = lines.filter(l => !notEntry(l) && !isSystemEntry(base, l)).sort((a, b) => (b.endsWith("/") - a.endsWith("/")) || a.localeCompare(b));
   for (const name of items) {
     const li = document.createElement("li"), isDir = name.endsWith("/"), zip = isZipEntry(name);
     li.tabIndex = 0; li.dataset.name = name; if (zip) li.classList.add("zip");

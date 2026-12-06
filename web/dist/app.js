@@ -1905,7 +1905,7 @@
     if (app.link !== "on" && !lines.length) return;
     const keep = base === prev ? ul.scrollTop : 0;
     ul.textContent = "";
-    const items = lines.filter((l) => !notEntry(l)).sort((a, b) => b.endsWith("/") - a.endsWith("/") || a.localeCompare(b));
+    const items = lines.filter((l) => !notEntry(l) && !isSystemEntry(base, l)).sort((a, b) => b.endsWith("/") - a.endsWith("/") || a.localeCompare(b));
     for (const name of items) {
       const li = document.createElement("li"), isDir = name.endsWith("/"), zip = isZipEntry(name);
       li.tabIndex = 0;
@@ -1964,7 +1964,7 @@
       for (const li of $("list").children) li.classList.toggle("cur", !!state.file && li.dataset.name === state.file && state.st !== "idle");
     });
   }
-  var msgTimer, msgView, lsTok, notEntry;
+  var msgTimer, msgView, lsTok, notEntry, isSystemEntry;
   var init_music = __esm({
     "src/js/pages/music.js"() {
       init_app();
@@ -1977,6 +1977,7 @@
       msgView = null;
       lsTok = 0;
       notEntry = (l) => !l || l === "ls: cannot open" || l === "?" || /^\{".*\}$/.test(l);
+      isSystemEntry = (base, l) => base === "/sdcard" && l.replace(/\/$/, "") === "_player";
     }
   });
 
@@ -7999,7 +8000,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "143d519b" : "dev";
+      BUILD = true ? "2cdcbf8d" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
@@ -9057,7 +9058,7 @@
       "/sdcard/Chiptune": ["01 - first.vgm", "02 - second.vgm", "arcade_ym2151.vgz", "mixed_sn_fm.vgz", "ym2151_demo.vgm", "opl_tune.s98", "pc98_song.s98"],
       "/sdcard/packs/nes.zip": ["01 - Title Theme.flac", "02 - Overworld.flac", "03 - Dungeon.flac", "99 - Full Soundtrack (huge).wav"]
     };
-    const lsReply = (cmd) => TREE[cmd.slice(3).trim().replace(/\/+$/, "")] || ["packs/", "Albums/", "Chiptune/", "01 - Intro.flac", "02 - Harbour Lights.flac", "03 - Night Drive.flac", "04 - Slow Rain.mp3"];
+    const lsReply = (cmd) => TREE[cmd.slice(3).trim().replace(/\/+$/, "")] || ["_player/", "packs/", "Albums/", "Chiptune/", "01 - Intro.flac", "02 - Harbour Lights.flac", "03 - Night Drive.flac", "04 - Slow Rain.mp3"];
     const playReply = (cmd) => {
       rtTick();
       if (rtb.state === "running") return ["play: ESP_ERR_INVALID_STATE"];

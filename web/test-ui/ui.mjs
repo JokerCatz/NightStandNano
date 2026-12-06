@@ -129,6 +129,7 @@ await check("music: list, no JSON row", async () => {
   const rows = await until(async () => { const t = await texts("#list li[data-name]"); return t.length ? t : null; }, 10000, "list");
   need(!rows.some(t => t.includes("{")), "a row holds JSON: " + rows.find(t => t.includes("{")));
   need(!rows.some(t => t.includes("�")), "a name is garbled (a character cut between notifications): " + rows.find(t => t.includes("�")));
+  need(!(await texts("#list li")).some(x => x.includes("_player")), "the system folder _player is listed");
   need((await page.textContent("#cwd")) === "/sdcard", "cwd " + await page.textContent("#cwd"));
   return `${rows.length} rows: ${rows.slice(0, 3).join(" ")}`;
 });

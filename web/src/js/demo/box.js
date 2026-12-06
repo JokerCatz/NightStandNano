@@ -267,7 +267,7 @@ export function startDemo() {
   const TREE = { "/sdcard/packs": ["nes.zip/", "Loose Folder/", "08 - Bonus Track.flac"],
     "/sdcard/Chiptune": ["01 - first.vgm", "02 - second.vgm", "arcade_ym2151.vgz", "mixed_sn_fm.vgz", "ym2151_demo.vgm", "opl_tune.s98", "pc98_song.s98"],
     "/sdcard/packs/nes.zip": ["01 - Title Theme.flac", "02 - Overworld.flac", "03 - Dungeon.flac", "99 - Full Soundtrack (huge).wav"] };
-  const lsReply = cmd => TREE[cmd.slice(3).trim().replace(/\/+$/, "")] || ["packs/", "Albums/", "Chiptune/", "01 - Intro.flac", "02 - Harbour Lights.flac", "03 - Night Drive.flac", "04 - Slow Rain.mp3"];
+  const lsReply = cmd => TREE[cmd.slice(3).trim().replace(/\/+$/, "")] || ["_player/", "packs/", "Albums/", "Chiptune/", "01 - Intro.flac", "02 - Harbour Lights.flac", "03 - Night Drive.flac", "04 - Slow Rain.mp3"];
   const playReply = cmd => {
     rtTick(); if (rtb.state === "running") return ["play: ESP_ERR_INVALID_STATE"];
     if (/nes\.zip\/.*huge/i.test(cmd)) return ["play: ESP_ERR_INVALID_SIZE"];
