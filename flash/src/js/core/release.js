@@ -5,17 +5,17 @@
 // partition, three separate files as an alternative to one merged image, the content (not the name) decides.
 //
 // Release names (the release script writes exactly these; the page also takes the raw build names in parentheses):
-//   NightStandNano-<version>-full.bin              ONE merged image, flash offset 0x0 (bootloader at 0x2000, table at 0x8000, app at 0x10000, 0xFF between)
+//   NightStandNano-<version>-full.bin              ONE merged image, flash offset 0x0 (bootloader at 0x2000, table at 0x8000, app at 0x20000, 0xFF between)
 //   NightStandNano-<version>-bootloader.bin        (bootloader.bin)           -> 0x2000
 //   NightStandNano-<version>-partition-table.bin   (partition-table.bin)      -> 0x8000
-//   NightStandNano-<version>-app.bin               (nightstand_nano.bin)      -> 0x10000
+//   NightStandNano-<version>-app.bin               (nightstand_nano.bin)      -> 0x20000 (ota_0)
 // A merged image is NOT written as one block from 0: only the three regions are written, so the settings partition (NVS) in between survives.
 import { md5Hex, sha256Hex } from "./md5.js";
 
 export const LAYOUT = {
   bootloader: { off: 0x2000, max: 0x6000 },   // up to the partition table
   "partition-table": { off: 0x8000, size: 0xc00 },
-  app: { off: 0x10000 },
+  app: { off: 0x20000 },                      // ota_0; the box has two app slots (ota_0, ota_1) and updates itself into the idle one
   flashBytes: 16 << 20,
 };
 export const DEFAULT_NVS = { off: 0x9000, size: 0x6000 };   // app/partitions.csv; the table inside the image wins when it has an nvs entry
@@ -159,7 +159,7 @@ async function analyzeMerged(f) {
   if (boot.end > LAYOUT["partition-table"].off) throw err("size", "bootloader");
   const ptEnd = LAYOUT["partition-table"].off + LAYOUT["partition-table"].size;
   const pt = partitionTable(d.subarray(LAYOUT["partition-table"].off, ptEnd), f.name + " @0x8000");
-  const app = await espImage(d, LAYOUT.app.off, f.name + " @0x10000");
+  const app = await espImage(d, LAYOUT.app.off, f.name + " @0x20000");
   if (!app.hasDesc) throw err("no_desc", f.name);
   // what the build made is what gets written: the gaps (and so the settings area between table and app) must be blank
   if (!allFF(d, boot.end, LAYOUT["partition-table"].off)) throw err("gap", hex(boot.end));
@@ -201,8 +201,12 @@ export function planWrite(rel, { eraseSettings = false } = {}) {
   const nvs = rel.nvs;
   const erased = eraseSettings ? [{ name: "nvs", offset: nvs.off, size: nvs.size }] : [];
   for (const e of erased) parts.push({ name: e.name, offset: e.offset, data: new Uint8Array(e.size).fill(0xff) });
-  const kept = dataParts.filter((e) => !(eraseSettings && e.offset === nvs.off));
-  return { parts, erased, kept, totalBytes: parts.reduce((a, p) => a + p.data.length, 0) };
+  // otadata (data / ota) is always blanked: after a USB flash the box must start from ota_0, where the app was just written, not from the slot an earlier update chose
+  const ota = rel.entries.find((e) => e.type === 1 && e.subtype === 0);
+  const reset = ota ? [{ name: ota.name, offset: ota.offset, size: ota.size }] : [];
+  for (const e of reset) parts.push({ name: e.name, offset: e.offset, data: new Uint8Array(e.size).fill(0xff) });
+  const kept = dataParts.filter((e) => !(eraseSettings && e.offset === nvs.off) && !reset.some((r) => r.offset === e.offset));
+  return { parts, erased, reset, kept, totalBytes: parts.reduce((a, p) => a + p.data.length, 0) };
 }
 
 // the chip and the flash against what the image needs; returns the codes of what is wrong

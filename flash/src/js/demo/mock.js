@@ -134,7 +134,7 @@ export function createMockBoard(opts = {}) {
     board.running = { sd: c.sd, led: c.led };
     if (o.silent) return;
     const sd = c.sd, pins = sdUsed(sd).join(" ");
-    const steps = ["ESP-ROM:esp32s31-20260101", "Build:Jan  1 2026", "rst:0x1 (POWERON)", "I (31) boot: ESP-IDF v6.1 2nd stage bootloader", "I (120) boot: Loaded app from partition at offset 0x10000",
+    const steps = ["ESP-ROM:esp32s31-20260101", "Build:Jan  1 2026", "rst:0x1 (POWERON)", "I (31) boot: ESP-IDF v6.1 2nd stage bootloader", "I (120) boot: Loaded app from partition at offset 0x20000",
       "I (480) nsn: NightStand Nano " + o.version, `I (520) hw: sd ${sd.mode === "spi" ? "spi" : "sdmmc"} ${c.sdC ? "custom" : "default"}: ${pins}; led ${c.ledC ? "custom" : "default"} gpio ${c.led.gpio} ${c.led.order}`,
       "I (700) card: mount " + (cardState() === "mounted" ? "ok" : cardState() === "none" ? "no card" : "failed 0x107"), "I (780) nsn: ready"];
     steps.forEach((s, i) => later(() => line(s), (o.bootMs * i) / steps.length));

@@ -24,11 +24,11 @@ test("merged image: accepted, three regions, settings area untouched", async () 
   const s = releaseSet(), img = mergedImage(s);
   const r = await analyze([f("NightStandNano-1.2.3-full.bin", img)]);
   assert.equal(r.kind, "merged"); assert.equal(r.version, "1.2.3"); assert.equal(r.projectName, "nightstand_nano");
-  assert.deepEqual(r.parts.map((p) => [p.role, p.offset]), [["bootloader", 0x2000], ["partition-table", 0x8000], ["app", 0x10000]]);
+  assert.deepEqual(r.parts.map((p) => [p.role, p.offset]), [["bootloader", 0x2000], ["partition-table", 0x8000], ["app", 0x20000]]);
   assert.deepEqual(r.parts[0].data, s.bootloader);
   assert.deepEqual(r.parts[2].data, s.app);
   assert.deepEqual(r.nvs, { off: 0x9000, size: 0x6000, fromTable: true });
-  assert.equal(r.flashNeeded, 0x10000 + 0xf00000);
+  assert.equal(r.flashNeeded, 0x810000 + 0x7f0000);
   assert.equal(r.flash.matches, true);
   assert.match(r.sha256["NightStandNano-1.2.3-full.bin"], /^[0-9a-f]{64}$/);
 });
@@ -46,30 +46,32 @@ test("three files: accepted in any order, by content", async () => {
 });
 test("write plan: offsets and sizes, settings kept", async () => {
   const s = releaseSet(), r = await analyze(three(s)), p = planWrite(r);
-  assert.deepEqual(p.parts.map((x) => [x.name, x.offset]), [["bootloader", 0x2000], ["partition-table", 0x8000], ["app", 0x10000]]);
+  assert.deepEqual(p.parts.map((x) => [x.name, x.offset]), [["bootloader", 0x2000], ["partition-table", 0x8000], ["app", 0x20000], ["otadata", 0xf000]]);
   assert.ok(p.parts.every((x) => x.data.length % 4 === 0));
   assert.equal(p.parts[0].data.length, s.bootloader.length);
   assert.deepEqual(p.erased, []);
   assert.deepEqual(p.kept.map((e) => e.name), ["nvs", "phy_init"]);
+  assert.deepEqual(p.reset, [{ name: "otadata", offset: 0xf000, size: 0x2000 }]);     // blanked: the box starts from ota_0, where the app was written
+  assert.deepEqual(p.parts.at(-1).data, new Uint8Array(0x2000).fill(0xff));
   // no part overlaps the settings area
-  for (const x of p.parts) assert.ok(x.offset + x.data.length <= 0x9000 || x.offset >= 0x10000, x.name);
+  for (const x of p.parts) assert.ok(x.offset + x.data.length <= 0x9000 || x.offset >= 0xf000, x.name);
   assert.equal(p.totalBytes, p.parts.reduce((a, x) => a + x.data.length, 0));
 });
 test("write plan with erase settings: the nvs region from the table, blank", async () => {
   const r = await analyze(three()), p = planWrite(r, { eraseSettings: true });
   assert.deepEqual(p.erased, [{ name: "nvs", offset: 0x9000, size: 0x6000 }]);
-  const e = p.parts.at(-1);
+  const e = p.parts.find((x) => x.name === "nvs");
   assert.equal(e.name, "nvs"); assert.equal(e.offset, 0x9000); assert.equal(e.data.length, 0x6000); assert.ok(e.data.every((b) => b === 0xff));
   assert.deepEqual(p.kept.map((k) => k.name), ["phy_init"]);
 });
 test("erase uses the nvs entry of the image's own table, and falls back to partitions.csv values", async () => {
-  const moved = [["nvs", 1, 2, 0xa000, 0x8000], ["phy_init", 1, 1, 0x12000, 0x1000], ["factory", 0, 0, 0x20000, 0xe00000]];
-  // app must stay at 0x10000 (it is written there): a table that puts the app elsewhere is refused
+  const moved = [["nvs", 1, 2, 0xa000, 0x8000], ["phy_init", 1, 1, 0x12000, 0x1000], ["ota_0", 0, 0x10, 0x30000, 0xe00000]];
+  // app must stay at 0x20000 (it is written there): a table that puts the app elsewhere is refused
   await fails(three(releaseSet({ entries: moved })), "pt_layout");
-  const ok = [["nvs", 1, 2, 0x9000, 0x4000], ["factory", 0, 0, 0x10000, 0x400000]];
+  const ok = [["nvs", 1, 2, 0x9000, 0x4000], ["ota_0", 0, 0x10, 0x20000, 0x400000]];
   const r = await analyze(three(releaseSet({ entries: ok })));
   assert.deepEqual(r.nvs, { off: 0x9000, size: 0x4000, fromTable: true });
-  const none = await analyze(three(releaseSet({ entries: [["factory", 0, 0, 0x10000, 0x400000]] })));
+  const none = await analyze(three(releaseSet({ entries: [["ota_0", 0, 0x10, 0x20000, 0x400000]] })));
   assert.deepEqual({ off: none.nvs.off, size: none.nvs.size, fromTable: none.nvs.fromTable }, { ...DEFAULT_NVS, fromTable: false });
 });
 
@@ -147,8 +149,8 @@ test("layout constants equal app/partitions.csv", () => {
   if (!existsSync(p)) return;
   const rows = Object.fromEntries(readFileSync(p, "utf8").split("\n").filter((l) => l && !l.startsWith("#")).map((l) => l.split(",").map((x) => x.trim())).map((c) => [c[0], { off: Number(c[3]), size: Number(c[4]) }]));
   assert.equal(rows.nvs.off, DEFAULT_NVS.off); assert.equal(rows.nvs.size, DEFAULT_NVS.size);
-  assert.equal(rows.factory.off, LAYOUT.app.off);
-  assert.equal(rows.factory.off + rows.factory.size, DEFAULT_ENTRIES[2][3] + DEFAULT_ENTRIES[2][4]);
+  assert.equal(rows.ota_0.off, LAYOUT.app.off);
+  assert.equal(rows.ota_1.off + rows.ota_1.size, DEFAULT_ENTRIES.at(-1)[3] + DEFAULT_ENTRIES.at(-1)[4]);
 });
 test("the real build files (when this checkout has a build) are accepted", async (t) => {
   const b = new URL("../../app/build/", import.meta.url), p = (n) => new URL(n, b);

@@ -33,13 +33,13 @@ test("session: ROM loader only (the stub is never uploaded), 115200 then 460800,
   assert.equal(conn.state, "console");
   await conn.close();
 });
-test("write: the regions go to 0x2000 / 0x8000 / 0x10000, progress runs 0..1, verification uses the chip's MD5", async () => {
+test("write: the regions go to 0x2000 / 0x8000 / 0x20000 / otadata 0xF000, progress runs 0..1, verification uses the chip's MD5", async () => {
   const { conn, esp } = await setup();
   const { plan: p } = await plan();
   const s = await beginSession({ conn, esp });
   const prog = [], phases = new Set();
   await s.write(p.parts, { onProgress: (f, m) => { prog.push(f); phases.add(m.phase); } });
-  assert.deepEqual(esp.state.writeCalls[0].map((x) => x.address), [0x2000, 0x8000, 0x10000]);
+  assert.deepEqual(esp.state.writeCalls[0].map((x) => x.address), [0x2000, 0x8000, 0x20000, 0xf000]);
   assert.deepEqual([...phases], ["write", "verify"]);
   assert.ok(prog.every((v, i) => i === 0 || v >= prog[i - 1]) && prog.at(-1) === 1);
   await s.end(); await conn.close();

@@ -96,8 +96,8 @@ const csv = join(ROOT, "../app/partitions.csv");
 if (existsSync(csv)) {
   const rows = Object.fromEntries(readFileSync(csv, "utf8").split("\n").filter((l) => l.trim() && !l.startsWith("#")).map((l) => l.split(",").map((x) => x.trim())).map((c) => [c[0], { off: Number(c[3]), size: Number(c[4]) }]));
   if (!rows.nvs || rows.nvs.off !== DEFAULT_NVS.off || rows.nvs.size !== DEFAULT_NVS.size) say("release.js DEFAULT_NVS differs from partitions.csv nvs " + JSON.stringify(rows.nvs));
-  if (!rows.factory || rows.factory.off !== LAYOUT.app.off) say("release.js app offset differs from partitions.csv factory " + JSON.stringify(rows.factory));
-  if (rows.factory && rows.factory.off + rows.factory.size > LAYOUT.flashBytes) say("the factory partition does not fit in 16 MB");
+  if (!rows.ota_0 || rows.ota_0.off !== LAYOUT.app.off) say("release.js app offset differs from partitions.csv ota_0 " + JSON.stringify(rows.ota_0));
+  if (rows.ota_1 && rows.ota_1.off + rows.ota_1.size > LAYOUT.flashBytes) say("the ota_1 partition does not fit in 16 MB");
 } else console.log("  (info) ../app/partitions.csv not found: skipped");
 console.log(bad ? "PROBLEMS: " + bad : "OK: no problems");
 process.exit(bad ? 1 : 0);

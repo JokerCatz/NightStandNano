@@ -13,25 +13,25 @@ Attach these to the GitHub release (`<version>` is free text such as `1.2.3` or 
 
 | File | What | Flashed at |
 |---|---|---|
-| `NightStandNano-<version>-full.bin` | ONE merged image made by `esptool merge-bin` with `--flash-mode keep --flash-size keep --flash-freq keep`: starts at flash offset 0x0, 0xFF up to 0x2000, bootloader at 0x2000, partition table at 0x8000, app at 0x10000, 0xFF between, nothing after the end of the app | 0x0 by esptool; the page writes only the three regions |
+| `NightStandNano-<version>-full.bin` | ONE merged image made by `esptool merge-bin` with `--flash-mode keep --flash-size keep --flash-freq keep`: starts at flash offset 0x0, 0xFF up to 0x2000, bootloader at 0x2000, partition table at 0x8000, app at 0x20000 (ota_0), 0xFF between, nothing after the end of the app | 0x0 by esptool; the page writes only the three regions |
 | `NightStandNano-<version>-bootloader.bin` | `bootloader/bootloader.bin` | 0x2000 |
 | `NightStandNano-<version>-partition-table.bin` | `partition_table/partition-table.bin` (with its MD5 line, as IDF writes it) | 0x8000 |
-| `NightStandNano-<version>-app.bin` | `nightstand_nano.bin` | 0x10000 |
+| `NightStandNano-<version>-app.bin` | `nightstand_nano.bin` | 0x20000 |
 
 The page accepts either the one merged file, or all three separate files. The raw build names `bootloader.bin`, `partition-table.bin` and
 `nightstand_nano.bin` are accepted too. Detection is by content (the name is only a hint): a merged image is 0xFF up to 0x2000 and an ESP image
 (magic byte 0xE9, chip id 32 = ESP32-S31, SHA-256 appended) at 0x2000; the table starts `AA 50` and ends with an MD5 line; the app carries an
-`esp_app_desc_t` (magic 0xABCD5432 at 0x20). The gaps in a merged image, including the settings area 0x9000..0x10000, must be 0xFF, and nothing
+`esp_app_desc_t` (magic 0xABCD5432 at 0x20). The gaps in a merged image, including the settings area 0x9000..0x20000, must be 0xFF, and nothing
 may follow the app: a flash read-back is refused. Keep the build free of host paths (`CONFIG_APP_REPRODUCIBLE_BUILD=y`).
 
 Flashing runs at 460800 baud; if the speed change or the first write fails the page retries once at 115200 and says so ("Advanced" lets you pick 460800 / 230400 / 115200).
 
 Manual command line (what the page does, for the release notes): `python -m esptool --chip esp32s31 -b 460800 --before default-reset --after hard-reset --no-stub write-flash --flash-mode dio --flash-size 16MB --flash-freq 80m 0x0 NightStandNano-<version>-full.bin`
-(this erases the settings area, unlike the page) or `... 0x2000 bootloader.bin 0x8000 partition-table.bin 0x10000 nightstand_nano.bin`.
+(this erases the settings area, unlike the page) or `... 0x2000 bootloader.bin 0x8000 partition-table.bin 0x20000 nightstand_nano.bin`.
 
 A flash keeps settings: only bootloader, table and app are written. "Also erase the settings (NVS)" (off by default, with a warning) additionally
 blanks the `nvs` partition of the image's own table (0x9000, 0x6000 per `app/partitions.csv`): Wi-Fi settings, Bluetooth pairings, volume and the
-hardware pin settings are lost. `phy_init` (0xF000) is never touched.
+hardware pin settings are lost. `phy_init` (0x11000) is never touched. `otadata` (0xF000, 0x2000) is always blanked, so the box starts from `ota_0`, where the app was just written (the box has two app slots, `ota_0` and `ota_1`; after an over-the-air update the other one runs).
 
 ## Hardware tab: console protocol (115200 baud, text lines)
 

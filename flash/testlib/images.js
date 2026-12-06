@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Synthetic firmware images for the tests and the screenshots (NOT firmware): valid ESP image structure (header, segments, checksum byte, appended
-// SHA-256), an esp_app_desc_t, a partition table with its MD5 line, and the merged layout (bootloader 0x2000, table 0x8000, app 0x10000, 0xFF between).
+// SHA-256), an esp_app_desc_t, a partition table with its MD5 line, and the merged layout (bootloader 0x2000, table 0x8000, app 0x20000, 0xFF between).
 import { createHash } from "node:crypto";
 
-export const DEFAULT_ENTRIES = [["nvs", 1, 2, 0x9000, 0x6000], ["phy_init", 1, 1, 0xf000, 0x1000], ["factory", 0, 0, 0x10000, 0xf00000]];
+export const DEFAULT_ENTRIES = [["nvs", 1, 2, 0x9000, 0x6000], ["otadata", 1, 0, 0xf000, 0x2000], ["phy_init", 1, 1, 0x11000, 0x1000], ["ota_0", 0, 0x10, 0x20000, 0x7f0000], ["ota_1", 0, 0x11, 0x810000, 0x7f0000]];
 const u32 = (n) => { const b = Buffer.alloc(4); b.writeUInt32LE(n >>> 0); return b; };
 const pad = (s, n) => { const b = Buffer.alloc(n); Buffer.from(s).copy(b); return b; };
 
@@ -42,9 +42,9 @@ export function releaseSet({ version = "1.2.3", appLen = 60000, bootLen = 3000, 
   };
 }
 export function mergedImage(set) {
-  const out = new Uint8Array(0x10000 + set.app.length).fill(0xff);
+  const out = new Uint8Array(0x20000 + set.app.length).fill(0xff);
   out.set(set.bootloader, 0x2000);
   out.set(set["partition-table"], 0x8000);
-  out.set(set.app, 0x10000);
+  out.set(set.app, 0x20000);
   return out;
 }
