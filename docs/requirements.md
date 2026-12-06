@@ -284,3 +284,8 @@ Known limits: a VGM / VGZ larger than what PSRAM can give in one block (about 13
 - 藍牙、Auracast、I2S 範本仍收 S16：`pull` 從同一個環取前 16 位元（同一個轉換）。**這三條路徑還沒在板上試過**（沒有耳機）。
 - 板上（DAWN PRO2，`sys` 的 `dac.bits` = 24）：16 位元 MP3、24 位元 FLAC 96 kHz／WAV、32 位元整數與浮點 WAV、192 kHz FLAC 都能播，掉幀 0；`boxtest --uart` 94 項全過。實際位元是否完整到 DAC 只能靠耳朵或擷取。
 - `boxtest.py --setup` 多了 `d24.flac d24.wav d32.wav d32f.wav`。
+
+## 2026-12-06 第二顆小尾巴：CX31993+97220 hifi audio（06cb:1594，UAC2，單端點，非 async）
+- `usbprobe` 式列表（player 開機 log）：alt 16 位元 mps 192／24 位元 mps 288／32 位元 mps 384；取樣率離散 8／16／32／44.1／48／96／192／384 kHz（沒有 88.2、176.4）。自動選 24 位元 alt。
+- 實測（`dac.bits` = 24，掉幀 0）：44.1／48／16 kHz 原樣；96 kHz 24 位元 FLAC、192 kHz 原樣；88.2 kHz → 44.1、176.4 kHz → 44.1（整數倍減半，小尾巴沒宣告這兩個）。sync／adaptive 與 async 兩種都已驗證能播。
+- 未解：352.8／384 kHz 的 FLAC（ffmpeg 預設 32768 取樣一個 frame；192 kHz 是 16384）有時在串流開始 1–2 ms 後就被播放器停掉，沒有錯誤訊息；DAWN 上 352.8 kHz 必現、384 kHz 偶發，這顆 384 kHz 必現。懷疑是 FLAC 後端對大 frame 的處理（`pc_backend_flac.c`），還沒查。
