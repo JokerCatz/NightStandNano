@@ -268,3 +268,12 @@ Known limits: a VGM / VGZ larger than what PSRAM can give in one block (about 13
 - 網頁點擊測試（`web/test-ui/ui.mjs`，無頭 Chrome）：`?demo` 27 項全過；接真盒子（`tools/boxbridge.py`，UART 與 BLE MTU 23）27 項全過。過程中找到並修好：
   (1) `st` 的 `title` 在電台停掉後一直是電台最後一首歌名，之後播卡上的檔案也顯示它（改為只有來源是電台時才用 ICY 標題）；
   (2) 網頁把每個 BLE 通知各自解成 UTF-8，中文字被切在兩個通知之間時會變成亂碼（改為整條串流解碼）。
+
+## 2026-12-06 USB DAC：MOONDROP DAWN PRO2（async UAC2，主人接上小尾巴後沒有聲音／控制命令逾時）
+- 症狀依序：`dac: null` → 認到但 `playback alt=0 ... 0ch`（改 `cur_neps >= 1`：async DAC 的串流 alt 有 2 個端點，資料 OUT + 回授 IN）→ `EP MPS (776) exceeds supported limit (512)`（預設週期性 FIFO 太小，`nsn_uac_start` 改用 `fifo_settings_custom` nptx 128／ptx 256／rx 130 行）→ 播完第一首後所有 EP0 控制命令都不會完成，只有拔電才恢復。
+- 根因（Fable 看 usb 1.6.0 原始碼找到）：`usb_host_interface_claim()` 只配置管道，**不送 SET_INTERFACE**；我們一直把 ISO 資料送到 DAC 沒啟用的端點，DAC 之後不回應 EP0。修正：claim 後送 `SET_INTERFACE(alt)`，停止時再切回 alt 0。FIFO、停止順序、分線器都不是原因（都試過）。
+- `ctl()` 逾時時不能釋放傳輸（它還排在 EP0 管道裡）；`usb_host_endpoint_flush(dev, 0)` 在這個函式庫會被拒絕。
+- 播放器的 `dac_rate_ok`：DAC 宣告了取樣率範圍就以它為準（不在範圍內的重取樣到範圍內最近的；16 kHz 檔案在這顆上走 48 kHz）。
+- 這顆的端點 MPS 一律 776（照 384 kHz 宣告）；`MPS_MAX` 放寬到 1024，放不放得下由 FIFO 設定決定。
+- 測試：`tools/boxtest.py --uart` 在這顆上 94 項全過；`tools/usbprobe/`：只列出 USB 裝置與描述表的小韌體（燒在 0x10000，燒完要把播放器燒回去）。
+- 待確認：實際有沒有聲音（log 只看得到資料送出去，要耳朵確認）；async 回授端點沒有讀（長時間播放可能漂移）；熱插拔偶有 `panic` 重開原因（其實是整板斷電後的 `pwr_glitch`，未再重現）。

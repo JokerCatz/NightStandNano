@@ -18,6 +18,7 @@ static const char *TAG = "uac";
 #define UAC_RANGE     0x02
 #define CS_SAM_FREQ   0x01
 
+#define MPS_MAX 1024     /* the largest isochronous packet USB high speed allows; whether the DWC FIFO takes it is set by fifo_settings_custom in nsn_uac_start */
 typedef struct { uint8_t ifn, alt, ep; uint16_t mps; uint8_t channels, subslot, bits; } as_alt_t;
 
 static usb_host_client_handle_t s_cli;
@@ -58,7 +59,10 @@ static esp_err_t ctl(uint8_t reqtype, uint8_t req, uint16_t val, uint16_t idx, v
     xSemaphoreTake(s_ctl_done, 0);
     e = usb_host_transfer_submit_control(s_cli, t);
     if (e == ESP_OK) {
-        if (xSemaphoreTake(s_ctl_done, pdMS_TO_TICKS(1500)) != pdTRUE) e = ESP_ERR_TIMEOUT;
+        if (xSemaphoreTake(s_ctl_done, pdMS_TO_TICKS(1500)) != pdTRUE) {
+            ESP_LOGW(TAG, "control request %02x/%02x: no completion (the DAC does not answer)", reqtype, req);
+            return ESP_ERR_TIMEOUT;                    /* the transfer is still queued on EP0: freeing it would leave the pipe pointing at freed memory */
+        }
         else if (t->status != USB_TRANSFER_STATUS_COMPLETED) e = ESP_FAIL;
         else if ((reqtype & 0x80) && len) memcpy(data, t->data_buffer + sizeof *sp, t->actual_num_bytes - sizeof *sp < len ? t->actual_num_bytes - sizeof *sp : len);
     }
@@ -80,13 +84,14 @@ static void parse_config(const uint8_t *p, size_t total)
         if (type == 0x05 && len >= 7 && cur_cls == 0x03) ESP_LOGI(TAG, "  HID endpoint 0x%02x attr 0x%02x mps %d interval %d", d[2], d[3], d[4] | d[5] << 8, d[6]);
         if (type == 0x04 && len >= 9) {                         /* interface */
             if (d[3] == 0) ESP_LOGI(TAG, "interface %d: class 0x%02x sub 0x%02x proto 0x%02x, %d endpoint(s)", d[2], d[5], d[6], d[7], d[4]);   /* what the device offers (HID = 0x03: line-control buttons) */
-            if (have_cand && cand.ep && cand.channels) {         /* close the previous alt */
+            if (have_cand && cand.ep && cand.channels) ESP_LOGI(TAG, "  alt %d: ep 0x%02x mps %d, %dch %d-bit in %d-byte slots%s", cand.alt, cand.ep, cand.mps, cand.channels, cand.bits, cand.subslot, cand.mps > MPS_MAX ? " (too big for USB)" : "");
+            if (have_cand && cand.ep && cand.channels && cand.mps <= MPS_MAX) {         /* close the previous alt */
                 bool pref = cand.subslot == 2 && cand.bits == 16 && cand.channels == 2;
                 if (!best_ok || (pref && !(best.subslot == 2 && best.bits == 16))) { best = cand; best_ok = true; }
             }
             cur_if = d[2]; cur_alt = d[3]; cur_neps = d[4]; cur_cls = d[5]; cur_sub = d[6];
             have_cand = false;
-            if (cur_cls == 1 && cur_sub == 2 && cur_neps == 1) { cand = (as_alt_t){ .ifn = cur_if, .alt = cur_alt }; have_cand = true; }
+            if (cur_cls == 1 && cur_sub == 2 && cur_neps >= 1) {   /* 2 endpoints = async: data OUT + feedback IN (the IN one is skipped below) */ cand = (as_alt_t){ .ifn = cur_if, .alt = cur_alt }; have_cand = true; }
             if (cur_cls == 1 && cur_sub == 1) s_ac_if = cur_if;
         } else if (type == 0x24 && cur_cls == 1 && len >= 4) {   /* class-specific */
             uint8_t sub = d[2];
@@ -98,7 +103,8 @@ static void parse_config(const uint8_t *p, size_t total)
             cand.ep = d[2]; cand.mps = d[4] | (d[5] & 0x07) << 8;
         }
     }
-    if (have_cand && cand.ep && cand.channels) {
+    if (have_cand && cand.ep && cand.channels) ESP_LOGI(TAG, "  alt %d: ep 0x%02x mps %d, %dch %d-bit in %d-byte slots%s", cand.alt, cand.ep, cand.mps, cand.channels, cand.bits, cand.subslot, cand.mps > MPS_MAX ? " (too big for USB)" : "");
+    if (have_cand && cand.ep && cand.channels && cand.mps <= MPS_MAX) {
         bool pref = cand.subslot == 2 && cand.bits == 16 && cand.channels == 2;
         if (!best_ok || (pref && !(best.subslot == 2 && best.bits == 16))) { best = cand; best_ok = true; }
     }
@@ -190,6 +196,10 @@ esp_err_t nsn_uac_play(uint32_t rate, nsn_pcm_pull_t pull, void *ctx)
     }
     e = usb_host_interface_claim(s_cli, s_dev, s_as_if, s_alt.alt);
     if (e != ESP_OK) { ESP_LOGE(TAG, "claim AS interface failed: %s", esp_err_to_name(e)); return e; }
+    /* usb_host_interface_claim only allocates the pipes; the DAC is told to switch to the streaming alt by SET_INTERFACE. Without it the
+     * isochronous data goes to an endpoint the DAC has not enabled, and the DAC stops answering on EP0 (needs a power cycle). */
+    e = ctl(0x01, 0x0B, s_alt.alt, s_as_if, NULL, 0);
+    if (e != ESP_OK) { ESP_LOGE(TAG, "SET_INTERFACE alt %d failed: %s", s_alt.alt, esp_err_to_name(e)); usb_host_interface_release(s_cli, s_dev, s_as_if); return e; }
     s_pull = pull; s_pull_ctx = ctx; s_rate = rate; s_acc = 0; s_stop = false; s_inflight = 0;
     for (int i = 0; i < ISO_XFERS; i++) {
         if (usb_host_transfer_alloc(ISO_PKTS * ((rate / 8000 + 1) * s_alt.channels * s_alt.subslot), ISO_PKTS, &s_xfer[i]) != ESP_OK) { e = ESP_ERR_NO_MEM; break; }
@@ -209,7 +219,11 @@ void nsn_uac_stop(void)
     if (s_dev) { usb_host_endpoint_halt(s_dev, s_alt.ep); usb_host_endpoint_flush(s_dev, s_alt.ep); }
     for (int i = 0; i < 100 && s_inflight > 0; i++) vTaskDelay(pdMS_TO_TICKS(5));
     for (int i = 0; i < ISO_XFERS; i++) if (s_xfer[i]) { usb_host_transfer_free(s_xfer[i]); s_xfer[i] = NULL; }
-    if (s_dev && s_streaming) { usb_host_endpoint_clear(s_dev, s_alt.ep); usb_host_interface_release(s_cli, s_dev, s_as_if); }
+    if (s_dev && s_streaming) {
+        usb_host_endpoint_clear(s_dev, s_alt.ep);
+        if (ctl(0x01, 0x0B, 0, s_as_if, NULL, 0) != ESP_OK) ESP_LOGW(TAG, "SET_INTERFACE alt 0 failed");   /* back to the idle alt */
+        usb_host_interface_release(s_cli, s_dev, s_as_if);
+    }
     s_streaming = false;
 }
 
@@ -333,8 +347,11 @@ static void uac_task(void *arg)
 esp_err_t nsn_uac_start(void)
 {
     s_q = xQueueCreate(4, 1); s_ctl_done = xSemaphoreCreateBinary();
-    const usb_host_config_t hc = { .intr_flags = ESP_INTR_FLAG_LEVEL1 };
+
+    /* FIFO lines (4 bytes each): the DAWN PRO2's stream endpoint takes 776 bytes per microframe, the default periodic FIFO (512 bytes) is too small for it. */
+    const usb_host_config_t hc = { .intr_flags = ESP_INTR_FLAG_LEVEL1, .fifo_settings_custom = { .nptx_fifo_lines = 128, .ptx_fifo_lines = 256, .rx_fifo_lines = 130 } };
     esp_err_t e = usb_host_install(&hc);
+    ESP_LOGI(TAG, "usb_host_install: %s", esp_err_to_name(e));
     if (e != ESP_OK) return e;
     const usb_host_client_config_t cc = { .is_synchronous = false, .max_num_event_msg = 5, .async = { .client_event_callback = client_cb } };
     e = usb_host_client_register(&cc, &s_cli);

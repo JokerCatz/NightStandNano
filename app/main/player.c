@@ -194,6 +194,7 @@ static bool legacy_rate(uint32_t r)
  * today's list (a rate the test measured good is allowed even when it is not on the list: 88.2 / 176.4 kHz). */
 static bool dac_rate_ok(uint32_t r)
 {
+    if (nsn_uac_rates_known() && !nsn_uac_rate_advertised(r)) return false;      /* the DAC's own list is the limit (a DAC that lists 44.1 kHz and up must not be given 16 kHz) */
     if (!nsn_ratetest_any()) return legacy_rate(r);
     int v = nsn_ratetest_verdict(r);
     if (v == NSN_RT_BAD || !nsn_uac_rate_advertised(r)) return false;
