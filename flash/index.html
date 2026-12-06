@@ -17,7 +17,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>NightStand Nano – 燒錄與硬體設定</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="app.css?v=168a6133">
+<link rel="stylesheet" href="app.css?v=b0fbb125">
 </head>
 <body>
 <header class="top">
@@ -61,7 +61,7 @@
 
   <!-- ===== flash ===== -->
   <section class="card" id="tab-flash" role="tabpanel" aria-labelledby="tab-btn-flash">
-    <p data-i18n="fl.intro">到 Releases 頁面下載發佈檔，在這裡選取，再連線並寫入。更新會保留你的設定（Wi-Fi、藍牙配對、音量、腳位），除非你勾選清除設定。</p>
+    <p data-i18n="fl.intro">到 Releases 頁面下載發佈檔，在這裡選取，再連線並寫入。更新會保留你的設定（Wi-Fi、藍牙配對、音量、腳位），除非你勾選清除設定。只有第一次需要這個頁面和傳輸線：之後可以在控制頁（設定，再選韌體更新）讓機器自己更新。</p>
     <details class="help"><summary data-i18n="fl.files.title">要選哪些檔案？</summary><p class="mut" data-i18n="fl.files.body">選一個合併映像 NightStandNano-&lt;版本&gt;-full.bin，或三個檔案：NightStandNano-&lt;版本&gt;-bootloader.bin、NightStandNano-&lt;版本&gt;-partition-table.bin、NightStandNano-&lt;版本&gt;-app.bin（建置原名 bootloader.bin、partition-table.bin、nightstand_nano.bin 也可以）。頁面檢查的是內容，不是檔名。</p></details>
     <div class="drop" id="fl-drop">
       <button class="primary" id="fl-pick" data-i18n="fl.pick">選擇韌體檔…</button>
@@ -100,7 +100,7 @@
     <div id="fl-done" class="done" hidden>
       <h3 data-i18n="fl.done.title">燒錄完成並已驗證。機器正在重新啟動。</h3>
       <p class="small"><b data-i18n="fl.done.next">接下來</b></p>
-      <ol class="small"><li data-i18n="fl.done.s1">打開控制頁，用藍牙連上機器。</li><li data-i18n="fl.done.s2">在那裡設定 Wi-Fi（設定，再選 Wi-Fi）。</li><li data-i18n="fl.done.s3">只有板子和預設不同時：到本頁的「硬體設定」分頁設定 SD 卡與 LED 腳位。</li></ol>
+      <ol class="small"><li data-i18n="fl.done.s1">打開控制頁，用藍牙連上機器。</li><li data-i18n="fl.done.s2">在那裡設定 Wi-Fi（設定，再選 Wi-Fi）。</li><li data-i18n="fl.done.s3">只有板子和預設不同時：到本頁的「硬體設定」分頁設定 SD 卡與 LED 腳位。</li><li data-i18n="fl.done.s4">之後不用再接線：到控制頁的「設定」再選「韌體更新」就能更新。</li></ol>
       <p><a class="btn primary" id="fl-open-control" href="../" data-i18n="btn.openControl">打開控制頁</a></p>
     </div>
     <details class="help" id="fl-manual"><summary data-i18n="fl.manual.title">如果自動重設沒有用</summary><p class="mut" data-i18n="fl.manual.body">手動進入：按住 BOOT 鍵，點一下 RESET，繼續按住 BOOT 並按「連線並檢查機器」，出現「找到」後再放開 BOOT。也請確認線接在 UART 埠（不是 USB DAC 的埠）、線材能傳資料，而且沒有其他程式開著這個埠。</p></details>
@@ -201,6 +201,6 @@
 <footer class="wrap foot mut small">
   <span id="build-stamp"></span> · <span data-i18n="foot.legal">頁面：LGPL-2.1-or-later。燒錄使用 esptool-js（Apache-2.0）。</span>
 </footer>
-<script src="app.js?v=168a6133"></script>
+<script src="app.js?v=b0fbb125"></script>
 </body>
 </html>
