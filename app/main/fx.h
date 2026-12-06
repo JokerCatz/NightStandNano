@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #pragma once
-/* The sound effects as device state (spec docs/archive/specs/2026-11-13-fx-apps-design.md §3.3, §4, §5): the values of every fx app, the
+/* The sound effects as device state (spec: the fx-apps design of 2026-11-13, no longer in this repository; §3.3, §4, §5): the values of every fx app, the
  * file /sdcard/_player/config/fx.txt, the posting to the chain, the mode bits. Portable (built in the simulator); the audio half is fx_audio.[ch].
  * LVGL task unless said. */
 #include <stdbool.h>

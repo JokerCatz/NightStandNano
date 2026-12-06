@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #pragma once
-/* Sound effects as apps (spec docs/archive/specs/2026-11-13-fx-apps-design.md §2, §5).
+/* Sound effects as apps (spec: the fx-apps design of 2026-11-13, no longer in this repository; §2, §5).
  * One app = DSP + parameter table + description + cost class. The chain order is ONE const table (pc_fxchain.c);
  * pages are generated from the parameter tables. Pure C, no ESP-IDF: host-tested (host_test/test_fxapp*.c). */
 #include <stdbool.h>

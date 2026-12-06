@@ -1,169 +1,169 @@
-# 指令參考
+# Command Reference
 
-UART 序列埠（115200 baud，一行一個指令）與 BLE 的 CMD 特徵使用同一張指令表（`app/main/cmd.c` 的 `k_cmds`）。
-網頁與 App 用的就是這些指令；回覆是文字行。標示「**只有 UART**」的指令經 BLE 一律回 `?`（由指令分派器統一擋下，見 `cmd.c`）：
-寫檔、刪檔、改腳位、重開機、會讓裝置當機的測試，都只能接線操作。
+The UART serial port (115200 baud, one command per line) and the BLE CMD characteristic use the same command table (`k_cmds` in `app/main/cmd.c`).
+The web page and the app use exactly these commands; replies are lines of text. Commands marked "**UART only**" always reply `?` over BLE (the command dispatcher blocks them in one place, see `cmd.c`):
+writing files, deleting files, changing pins, rebooting, and tests that crash the device can only be done over a wired connection.
 
 ## BLE GATT
 
-服務 `7f2a0001-a1c4-4e53-9a31-6e73616e6f00`（廣告名稱 `NightStand Nano`）
+Service `7f2a0001-a1c4-4e53-9a31-6e73616e6f00` (advertised name `NightStand Nano`)
 
-| 特徵 | UUID | 方向 | 內容 |
+| Characteristic | UUID | Direction | Content |
 |---|---|---|---|
-| CMD | `7f2a0002-…` | 寫入 | 一行文字指令 |
-| EVT | `7f2a0003-…` | 通知 | 回覆文字，每行以 `\n` 結尾，依 MTU 切段 |
-| SPEC | `7f2a0004-…` | 通知／讀 | `[序號, 32, 32 個頻段 0..255]`（40 Hz–16 kHz，約每 33 ms 一筆） |
+| CMD | `7f2a0002-…` | Write | One line of text command |
+| EVT | `7f2a0003-…` | Notify | Reply text, each line ending with `\n`, split according to the MTU |
+| SPEC | `7f2a0004-…` | Notify / read | `[sequence number, 32, 32 bands 0..255]` (40 Hz–16 kHz, about one record every 33 ms) |
 
-**回覆的邊界（framing）**：指令前加 `@<編號> `（1–999999），回覆就會夾在 `\x02<編號>` 與 `\x03<編號> <行數>` 兩行之間，例如
-`@12 st` → `\x0212`、`{"st":…}`、`\x0312 1`。網頁與 `tools/boxtest.py` 一律這樣送：看到結束行才算收完（不靠「安靜多久」猜），
-晚到的行帶著自己的編號、不會算到下一個指令，行數對不上就知道漏了。沒有 `@` 的指令（在序列埠手打）照舊不加框。
-UART 與 BLE 都一樣；BLE 的指令最長 400 位元組，超過 MTU 時用分段寫入（prepared write）。
+**Reply boundaries (framing)**: put `@<number> ` (1–999999) in front of a command, and the reply is sandwiched between the two lines `\x02<number>` and `\x03<number> <line count>`, for example
+`@12 st` → `\x0212`, `{"st":…}`, `\x0312 1`. The web page and `tools/boxtest.py` always send it this way: the reply counts as complete only when the end line is seen (no guessing from "how long it has been quiet"),
+a late line carries its own number and is not counted toward the next command, and a line count that does not match shows that a line was lost. A command without `@` (typed by hand on the serial port) is left unframed as before.
+This is the same for UART and BLE; a BLE command is at most 400 bytes, and when it exceeds the MTU it is written in segments (prepared write).
 
-BLE 沒有加密，範圍內的任何人都能連線與控制播放，這是設計取捨（見 README「安全」）。
+BLE has no encryption: anyone in range can connect and control playback. This is a design trade-off (see "Security" in the README).
 
-## 狀態
+## Status
 
-| 指令 | 說明 |
+| Command | Description |
 |---|---|
-| `st` | 一行 JSON：狀態（`st`: idle／playing／paused）、卡片（`card`: ok／bad／none）、格式、取樣率、位置、長度、音量、曲目、睡眠剩餘、兩核心 CPU%（`cpu`）、播放方式、斷音次數（`und`）、輸出、DAC／藍牙／Wi-Fi 是否連線、可用記憶體、歌名、電台狀態、檔名、是否有書籤（`bm`）、標籤（`artist`／`album`）、ReplayGain（`rg`）、重型效果是否暫停（`fxshed`）、無縫播放（`gapless`）、音量上限（`vmax`）、DAC 上限（`dacmax`） |
-| `status` | 播放狀態的一行文字 |
-| `spec` | 目前的 32 頻段（十六進位） |
-| `ver` | `ver <版本> idf=<IDF 版本> chip=esp32s31 built=<ELF SHA-256 前 9 碼>`；建置可重現，所以沒有日期 |
-| `card` | 一行：`card state=mounted\|unreadable\|none size= free= fs= name= serial= fmt=` |
-| `time` | 時鐘狀態；`time set <秒> [時區]`（網頁用來校時，NTP 已同步時只套用時區）、`time tz <時區>`（預設 CST-8） |
+| `st` | One line of JSON: state (`st`: idle / playing / paused), card (`card`: ok / bad / none), format, sample rate, position, length, volume, track, sleep time remaining, CPU% of the two cores (`cpu`), play mode, underrun count (`und`), output, whether the DAC / Bluetooth / Wi-Fi are connected, free memory, song title, radio state, file name, whether there is a bookmark (`bm`), tags (`artist` / `album`), ReplayGain (`rg`), whether heavy effects are suspended (`fxshed`), gapless playback (`gapless`), volume limit (`vmax`), DAC limit (`dacmax`) |
+| `status` | A one-line text of the playback state |
+| `spec` | The current 32 bands (hexadecimal) |
+| `ver` | `ver <version> idf=<IDF version> chip=esp32s31 built=<first 9 characters of the ELF SHA-256>`; builds are reproducible, so there is no date |
+| `card` | One line: `card state=mounted\|unreadable\|none size= free= fs= name= serial= fmt=` |
+| `time` | Clock state; `time set <seconds> [timezone]` (used by the web page to set the time; when NTP is already synchronized only the timezone is applied), `time tz <timezone>` (default CST-8) |
 
-## 播放
+## Playback
 
-| 指令 | 說明 |
+| Command | Description |
 |---|---|
-| `play <路徑或資料夾>` | 檔案、資料夾（連續播放）、`.zip`（當資料夾走進去，`<zip>/<項目>` 也可）。回覆 `play: ESP_OK`，或 `play: <esp 錯誤名>`；`.vgm` / `.vgz` 由 `vgmgate.c` 看標頭分流：GME 能播的晶片（SN76489、YM2612、YM2413）給 GME，YM2151／YM2203（單或雙晶片）給 FM 後端（`components/fmvgm`），`.s98` 一律給 FM 後端；單一檔案被拒絕時是 `play: ESP_ERR_NOT_SUPPORTED unsupported chip YM2608, OKIM6295`（寫了沒有人能播的晶片）、`… unsupported chip SN76489 + YM2151 (mixed)`（GME 的晶片與 FM 晶片混在同一檔，一個檔只能由一個後端播）或 `… file too large (N MB, M MB free)`（檔案展開後比 PSRAM 一個區塊能給的還大，上限最多 24 MB；.vgz 在原地展開）或 `… too heavy for Bluetooth AAC`（這個晶片組在目前輸出與核心配置下已知太重，換輕的輸出就能播）。資料夾、播放清單、zip 內打不開或被拒絕的檔會被跳過，`events` 多一行 `skip <檔名>: chip YM2151`、`skip <檔名>: too heavy for Bluetooth AAC`（或 GME 的理由）；播到一半 FM 晶片的產生跟不上（見 `dbg fm`）也是同樣的一行，然後換下一首 |
-| `stop`、`pause`、`resume` | 待機時 `resume` 從書籤（上次停止的位置）接著播 |
-| `next`、`prev` | 多曲檔（晶片音樂）先在檔內換曲 |
-| `vol [0-100]` | 目前輸出的音量（每種輸出各自記住），不會超過 `vollimit` |
-| `vollimit [0-100]` | 音量上限，預設 100，任何路徑都不會超過 |
-| `mode folder\|shuffle\|one\|once` | 資料夾循環、隨機、單曲重複、播完停止 |
-| `gapless [on\|off]` | 無縫播放（同取樣率、同輸出時），預設開 |
-| `partial [on\|off]` | 部分播放（預設開，NVS `partial`，UART 與 BLE 都可）：晶片檔需要沒人能播的**取樣晶片**（Sega PCM、K053260、QSound …）而其餘晶片能播時，不含取樣晶片地播並在 `events` 寫一行 `partial <檔名>: missing <晶片>`；關閉則像以前一樣拒絕。負責旋律的晶片缺了一律拒絕（規則表在 `vgmgate.c`）。下一個檔案生效 |
-| `expfmt [on\|off]` | 「實驗性」tracker／AdLib 格式（a2m a2t d00 sa2 …，見 `pc_chipseq.c`）：預設開，下一個檔起生效 |
-| `rg [off\|track\|album]` | 依標籤套用 ReplayGain，下一首起生效 |
-| `ls [路徑]` | 列出資料夾（預設 `/sdcard`）；資料夾與 `.zip` 結尾加 `/` |
-| `lrc` | 把播放中曲目的同名 `.lrc` 以 base64 分行送出（`lrc begin <bytes>`、`lrc+ <base64>`…、`lrc end`；沒有則 `lrc none`），由網頁解析與對時 |
-| `autoplay 0\|1` | 開機後是否接續上次的來源 |
-| `timer <分鐘>` | 睡眠計時（0 取消），最後 30 秒淡出 |
+| `play <path or folder>` | A file, a folder (continuous play), or a `.zip` (walked into like a folder; `<zip>/<item>` also works). The reply is `play: ESP_OK`, or `play: <esp error name>`; `.vgm` / `.vgz` are routed by `vgmgate.c` by looking at the header: chips that GME can play (SN76489, YM2612, YM2413) go to GME, YM2151 / YM2203 (single or dual chip) go to the FM backend (`components/fmvgm`), and `.s98` always goes to the FM backend; when a single file is refused, the reply is `play: ESP_ERR_NOT_SUPPORTED unsupported chip YM2608, OKIM6295` (it uses chips nobody can play), `… unsupported chip SN76489 + YM2151 (mixed)` (GME chips and FM chips mixed in one file; one file can only be played by one backend), or `… file too large (N MB, M MB free)` (after expansion the file is larger than the biggest block PSRAM can give, with a limit of 24 MB at most; .vgz is expanded in place), or `… too heavy for Bluetooth AAC` (this chip set is known to be too heavy with the current output and core allocation; a lighter output will play it). A file in a folder, playlist or zip that cannot be opened or is refused is skipped, and `events` gets an extra line `skip <file name>: chip YM2151`, `skip <file name>: too heavy for Bluetooth AAC` (or GME's reason); if the FM chip's generation cannot keep up partway through (see `dbg fm`), the same kind of line is written, and then it moves on to the next track |
+| `stop`, `pause`, `resume` | In standby, `resume` continues from the bookmark (the position where it last stopped) |
+| `next`, `prev` | For multi-track files (chip music), first changes track within the file |
+| `vol [0-100]` | Volume of the current output (each kind of output remembers its own); never exceeds `vollimit` |
+| `vollimit [0-100]` | Volume limit, default 100; no path ever exceeds it |
+| `mode folder\|shuffle\|one\|once` | Loop the folder, shuffle, repeat one track, stop after playing |
+| `gapless [on\|off]` | Gapless playback (when the sample rate and output are the same), default on |
+| `partial [on\|off]` | Partial playback (default on, NVS `partial`, available over both UART and BLE): when a chip file needs a **sample-based chip** nobody can play (Sega PCM, K053260, QSound …) while its other chips can be played, it is played without the sample chip and a line `partial <file name>: missing <chip>` is written to `events`; when off, it is refused as before. If the chip responsible for the melody is missing, it is always refused (the rule table is in `vgmgate.c`). Takes effect from the next file |
+| `expfmt [on\|off]` | "Experimental" tracker / AdLib formats (a2m a2t d00 sa2 …, see `pc_chipseq.c`): default on, takes effect from the next file |
+| `rg [off\|track\|album]` | Apply ReplayGain according to the tags; takes effect from the next track |
+| `ls [path]` | List a folder (default `/sdcard`); folders and `.zip` files end with `/` |
+| `lrc` | Send the `.lrc` with the same name as the playing track as base64 lines (`lrc begin <bytes>`, `lrc+ <base64>`…, `lrc end`; `lrc none` if there is none); the web page parses it and syncs it to the playback time |
+| `autoplay 0\|1` | Whether to continue the previous source after boot |
+| `timer <minutes>` | Sleep timer (0 cancels), fades out over the last 30 seconds |
 
-## 來源
+## Sources
 
-| 指令 | 說明 |
+| Command | Description |
 |---|---|
-| `radio <網址>` | 播放網路電台（http／https；MP3／AAC／Ogg；HLS `.m3u8` 的 TS／AAC、packed AAC／MP3 分段；fMP4、AC-3、加密會被拒絕並在 `rstate` 顯示原因。網址失效（404／410 → `station not found`）或被拒（400／401／403／451 → `access denied`）時不重試，收藏裡的每個備用網址都這樣才停；連不上、5xx 等暫時性錯誤會一直重試。https 轉址到 http 會跟過去（log 記一行）） |
-| `radio` 或 `radio list` | 列出 `/sdcard/_player/config/radio.txt` 的收藏 |
-| `radio <N>` | 播放第 N 個收藏 |
-| `radio add <名稱>\|<網址>`、`radio del <N>` | 改收藏。**這是 BLE 唯一能改卡上檔案的路徑**：固定檔案 `radio.txt`、只收 http(s) 網址、長度與數量有限 |
-| `noise [顏色]` | 白噪音：white pink brown blue violet grey green velvet |
-| `sys` | 主機狀態，一行 JSON（唯讀，BLE 可用；控制頁「診斷」頁開著時每 5 秒查一次）：`ver` `up`（秒）`reset`（上次重新啟動原因：poweron sw panic int_wdt task_wdt wdt brownout …）`safe`、`imem` `imin` `ibig`（內部 RAM 可用／開機後最低／最大區塊）、`pfree` `ptot`（PSRAM）、`app` `apart`（韌體映像／分割區位元組）、`nvs:[已用,總數]`、`dac`（`{name,vid,pid,rmin,rmax,bits,ch}` 或 null）、`btmode`、`bt`（`{addr,codec,rate,stream}` 或 null）、`phone`、`cast` |
-| `sched` | 定時播放白雜訊（`docs/schedule-plan.md`）。`sched` → 狀態一行（`on` `clock` `tz` `now` `active` `owner` `next`），再每段一行 `sched seg <1..5> on days=<週一到週日 0/1 共 7 碼> start end src vol`，再每個排除範圍一行 `sched ex <起> <迄>`。`sched on\|off`；`sched set <i> <days> <HH:MM> <HH:MM> <noise:顏色\|scene:N\|last> <音量\|keep> [on\|off]`（每段至少 5 分鐘）；`sched del <i>`；`sched ex add <YYYY-MM-DD> [HH:MM] <YYYY-MM-DD> [HH:MM]`（時間預設 00:00 和 23:59）、`sched ex del <YYYY-MM-DD> [HH:MM]`、`sched skip`（今天整天）。要先校時才會動作。 |
-| `ota` | 韌體更新（網頁：設定 > 韌體更新）。`ota` → `ota slot=<ota_0\|ota_1> state=<valid\|pending\|new\|invalid\|aborted\|undefined> other=<另一槽> other_ver=<版本或_> latest=<最新版或_> avail=<0\|1> job=<idle\|check\|download\|write\|verify\|reboot\|done\|fail> done= total= pct= kbps= err=<原因或_>`；`ota check`（問 GitHub 最新發行版本，不改任何東西）、`ota get yes`（下載、核對 SHA-256、寫入另一個分區、重新啟動；只有比目前新的版本才會寫入：同版本和舊版本都不刷）、`ota card yes [檔名]`（從 `/sdcard/_player/update/` 更新，要有 `SHA256SUMS`）、`ota cancel`。沒有 `yes` 不會開始。新映像開機後 30 秒內沒有被標記為正常就會退回舊版。 |
-| `cardcheck`、`cardcheck run` | 卡片內容檢查（每次掛卡後自動在背景跑）：`cardcheck state running\|done\|none problems=N`，接著每個問題一行 `cardcheck problem <種類> <說明>`（種類：dir wifi radio scenes rom）；`run` 再檢查一次。唯讀，BLE 可用。`st` 的 `cc` = 問題數（-1 = 還沒檢查） |
-| `scene`、`scene <N>` | 列出／播放場景（最多 3 層環境音循環混音），來自卡上 `/sdcard/_player/sleep/` 的場景包（有 `library_nano.muk` 就用它，否則 `library.muk`）；列出時每行 `N 英文名\|繁中名`（沒有中文名時只有英文） |
+| `radio <URL>` | Play an internet radio station (http / https; MP3 / AAC / Ogg; HLS `.m3u8` with TS / AAC, packed AAC / MP3 segments; fMP4, AC-3 and encryption are refused and the reason is shown in `rstate`. When the URL is dead (404 / 410 → `station not found`) or refused (400 / 401 / 403 / 451 → `access denied`), it does not retry, and stops only after every backup URL in the favorite does the same; transient errors such as being unable to connect or 5xx are retried indefinitely. An https redirect to http is followed (one line in the log)) |
+| `radio` or `radio list` | List the favorites in `/sdcard/_player/config/radio.txt` |
+| `radio <N>` | Play the Nth favorite |
+| `radio add <name>\|<URL>`, `radio del <N>` | Edit the favorites. **This is the only path by which BLE can change a file on the card**: a fixed file `radio.txt`, only http(s) URLs accepted, with limits on length and count |
+| `noise [color]` | White noise: white pink brown blue violet grey green velvet |
+| `sys` | Host status, one line of JSON (read-only, available over BLE; polled every 5 seconds while the "Diagnostics" page of the control page is open): `ver` `up` (seconds) `reset` (reason for the last restart: poweron sw panic int_wdt task_wdt wdt brownout …) `safe`, `imem` `imin` `ibig` (internal RAM free / lowest since boot / largest block), `pfree` `ptot` (PSRAM), `app` `apart` (firmware image / partition bytes), `nvs:[used,total]`, `dac` (`{name,vid,pid,rmin,rmax,bits,ch}` or null), `btmode`, `bt` (`{addr,codec,rate,stream}` or null), `phone`, `cast` |
+| `sched` | Scheduled white-noise playback (`docs/history/schedule-plan.md`). `sched` → one status line (`on` `clock` `tz` `now` `active` `owner` `next`), then one line per segment `sched seg <1..5> on days=<Monday to Sunday, 7 digits of 0/1> start end src vol`, then one line per exclusion range `sched ex <from> <to>`. `sched on\|off`; `sched set <i> <days> <HH:MM> <HH:MM> <noise:color\|scene:N\|last> <volume\|keep> [on\|off]` (each segment at least 5 minutes); `sched del <i>`; `sched ex add <YYYY-MM-DD> [HH:MM] <YYYY-MM-DD> [HH:MM]` (times default to 00:00 and 23:59), `sched ex del <YYYY-MM-DD> [HH:MM]`, `sched skip` (the whole of today). It does nothing until the clock has been set. |
+| `ota` | Firmware update (web page: Settings > Firmware update). `ota` → `ota slot=<ota_0\|ota_1> state=<valid\|pending\|new\|invalid\|aborted\|undefined> other=<the other slot> other_ver=<version or _> latest=<latest version or _> avail=<0\|1> job=<idle\|check\|download\|write\|verify\|reboot\|done\|fail> done= total= pct= kbps= err=<reason or _>`; `ota check` (asks GitHub for the latest release version, changes nothing), `ota get yes` (downloads, checks the SHA-256, writes to the other partition, and restarts; only a version newer than the current one is written: the same version and older versions are never flashed), `ota card yes [file name]` (update from `/sdcard/_player/update/`, which needs a `SHA256SUMS`), `ota cancel`. Nothing starts without `yes`. If the new image is not marked as good within 30 seconds after boot, it rolls back to the old version. |
+| `cardcheck`, `cardcheck run` | Card content check (runs automatically in the background after every card mount): `cardcheck state running\|done\|none problems=N`, followed by one line per problem `cardcheck problem <kind> <description>` (kinds: dir wifi radio scenes rom); `run` checks again. Read-only, available over BLE. `cc` in `st` = number of problems (-1 = not checked yet) |
+| `scene`, `scene <N>` | List / play scenes (a loop mix of up to 3 layers of ambient sound), from the scene pack in `/sdcard/_player/sleep/` on the card (`library_nano.muk` is used if present, otherwise `library.muk`); when listing, each line is `N English name\|Traditional Chinese name` (only the English name when there is no Chinese name) |
 
-## 輸出與藍牙
+## Output and Bluetooth
 
-| 指令 | 說明 |
+| Command | Description |
 |---|---|
-| `out auto\|dac\|bt\|cast` | 選輸出：自動、USB DAC、藍牙耳機、Auracast 廣播。`out bt` 會切到耳機模式；`out cast` 與藍牙耳機互斥，第一次啟動 LE Audio 時 BLE 控制會斷線約 0.3 秒（網頁自動重連），要重開機才會釋放 |
-| `cast` | Auracast 廣播狀態 |
-| `bt` | 藍牙狀態 |
-| `bt mode speaker\|headphones` | A2DP 角色：接收（手機→盒子）或發送（盒子→耳機）；一次只能一種 |
-| `bt pair [秒]` | 開放配對視窗（預設 120 秒） |
-| `bt scan`、`bt list` | 搜尋與列出附近裝置 |
-| `bt conn <MAC>`、`bt disc`、`bt pause`、`bt unpair` | 連線、斷線、暫停串流、忘記全部配對 |
-| `bt tone`、`bt ldactest` | 測試：1 kHz 音調送到耳機；離線 LDAC 編碼測試 |
-| `dacmax [auto\|<Hz>]` | USB DAC 的取樣率上限（48000／96000／192000／384000，`96k` 也可），超過的曲目降取樣 |
-| `ratetest [status\|cancel]` | 逐一實測 DAC 宣告的取樣率，結果依 USB 識別碼存 NVS |
-| `keys` | 顯示線控按鍵設定與最後偵測到的手勢；`keys preset 1\|2\|3`（單鍵、雙鍵、三鍵耳機的預設組）；`keys set <c\|p\|m> <1\|2\|3\|h> <none\|play\|next\|prev\|vol+\|vol-\|stop>`（鍵 × 手勢 → 動作） |
+| `out auto\|dac\|bt\|cast` | Choose the output: automatic, USB DAC, Bluetooth headset, Auracast broadcast. `out bt` switches to headphone mode; `out cast` is mutually exclusive with the Bluetooth headset, and the first time LE Audio is started the BLE control link drops for about 0.3 seconds (the web page reconnects automatically), and it is released only after a reboot |
+| `cast` | Auracast broadcast state |
+| `bt` | Bluetooth state |
+| `bt mode speaker\|headphones` | A2DP role: receive (phone → box) or transmit (box → headset); only one at a time |
+| `bt pair [seconds]` | Open a pairing window (default 120 seconds) |
+| `bt scan`, `bt list` | Search for and list nearby devices |
+| `bt conn <MAC>`, `bt disc`, `bt pause`, `bt unpair` | Connect, disconnect, pause the stream, forget all pairings |
+| `bt tone`, `bt ldactest` | Tests: a 1 kHz tone sent to the headset; an offline LDAC encoding test |
+| `dacmax [auto\|<Hz>]` | Sample rate limit of the USB DAC (48000 / 96000 / 192000 / 384000, `96k` also works); tracks above it are downsampled |
+| `ratetest [status\|cancel]` | Test the sample rates the DAC advertises one by one; the result is stored in NVS by USB identifier |
+| `keys` | Show the inline-remote key settings and the last detected gesture; `keys preset 1\|2\|3` (preset sets for one-button, two-button and three-button headsets); `keys set <c\|p\|m> <1\|2\|3\|h> <none\|play\|next\|prev\|vol+\|vol-\|stop>` (key × gesture → action) |
 
-## 睡眠與夜間
+## Sleep and night
 
-| 指令 | 說明 |
+| Command | Description |
 |---|---|
-| `bedtime [分鐘]` | 夜間模式＋睡眠計時（預設 30 分鐘） |
-| `wake` | 結束夜間模式 |
-| `night on\|off\|auto HH:MM HH:MM\|auto off` | 夜間模式與每日時段 |
-| `led <亮度 0-255>` | LED 亮度（0 關閉；夜間模式會壓低上限） |
-| `led <R> <G> <B>` | 測試顏色 3 秒 |
+| `bedtime [minutes]` | Night mode + sleep timer (default 30 minutes) |
+| `wake` | End night mode |
+| `night on\|off\|auto HH:MM HH:MM\|auto off` | Night mode and the daily time window |
+| `led <brightness 0-255>` | LED brightness (0 turns it off; night mode lowers the upper limit) |
+| `led <R> <G> <B>` | Test a color for 3 seconds |
 
-## 音效
+## Audio effects
 
-| 指令 | 說明 |
+| Command | Description |
 |---|---|
-| `fx params` | 列出效果與參數（網頁依此自動產生面板） |
-| `fx state`、`fx on <名稱> 0\|1`、`fx set <名稱> <參數> <值>`、`fx off` | 讀狀態、開關、設參數、全部關閉 |
-| `fx import <檔名>`、`fx export` | 匯入／匯出效果設定 |
-| `fxs` | 列出卡上的效果設定檔 |
+| `fx params` | List the effects and parameters (the web page builds its panel automatically from this) |
+| `fx state`, `fx on <name> 0\|1`, `fx set <name> <parameter> <value>`, `fx off` | Read state, switch on/off, set a parameter, turn everything off |
+| `fx import <file name>`, `fx export` | Import / export the effect settings |
+| `fxs` | List the effect setting files on the card |
 
-LDAC 或 Auracast 時重型效果自動暫停；核心 1 連續過載 2 秒也會暫停（`st` 的 `fxshed`）。
+With LDAC or Auracast, heavy effects are suspended automatically; if core 1 is overloaded continuously for 2 seconds they are also suspended (`fxshed` in `st`).
 
 ## Wi-Fi
 
-| 指令 | 說明 |
+| Command | Description |
 |---|---|
-| `wifi` | 狀態與來源：`wifi <state> ip= rssi= time= src=nvs\|card\|none ssid="…"`；state 為 connected／connecting／wrong password／not found／off／no credentials |
-| `wifi on`、`wifi off` | 開關 |
-| `wifi set <名稱>\|<密碼>` | 存入 NVS 並立刻重連（以第一個 `\|` 分隔，密碼可含 `\|`）。密碼不可讀回、不進日誌；經 BLE 設定時**密碼以明文傳送** |
-| `wifi forget` | 忘記 NVS 的設定，回到卡上的 `wifi.txt`（若有） |
-| `wifi scan` | 掃描，最多 20 個，強到弱：`wifi ap <rssi> open\|secured "<名稱>"` |
+| `wifi` | State and source: `wifi <state> ip= rssi= time= src=nvs\|card\|none ssid="…"`; state is connected / connecting / wrong password / not found / off / no credentials |
+| `wifi on`, `wifi off` | Switch on / off |
+| `wifi set <name>\|<password>` | Save to NVS and reconnect immediately (split at the first `\|`; the password may contain `\|`). The password cannot be read back and does not go into the log; when set over BLE, **the password is sent in plain text** |
+| `wifi forget` | Forget the NVS settings and fall back to `wifi.txt` on the card (if any) |
+| `wifi scan` | Scan, at most 20, strongest to weakest: `wifi ap <rssi> open\|secured "<name>"` |
 
-經網頁設定的優先於卡上的 `/sdcard/_player/config/wifi.txt`（格式 `ssid=` ／ `pass=` 各一行）。
+Settings made through the web page take priority over `/sdcard/_player/config/wifi.txt` on the card (format: `ssid=` / `pass=`, one line each).
 
-## 記憶卡
+## Memory card
 
-| 指令 | 說明 |
+| Command | Description |
 |---|---|
-| `cardtest`、`cardtest raw\|file`、`cardtest cancel` | 測速（原始讀取／檔案寫入讀回驗證），結果與各音訊格式的夠不夠快判定；除了一個暫存檔外不改卡上資料 |
-| `cardfmt` | **只有**在卡片有回應但檔案系統掛載失敗時才提供格式化：三步、兩組不同的確認碼（各 30 秒內）。能讀取的卡一律拒絕 |
-| `cardfmt <代碼>`、`cardfmt status`、`cardfmt cancel` | 確認流程 |
-| `cardfmt selftest`、`cardfmt sim on\|off` | **只有 UART**：記憶體磁碟上的格式化測試／假裝卡片壞掉 |
+| `cardtest`, `cardtest raw\|file`, `cardtest cancel` | Speed test (raw read / file write with read-back verification), with a verdict on whether each audio format is fast enough; apart from one temporary file it does not change data on the card |
+| `cardfmt` | Formatting is offered **only** when the card responds but mounting the file system fails: three steps, two different confirmation codes (each within 30 seconds). A readable card is always refused |
+| `cardfmt <code>`, `cardfmt status`, `cardfmt cancel` | Confirmation flow |
+| `cardfmt selftest`, `cardfmt sim on\|off` | **UART only**: a formatting test on a RAM disk / pretend the card is broken |
 
-## 硬體設定（腳位）
+## Hardware settings (pins)
 
-`hw` 與 `sdpins`：讀取所有人可用；**所有設定只有 UART**（BLE 上帶參數一律回 `?`），重開機才生效。細節與回覆格式見 `docs/porting.md`。
+`hw` and `sdpins`: reading is available to everyone; **all settings are UART only** (with arguments over BLE they always reply `?`), and take effect after a reboot. For details and the reply format see `docs/porting.md`.
 
-| 指令 | 說明 |
+| Command | Description |
 |---|---|
-| `hw` | 讀目前設定與待生效的變更 |
-| `hw sd <clk> <cmd> <d0> <d1> <d2> <d3> <width>` | TF 卡 SDMMC 腳位（`width` 為 1 時 `d1`–`d3` 填 `-1`） |
-| `hw sd spi <clk> <mosi> <miso> <cs>` | TF 卡 SPI 模式（自己焊的卡座） |
-| `hw led <gpio> [rgb\|grb\|brg\|rbg\|gbr\|bgr]`、`hw led off` | 狀態 LED 的 GPIO 與顏色順序 |
-| `hw reset` | 全部回預設 |
-| `sdpins [...]` | 舊指令，規則同 `hw sd` |
+| `hw` | Read the current settings and the pending changes |
+| `hw sd <clk> <cmd> <d0> <d1> <d2> <d3> <width>` | TF card SDMMC pins (when `width` is 1, fill `d1`–`d3` with `-1`) |
+| `hw sd spi <clk> <mosi> <miso> <cs>` | TF card SPI mode (for a self-soldered socket) |
+| `hw led <gpio> [rgb\|grb\|brg\|rbg\|gbr\|bgr]`, `hw led off` | GPIO and color order of the status LED |
+| `hw reset` | Everything back to defaults |
+| `sdpins [...]` | Legacy command, same rules as `hw sd` |
 
-## 只有 UART
+## UART only
 
-| 指令 | 說明 |
+| Command | Description |
 |---|---|
-| `reboot` | 重新啟動 |
-| `putx! <路徑> <十六進位>`、`putx <路徑> <十六進位>` | 寫檔（`!` 從頭寫，否則附加）；內容不回顯、不進日誌。`tools/put_file.py` 用它推檔案到卡上 |
-| `mkdir <路徑>`、`rm <路徑>` | 建資料夾、刪檔 |
-| `mkwav <路徑> [取樣率]` | 產生 5 秒測試 WAV |
-| `crash` | 故意當機（測試當機記錄與安全模式） |
-| `memwatch [秒]` | 記錄這段時間內可用內部記憶體的最低點（1–60 秒） |
-| `keys sim <c\|p\|m> <1\|2\|3\|h>` | 模擬線控按鍵的手勢 |
-| `dbg …` | 測試用：`dbg oc arm\|off\|show`（輸出檢查）、`dbg vol [forget bt\|cast]`、`dbg ramp`、`dbg looplen <ms>`、`dbg scene …`、`dbg trim on\|off`、`dbg rt <rate> ok\|bad\|untested`、`dbg opendelay <ms>`、`dbg xfade <ms>`、`dbg spare 0\|1`、`dbg hlsreuse 0\|1`（HLS 是否重用連線）、`dbg conns`（開過幾條連線）、`dbg fm …`（FM 後端，見下）|
-| `hw sd\|led\|reset`、`sdpins` 的設定 | 見上 |
-| `cardfmt selftest`、`cardfmt sim` | 見上 |
+| `reboot` | Restart |
+| `putx! <path> <hex>`, `putx <path> <hex>` | Write a file (`!` writes from the beginning, otherwise appends); the content is not echoed and does not go into the log. `tools/put_file.py` uses it to push files onto the card |
+| `mkdir <path>`, `rm <path>` | Create a folder, delete a file |
+| `mkwav <path> [sample rate]` | Generate a 5-second test WAV |
+| `crash` | Crash on purpose (to test the crash record and safe mode) |
+| `memwatch [seconds]` | Record the lowest point of free internal memory during this period (1–60 seconds) |
+| `keys sim <c\|p\|m> <1\|2\|3\|h>` | Simulate a gesture of the inline-remote keys |
+| `dbg …` | For testing: `dbg oc arm\|off\|show` (output check), `dbg vol [forget bt\|cast]`, `dbg ramp`, `dbg looplen <ms>`, `dbg scene …`, `dbg trim on\|off`, `dbg rt <rate> ok\|bad\|untested`, `dbg opendelay <ms>`, `dbg xfade <ms>`, `dbg spare 0\|1`, `dbg hlsreuse 0\|1` (whether HLS reuses the connection), `dbg conns` (how many connections have been opened), `dbg fm …` (FM backend, see below)|
+| Setting with `hw sd\|led\|reset`, `sdpins` | See above |
+| `cardfmt selftest`, `cardfmt sim` | See above |
 
-不認得的指令回 `?`；需要參數卻沒給、或不該有參數卻給了，也回 `?`。
+An unrecognized command replies `?`; a command that needs an argument but gets none, or should have none but gets one, also replies `?`.
 
-## `dbg fm`（只有 UART；FM 後端 `components/fmvgm`：YM2151 YM2203 YM2608 YM2610/B YM2612 AY8910 SN76489 OKIM6295 的 VGM 與 S98）
+## `dbg fm` (UART only; FM backend `components/fmvgm`: VGM and S98 for YM2151 YM2203 YM2608 YM2610/B YM2612 AY8910 SN76489 OKIM6295)
 
-階段 2：`dbg fm core auto`（預設）= 每個檔案、每種輸出由 `fmglue.c` 的負載表解「晶片 → 核心」的指派（全放核心 0 若可，否則最低尖峰的切分，雙核心各一個工作者）；`dbg fm plan <數字>` 強制指派（每顆晶片一位，標頭順序，0 = 解碼任務裡、1 = 核心 0、2 = 核心 1；`plan auto` 解除）；`dbg fm stat` 另列每條 lane 的放置與忙碌微秒。YM2608 的節奏 ROM（可選）：`/sdcard/_player/roms/ym2608_adpcm_rom.bin`（8192 位元組），沒有時節奏聲部靜音、`events` 每個播放工作階段寫一行 `rhythm silent: ym2608_adpcm_rom.bin missing`。
-| 指令 | 說明 |
+Stage 2: `dbg fm core auto` (default) = for every file and every output, the load table in `fmglue.c` resolves the "chip → core" assignment (everything on core 0 if possible, otherwise the split with the lowest peak, one worker on each of the two cores); `dbg fm plan <digits>` forces an assignment (one digit per chip, in header order, 0 = in the decode task, 1 = core 0, 2 = core 1; `plan auto` clears it); `dbg fm stat` additionally lists the placement and busy microseconds of each lane. The YM2608 rhythm ROM (optional): `/sdcard/_player/roms/ym2608_adpcm_rom.bin` (8192 bytes); when it is missing the rhythm part is silent, and `events` gets one line per play session `rhythm silent: ym2608_adpcm_rom.bin missing`.
+| Command | Description |
 |---|---|
-| `dbg fm core 0\|1\|inline` | 晶片合成在哪裡跑：核心 0 的常駐工作者、核心 1 的工作者、或直接在解碼任務的 `render()` 裡（預設 `inline`，量測後依 `fmglue.c` 的註解決定）。播放中也能換，下一個區塊生效 |
-| `dbg fm prio N` | 工作者優先權（預設 1：比所有有工作要做的任務低，只用沒人要的 CPU） |
-| `dbg fm taps N`、`dbg fm ring MS`、`dbg fm loops N` | 重取樣器長度（預設 24）、生產者環形緩衝深度（預設 340 ms）、迴圈次數（預設 2，之後淡出 8 秒）；下一個檔起生效 |
-| `dbg fm rate auto\|native\|<Hz>` | 後端交給播放器的取樣率：`auto` = 輸出端的取樣率（播放器不再重取樣）；`native` = 晶片原生率（播放器的 pc_rsq 轉換，量測舊作法用）；下一個檔起生效 |
-| `dbg fm thr <視窗ms> <門檻ms>` | 過載規則：視窗內插入的靜音超過門檻就停掉這首並換下一首（預設 6000 / 600；門檻 0 = 不檢查） |
-| `dbg fm check 0\|1` | 靜態預檢（哪些晶片組太重）開關，預設 1 |
-| `dbg fm sum on\|off`、`dbg fm stat` | 整數校驗和（晶片原始輸出總和、輸出雜湊）；目前或最近一首的統計（生產者環形緩衝最低水位、插入靜音、每秒音訊的生產成本、跳過次數） |
-| `dbg fm bench <路徑> [秒] [核心] [優先權]` | 只跑生產者（晶片 + 重取樣）、不出聲，印每秒音訊的成本與校驗和（與 PC 的 `test_fmvgm bench` 逐位元相同） |
+| `dbg fm core 0\|1\|inline` | Where chip synthesis runs: the resident worker on core 0, the worker on core 1, or directly inside `render()` of the decode task (default `inline`, decided after measurement according to the comments in `fmglue.c`). It can be changed during playback and takes effect on the next block |
+| `dbg fm prio N` | Worker priority (default 1: lower than every task that has work to do, using only CPU nobody else wants) |
+| `dbg fm taps N`, `dbg fm ring MS`, `dbg fm loops N` | Resampler length (default 24), producer ring buffer depth (default 340 ms), number of loops (default 2, then an 8-second fade-out); takes effect from the next file |
+| `dbg fm rate auto\|native\|<Hz>` | Sample rate the backend hands to the player: `auto` = the sample rate of the output (the player no longer resamples); `native` = the chip's native rate (converted by the player's pc_rsq, used to measure the old approach); takes effect from the next file |
+| `dbg fm thr <window ms> <threshold ms>` | Overload rule: if the silence inserted within the window exceeds the threshold, this track is stopped and the next one is played (default 6000 / 600; threshold 0 = no check) |
+| `dbg fm check 0\|1` | Switch for the static pre-check (which chip sets are too heavy), default 1 |
+| `dbg fm sum on\|off`, `dbg fm stat` | Integer checksum (sum of the chip's raw output, output hash); statistics of the current or most recent track (lowest water mark of the producer ring buffer, inserted silence, production cost per second of audio, skip count) |
+| `dbg fm bench <path> [seconds] [core] [priority]` | Run only the producer (chip + resampler) with no sound output, and print the cost per second of audio and the checksum (bit-for-bit identical to the PC's `test_fmvgm bench`) |

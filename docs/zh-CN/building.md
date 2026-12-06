@@ -36,14 +36,15 @@ idf.py --preview -p <序列埠> flash
 
 ## 开发文档
 
-以繁中为主（`design.md`、`exfat.md` 是英文）：
+都是英文，索引在 [`docs/README.md`](../README.md)：
 
-- [`docs/commands.md`](../commands.md)：UART／BLE 指令参考（哪些只有 UART）。
-- [`docs/design.md`](../design.md)：设计与架构（前半是开发日志，最后几节是现况）。
+- [`docs/design.md`](../design.md)：设计与架构（音频路径、控制、蓝牙、内存、音量，以及背后的决定）。
+- [`docs/commands.md`](../commands.md)：UART／BLE 命令参考（哪些只有 UART）。
 - [`docs/porting.md`](../porting.md)：换板子：TF 卡引脚、LED、扩展点。
-- [`docs/measurements.md`](../measurements.md)：CPU、内存、泄漏的量测。
-- [`docs/requirements.md`](../requirements.md)：需求表与主人的裁定，是开发日志；逐项状态以它为准。
-- [`docs/exfat.md`](../exfat.md)、[`docs/ideas.md`](../ideas.md)、[`docs/backlog.md`](../backlog.md)：exFAT 做法、提案、候选功能总表。
+- [`docs/measurements.md`](../measurements.md)：CPU、内存、泄漏的测量。
+- [`docs/requirements.md`](../requirements.md)：需求表与逐项状态。
+- [`docs/exfat.md`](../exfat.md)、[`docs/ideas.md`](../ideas.md)、[`docs/backlog.md`](../backlog.md)：exFAT 做法、没采用的点子、候选功能清单。
+- [`docs/history/`](../history/)：开发初期的日志，以及 OTA 更新和定时播放的规划。
 
 ## 来源与许可证
 

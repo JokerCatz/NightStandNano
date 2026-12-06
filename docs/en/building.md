@@ -45,14 +45,15 @@ idf.py --preview -p <serial port> flash
 
 ## Developer documents
 
-Mostly in Traditional Chinese:
+Written in English; the index is [`docs/README.md`](../README.md).
 
+- [`docs/design.md`](../design.md): design and architecture (audio path, control, Bluetooth, memory, volume, and the decisions behind them).
 - [`docs/commands.md`](../commands.md): UART / BLE command reference (which ones are UART-only).
-- [`docs/design.md`](../design.md) (English): design and architecture (the first half is a development diary, the last sections describe the current state).
 - [`docs/porting.md`](../porting.md): another board: TF card pins, LED, extension points.
 - [`docs/measurements.md`](../measurements.md): CPU, memory and leak measurements.
-- [`docs/requirements.md`](../requirements.md): requirements and the owner's decisions, a development log; the item-by-item status.
-- [`docs/exfat.md`](../exfat.md) (English), [`docs/ideas.md`](../ideas.md), [`docs/backlog.md`](../backlog.md): the exFAT approach, proposals, the candidate feature list.
+- [`docs/requirements.md`](../requirements.md): requirements and their status, item by item.
+- [`docs/exfat.md`](../exfat.md), [`docs/ideas.md`](../ideas.md), [`docs/backlog.md`](../backlog.md): the exFAT approach, ideas not taken up, candidate features.
+- [`docs/history/`](../history/): the bring-up log and the plans of the OTA update and the scheduled sound.
 
 ## Origin and licences
 

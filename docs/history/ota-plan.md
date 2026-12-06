@@ -1,6 +1,6 @@
-# OTA update: plan (not built yet)
+# OTA update: plan (built in 0.3.0)
 
-Status: plan, 2026-12-06. Nothing in the firmware has changed. Reason: the box sits where it cannot be unplugged, so it needs to update
+Status: built and released in 0.3.0; kept as the record of the design and the reasons. What the firmware does today: `docs/commands.md` (`ota`) and `docs/en/features.md`. The plan below was written before the code, so details (command lines, file names) may differ a little from what shipped.
 itself, and it needs a way back when an update is bad.
 
 ## 1. Flash layout (16 MB), everything that is left goes to the two app slots

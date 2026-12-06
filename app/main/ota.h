@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: LGPL-2.1-or-later */
-/* Over-the-air update: the running slot, its rollback state, the self-check that marks a new image good (docs/ota-plan.md). */
+/* Over-the-air update: the running slot, its rollback state, the self-check that marks a new image good (docs/history/ota-plan.md). */
 #pragma once
 #include <stddef.h>
 #include <stdbool.h>

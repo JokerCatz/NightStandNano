@@ -884,7 +884,7 @@ static const char *reset_word(esp_reset_reason_t r)
     default: return "unknown";
     }
 }
-/* sched: scheduled sleep sound (schedule.h, docs/schedule-plan.md)
+/* sched: scheduled sleep sound (schedule.h, docs/history/schedule-plan.md)
  *   sched                      the state, then one line per segment and per excluded range
  *   sched on|off | set <i> <days 0/1 x7 Mon..Sun> <HH:MM> <HH:MM> <noise:colour|scene:N|last> <vol|keep> [on|off] | del <i>
  *   sched ex add <YYYY-MM-DD> [HH:MM] <YYYY-MM-DD> [HH:MM] | ex del <YYYY-MM-DD> [HH:MM] | skip */

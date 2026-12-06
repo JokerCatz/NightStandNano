@@ -27,8 +27,7 @@ Playing needs one output: a USB-C DAC, Bluetooth headphones or Auracast. Any one
 | [Security](docs/en/security.md) | what the open Bluetooth control allows, the Wi-Fi password, UART-only commands |
 | [Building from source](docs/en/building.md) | build, release, file map, developer documents, origin and licences |
 
-The developer documents (`docs/requirements.md`, `commands.md`, `porting.md`, …) are mostly in Traditional Chinese, the project owner's language;
-the code, its comments and the box's messages are in English.
+Developer documents (design, commands, requirements, measurements, porting) are in English: see [`docs/README.md`](docs/README.md). The code, its comments and the box's messages are in English too.
 
 ## Status
 

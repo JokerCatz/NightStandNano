@@ -36,14 +36,15 @@ idf.py --preview -p <序列埠> flash
 
 ## 開發文件
 
-以繁中為主（`design.md`、`exfat.md` 是英文）：
+都是英文，索引在 [`docs/README.md`](../README.md)：
 
+- [`docs/design.md`](../design.md)：設計與架構（音訊路徑、控制、藍牙、記憶體、音量，以及背後的決定）。
 - [`docs/commands.md`](../commands.md)：UART／BLE 指令參考（哪些只有 UART）。
-- [`docs/design.md`](../design.md)：設計與架構（前半是開發日誌，最後幾節是現況）。
 - [`docs/porting.md`](../porting.md)：換板子：TF 卡腳位、LED、擴充點。
 - [`docs/measurements.md`](../measurements.md)：CPU、記憶體、洩漏的量測。
-- [`docs/requirements.md`](../requirements.md)：需求表與主人的裁定，是開發日誌；逐項狀態以它為準。
-- [`docs/exfat.md`](../exfat.md)、[`docs/ideas.md`](../ideas.md)、[`docs/backlog.md`](../backlog.md)：exFAT 做法、提案、候選功能總表。
+- [`docs/requirements.md`](../requirements.md)：需求表與逐項狀態。
+- [`docs/exfat.md`](../exfat.md)、[`docs/ideas.md`](../ideas.md)、[`docs/backlog.md`](../backlog.md)：exFAT 做法、沒採用的點子、候選功能清單。
+- [`docs/history/`](../history/)：開發初期的日誌，以及 OTA 更新和定時播放的規劃。
 
 ## 來源與授權
 

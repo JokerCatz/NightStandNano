@@ -24,7 +24,7 @@
 | [能做的](docs/zh-CN/features.md) | 来源、输出、播放、控制与其他功能 |
 | [还没实测过](docs/zh-CN/limits.md) | 哪些部分还没在真实条件下验证 |
 | [安全](docs/zh-CN/security.md) | 蓝牙控制开放的范围、Wi-Fi 密码、UART 专用指令 |
-| [从源代码构建](docs/zh-CN/building.md) | 构建、发布、文件地图、开发文档、来源与许可证 |
+开发文档（设计、命令、需求、测量、移植）都是英文，索引在 [`docs/README.md`](docs/README.md)。
 
 开发文档（`docs/requirements.md`、`commands.md`、`porting.md` …）以繁中为主。
 

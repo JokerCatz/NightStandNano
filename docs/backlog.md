@@ -1,291 +1,293 @@
-# NightStand Nano — 還能做什麼（候選功能總表）
+# NightStand Nano — What Else Can Be Done (Candidate Feature Master List)
 
-整理日期：2026-11-25。依主人的原則：「Nano 只是沒有螢幕；參考專案能做、又不需要螢幕的，都該支援，便宜的優先。」另外主人問：參考專案裝置上的「小程式」能不能變成控制網頁裡的網頁版（即使跟盒子無關）。
+> **Role:** candidate features that are not built yet, each with cost (S / M / L), risk and where it would go. When one is built it is marked here and its row in [`requirements.md`](requirements.md) says "done". Ideas that were rejected are in [`ideas.md`](ideas.md).
 
-**怎麼讀**：每列一個功能。A 是只動韌體；B 是韌體加網頁（原本靠螢幕，改由網頁顯示或操作）；C 是純網頁小程式；D 是板子沒有的硬體；E 是主人已否決或不適用（不要再提）；F 是已排入、不必再選。最後有我的建議。
-- 成本：**S** 半天內、幾十行；**M** 一到三天；**L** 一週以上，或要新元件／新的量測。
-- 「Nano 現況」：我先對照過 `README.md`、`docs/requirements.md`、`docs/design.md`、`docs/ideas.md`、`web/` 與 `app/main/` 才寫「沒有」；沒把握的寫「未確認」。
-- 「備註」：主要風險是 **內部 RAM**（約剩 100 KB，是瓶頸）、**核心 1**（解碼＋藍牙編碼器約吃一半）、或需要新的資料。
-- 來源縮寫：**R** = `ESP32S31_round`（JukeDial）；**NS** = `nightstand`；**CC** = `chipchill`；**TT** = `tunetap`；**SM** = `sleepmixer`；**JC** = `~/self/RP2350_player`（JukeChip）。`pc/xxx.h` 指 `R/components/player_core/include/pc/xxx.h`（純 C、不依賴 ESP-IDF，header 開頭註解說明用途）；`ui/xxx` 指 `R/app/main/ui/xxx`；`guide/NN` 指 `R/docs/guide/zh-TW/NN-*.md`；`features/xxx` 指 `R/docs/features/xxx.md`。
-- C 節的欄位不同：功能｜來源｜盒子參與｜移植方式｜成本｜聲音與備註（理由見該節開頭）。
+Compiled: 2026-11-25. Based on the owner's principle: "Nano just has no screen; anything the reference projects can do that does not need a screen should be supported, cheap ones first." The owner also asked: could the "mini apps" on the reference projects' devices become web versions inside the control web page (even if unrelated to the box)?
+
+**How to read this**: each row is one feature. A is firmware only; B is firmware plus web (originally relied on a screen, now displayed or operated through the web page); C is pure web mini apps; D needs hardware the board does not have; E is already rejected by the owner or not applicable (do not bring up again); F is already scheduled, no need to choose. My recommendations are at the end.
+- Cost: **S** under half a day, a few dozen lines; **M** one to three days; **L** a week or more, or needs a new component / new measurement.
+- "Nano status": I checked `README.md`, `docs/requirements.md`, `docs/design.md`, `docs/ideas.md`, `web/` and `app/main/` before writing "none"; where I was not sure I wrote "unconfirmed".
+- "Notes": the main risks are **internal RAM** (about 100 KB left, the bottleneck), **core 1** (decoding plus the Bluetooth encoder use about half of it), or needing new data.
+- Source abbreviations: **R** = `ESP32S31_round` (JukeDial); **NS** = `nightstand`; **CC** = `chipchill`; **TT** = `tunetap`; **SM** = `sleepmixer`; **JC** = `~/self/RP2350_player` (JukeChip). `pc/xxx.h` means `R/components/player_core/include/pc/xxx.h` (pure C, no ESP-IDF dependency, the header's opening comment explains its purpose); `ui/xxx` means `R/app/main/ui/xxx`; `guide/NN` means `R/docs/guide/zh-TW/NN-*.md`; `features/xxx` means `R/docs/features/xxx.md`.
+- Section C has different columns: Feature | Source | Box involvement | Porting approach | Cost | Sound and notes (reason given at the start of that section).
 
 ---
 
-## A. 韌體：不需要螢幕就能用的
+## A. Firmware: usable without a screen
 
-### A1 播放
-| 功能 | 來源 | Nano 現況 | 做法 | 成本 | 備註 |
+### A1 Playback
+| Feature | Source | Nano status | Approach | Cost | Notes |
 |---|---|---|---|---|---|
-| 音量上限（任何輸出都不超過） | R `guide/11`（`volume_max`）、`guide/12` | 沒有（已排的「換輸出音量保護」是另一件） | 韌體；網頁加滑桿 | S | 夜間防突然大聲；可與已排項目一起做 |
-| 每個輸出各自記音量（有線一個、每支耳機依位址各一個、喇叭模式一個） | R `pc/pc_volsel.h`、`features/bluetooth.md`「每個輸出各自的音量」 | 未確認（已排的音量保護可能只涵蓋一部分） | 韌體 | S | NVS 以藍牙位址為鍵 |
-| 加權隨機（新檔與收藏權重高、最近 20 首權重 0） | R `pc/pc_shuffle.h`、`features/base.md` LIBTREE | 部分：隨機只是「另一首隨機」，上一首走歷史（`player.c` `s_hist`） | 韌體 | S | 權重要用到收藏（已排）與檔案日期 |
-| 歌間淡入淡出（等功率，2／4／6 秒；取樣率相同才作用） | R `guide/03`「倍速與淡入淡出」、`pc/pc_gapless.h` | 沒有；已排「無縫換曲」，可能併入 | 韌體 | S–M | 核心 1 要預開下一首；LDAC／Auracast 時 round 自動關閉 |
-| 略過「上次當機時正在播的那首」 | R `pc/pc_crashnet.h`、`app/main/crashnet.c`、`guide/03` | 部分：有 `crash.txt` 與開機迴圈保護；曲目黑名單未確認 | 韌體 | S | 記在 RTC 記憶體；沒螢幕時這是避免開機一直播壞檔的唯一辦法 |
-| 手機串流進來時取得歌名／演出者／專輯（AVRCP 1.6 CT） | R `app/main/bt_meta*.c`、`pc/pc_btmeta.h`、`guide/05` | 沒有：`bt_audio.c` 的 `avrc_ct_cb` 只記連線 | 韌體（`st` 加欄位，網頁已會顯示標籤） | M | 封面不做；只在喇叭模式有用 |
-| AVRCP 絕對音量（耳機音量鍵直接調盒子的耳機音量） | R `features/bluetooth.md`「藍牙耳機按鍵與音量」；requirements B9 | 沒有（B9 註明未做） | 韌體 | S–M | 與「每個輸出各自記音量」一起設計 |
+| Volume cap (no output ever exceeds it) | R `guide/11` (`volume_max`), `guide/12` | None (the scheduled "volume protection when switching output" is a different item) | Firmware; add a slider on the web page | S | Prevents sudden loudness at night; can be done together with the scheduled item |
+| Remember volume per output (one for wired, one per headphone by address, one for speaker mode) | R `pc/pc_volsel.h`, `features/bluetooth.md` "Per-output volume" | Unconfirmed (the scheduled volume protection may cover only part of it) | Firmware | S | NVS keyed by Bluetooth address |
+| Weighted shuffle (new files and favorites weighted higher, last 20 tracks weighted 0) | R `pc/pc_shuffle.h`, `features/base.md` LIBTREE | Partial: shuffle is just "another random track", previous track goes through history (`player.c` `s_hist`) | Firmware | S | Weights need favorites (scheduled) and file dates |
+| Crossfade between tracks (equal power, 2/4/6 seconds; only when sample rates match) | R `guide/03` "Speed and crossfade", `pc/pc_gapless.h` | None; "gapless track change" is scheduled and may absorb this | Firmware | S–M | Core 1 must pre-open the next track; round turns it off automatically for LDAC / Auracast |
+| Skip "the track that was playing at the last crash" | R `pc/pc_crashnet.h`, `app/main/crashnet.c`, `guide/03` | Partial: has `crash.txt` and boot-loop protection; track blacklist unconfirmed | Firmware | S | Stored in RTC memory; with no screen this is the only way to avoid booting into a bad file again and again |
+| Get title / artist / album when a phone streams in (AVRCP 1.6 CT) | R `app/main/bt_meta*.c`, `pc/pc_btmeta.h`, `guide/05` | None: `avrc_ct_cb` in `bt_audio.c` only records the connection | Firmware (add fields to `st`; the web page already displays tags) | M | No cover art; only useful in speaker mode |
+| AVRCP absolute volume (headphone volume keys directly adjust the box's headphone volume) | R `features/bluetooth.md` "Bluetooth headphone keys and volume"; requirements B9 | None (B9 notes it is not done) | Firmware | S–M | Design together with "remember volume per output" |
 
-### A2 來源與格式
-| 功能 | 來源 | Nano 現況 | 做法 | 成本 | 備註 |
+### A2 Sources and formats
+| Feature | Source | Nano status | Approach | Cost | Notes |
 |---|---|---|---|---|---|
-| 晶片音樂 `.m3u`：用曲名與長度當播放清單，其餘子曲放「其他子曲」 | NS `TODO.md`「M3U playlists (chiplib)」；GME `M3u_Playlist` | 沒有（只有 `radio.c:87` 讀電台的 .pls／.m3u） | 韌體 | S–M | 注意 KSS 從 0 算起、其他從 1 算起 |
-| 一般播放清單檔 `.m3u`（本機曲目順序） | CC `crates/chipchill-library/src/playlist_files.rs` | 沒有 | 韌體 | M | 路徑解析與編碼；可與「曲庫索引」一起做 |
-| 曲庫索引：掃 8 層資料夾、快取在卡上、全部隨機、掃描不中斷播放 | R `app/main/library_svc.c`、`pc/pc_library.h`、`guide/03` | 沒有（只有 `ls`，一層一層、只回檔名） | 韌體（B 節的網頁瀏覽要靠它） | M | 掃描吃核心 0 與 PSRAM；數萬首要分頁；內部 RAM 小 |
-| 晶片電台：依機種洗牌成一袋、略過太短的曲、每首上限 2:30 淡出 | NS `TODO.md`「Chip radio」 | 沒有（多曲目檔案會逐首接續，但沒有跨檔電台） | 韌體 | M | 需要曲庫索引與曲長資料 |
-| 晶片音樂 GME 原生的音色、速度、立體寬度控制 | JC `src/app/screen_sound.c`；NS `TODO.md`「Not ported」 | 部分：音效鏈有音色與立體寬度；GME 速度沒有（與已排的「播放速度」同源） | 韌體 | S–M | 速度請與已排項目合併 |
-| 實驗性格式分級（OPL／部分 tracker 預設關，壞檔可能重開機） | R `guide/03`「格式分級」、`pc_chipseq.c` | 沒有分級；OPL／tracker 已接線但未測 | 韌體＋網頁開關 | S | 沒螢幕時，壞檔重開機更難察覺，建議先做分級 |
-| Amiga 音色（Paula 模擬：A500／A500+LED／A1200） | R `guide/03`、`features/base.md` AMIGA | 未確認 | 韌體＋網頁 | S | 4 聲道 `.mod` 約吃核心 55% |
-| 更多晶片格式：SNDH（Atari ST）、S98／VGM 多晶片（ymfm 38 種）、PSF／NCSF、libopenmpt 的 MO3／Future Composer | CC `crates/libatariaudio-sys`、`libvgmchips-sys`、`chipchill-core/src/psf.rs`、`ncsf`、`libopenmpt-sys` | 沒有 | 韌體（新元件） | M–L 每項 | 要先量 CPU 與內部 RAM；CC 自己標示多數「還沒有人實際聽過」 |
-| ADPCM 串流：DSP／BCSTM／BFSTM | CC `README`／`requirements.md` §2.1 | 沒有（ADX／VAG／BRSTM 已有） | 韌體 | M | 沒有真實遊戲檔測過 |
-| 多組電台清單 `radio_<名稱>.txt` | R `guide/04` | 部分：只有一份 `radio.txt` | 韌體＋網頁 | S | BLE 只能寫 `radio.txt` 的規則要放寬，涉及已定的安全邊界 |
-| 電台連線診斷（為什麼連不上：DNS、TLS、格式） | R `features/bluetooth.md`「電台：…連線診斷」 | 部分：紅燈閃 3 次＋`rstate` | 韌體（`st` 加原因欄位） | S | 網頁顯示見 B 節 |
-| https 內部記憶體不足時拒絕並說明（每條 TLS 約 31 KB PSRAM） | R `guide/04` | 未確認 | 韌體 | S | 避免電台把內部 RAM 吃光 |
-| ALAC（m4a 內） | `docs/ideas.md`「未驗證的假設」 | 未確認（m4a 路徑是否涵蓋） | 韌體（先量測） | S | 只要用一個 ALAC 檔試一次 |
+| Chiptune `.m3u`: use track names and lengths as the playlist, put remaining subtunes under "other subtunes" | NS `TODO.md` "M3U playlists (chiplib)"; GME `M3u_Playlist` | None (only `radio.c:87` reads station .pls / .m3u) | Firmware | S–M | Note KSS counts from 0, others from 1 |
+| General playlist file `.m3u` (local track order) | CC `crates/chipchill-library/src/playlist_files.rs` | None | Firmware | M | Path resolution and encoding; can be done together with the "library index" |
+| Library index: scan 8 folder levels, cache on the card, shuffle all, scanning does not interrupt playback | R `app/main/library_svc.c`, `pc/pc_library.h`, `guide/03` | None (only `ls`, one level at a time, returns file names only) | Firmware (the web browsing in section B depends on it) | M | Scan uses core 0 and PSRAM; tens of thousands of tracks need paging; internal RAM is small |
+| Chip radio: shuffle into a bag by platform, skip too-short tracks, 2:30 cap per track with fade-out | NS `TODO.md` "Chip radio" | None (multi-track files continue track by track, but there is no cross-file radio) | Firmware | M | Needs the library index and track length data |
+| GME native timbre, tempo and stereo width controls for chiptunes | JC `src/app/screen_sound.c`; NS `TODO.md` "Not ported" | Partial: the effect chain has timbre and stereo width; GME tempo is missing (same origin as the scheduled "playback speed") | Firmware | S–M | Merge tempo with the scheduled item |
+| Experimental format tiers (OPL / some trackers off by default, bad files may reboot) | R `guide/03` "Format tiers", `pc_chipseq.c` | No tiers; OPL / tracker are wired up but untested | Firmware plus web toggle | S | With no screen a bad-file reboot is harder to notice, so do the tiers first |
+| Amiga sound (Paula emulation: A500 / A500+LED / A1200) | R `guide/03`, `features/base.md` AMIGA | Unconfirmed | Firmware plus web | S | A 4-channel `.mod` uses about 55% of the core |
+| More chip formats: SNDH (Atari ST), S98 / VGM multi-chip (ymfm, 38 kinds), PSF / NCSF, libopenmpt's MO3 / Future Composer | CC `crates/libatariaudio-sys`, `libvgmchips-sys`, `chipchill-core/src/psf.rs`, `ncsf`, `libopenmpt-sys` | None | Firmware (new component) | M–L each | Measure CPU and internal RAM first; CC itself marks most as "nobody has actually listened to this yet" |
+| ADPCM streams: DSP / BCSTM / BFSTM | CC `README` / `requirements.md` §2.1 | None (ADX / VAG / BRSTM already exist) | Firmware | M | Never tested with real game files |
+| Multiple station lists `radio_<name>.txt` | R `guide/04` | Partial: only one `radio.txt` | Firmware plus web | S | The rule that BLE may only write `radio.txt` must be relaxed, which touches an already-decided security boundary |
+| Station connection diagnostics (why it cannot connect: DNS, TLS, format) | R `features/bluetooth.md` "Radio: ... connection diagnostics" | Partial: red LED blinks 3 times plus `rstate` | Firmware (add a reason field to `st`) | S | Web display: see section B |
+| Refuse https and explain when internal memory is insufficient (each TLS connection takes about 31 KB of PSRAM) | R `guide/04` | Unconfirmed | Firmware | S | Prevents a station from eating all internal RAM |
+| ALAC (inside m4a) | `docs/ideas.md` "Unverified assumptions" | Unconfirmed (whether the m4a path covers it) | Firmware (measure first) | S | Just try one ALAC file |
 
-### A3 藍牙
-| 功能 | 來源 | Nano 現況 | 做法 | 成本 | 備註 |
+### A3 Bluetooth
+| Feature | Source | Nano status | Approach | Cost | Notes |
 |---|---|---|---|---|---|
-| aptX／aptX HD 編碼 | R `pc/pc_btcodec.h`、`components/libfreeaptx`；requirements B5 | 沒有（B5 P2） | 韌體 | M–L | 核心 1 負載；LGPL；需要真 aptX 耳機驗證 |
-| 編碼自動降級與升回（aptX HD→aptX→SBC，安靜 2 分鐘後試升） | R `guide/05`、`pc/pc_btcodec.h` | 部分：LDAC 有 ABR；其他無 | 韌體 | S–M | 依賴 aptX |
-| 藍牙音訊上限設定（編碼、取樣率、位元深度、LDAC 最高位元率） | R `ui/scr_btaudio.c`、`guide/17` | 沒有（`bt` 指令沒有上限設定） | 韌體＋網頁 | S | 顯示見 B 節 |
-| Auracast 品質檔位與低品質來源拒絕 | R `pc/pc_castq.h` | 部分：固定 LC3 48 kHz | 韌體 | S | 價值待主人判斷 |
+| aptX / aptX HD encoding | R `pc/pc_btcodec.h`, `components/libfreeaptx`; requirements B5 | None (B5 P2) | Firmware | M–L | Loads core 1; LGPL; needs a real aptX headphone to verify |
+| Automatic codec downgrade and upgrade (aptX HD→aptX→SBC, try upgrading after 2 quiet minutes) | R `guide/05`, `pc/pc_btcodec.h` | Partial: LDAC has ABR; nothing else | Firmware | S–M | Depends on aptX |
+| Bluetooth audio cap settings (codec, sample rate, bit depth, LDAC maximum bitrate) | R `ui/scr_btaudio.c`, `guide/17` | None (the `bt` command has no cap setting) | Firmware plus web | S | Display: see section B |
+| Auracast quality tiers and rejection of low-quality sources | R `pc/pc_castq.h` | Partial: fixed LC3 48 kHz | Firmware | S | Value is for the owner to judge |
 
 ### A4 USB
-| 功能 | 來源 | Nano 現況 | 做法 | 成本 | 備註 |
+| Feature | Source | Nano status | Approach | Cost | Notes |
 |---|---|---|---|---|---|
-| DAC 取樣率規則：高於上限時減半／四分之一、低於下限拒絕 | R `pc/pc_halve.h`、`pc_dacmax.h`、`pc_lowrate.h`、`guide/17` | 部分：Nano 一律 polyphase 重取樣，不減半、不拒絕 | 韌體 | S | 與已排的「取樣率測試＋DAC 上限偵測」緊密相關，等它做完再決定 |
-| （USB 隨身碟、USB 音效卡、USB 鍵盤） | R `guide/14` | 見 D 節 | — | — | 只有一個 USB 主機埠，被 DAC 佔用 |
+| DAC sample rate rules: halve / quarter when above the cap, reject when below the floor | R `pc/pc_halve.h`, `pc_dacmax.h`, `pc_lowrate.h`, `guide/17` | Partial: Nano always resamples with polyphase, no halving, no rejection | Firmware | S | Closely tied to the scheduled "sample rate test + DAC cap detection"; decide after it is done |
+| (USB flash drive, USB sound card, USB keyboard) | R `guide/14` | See section D | — | — | Only one USB host port, taken by the DAC |
 
-### A5 卡片與檔案
-| 功能 | 來源 | Nano 現況 | 做法 | 成本 | 備註 |
+### A5 Card and files
+| Feature | Source | Nano status | Approach | Cost | Notes |
 |---|---|---|---|---|---|
-| 掛載失敗原因白話化（GPT、無檔案系統、無回應）與「該怎麼辦」 | R `pc/pc_sdguide.h`、`guide/12` | 部分：紅燈 2 次＝無卡；原因未確認 | 韌體（`st` 加 `sdreason`）；顯示見 B | S | 與已排的卡片格式化流程相鄰 |
-| 卡片保護：不正常拔線後卡片無回應的處理 | R `features/base.md` CARDSAFE | 未確認 | 韌體 | S–M | 沒有隨身碟模式時風險較低 |
-| 2 GiB 以上檔案略過 | R `guide/12` | 未確認 | 韌體 | S | 避免 FatFs 邊界問題 |
-| 設定備份到卡片（保留 30 份、不含 Wi-Fi 密碼與藍牙金鑰） | NS `TODO.md`「Backup」 | 沒有 | 韌體（UART）；或 B 節的網頁匯出 | S | BLE 不能寫卡的規則下，網頁匯出較合適 |
-| 卡片內容包版本檢查（`pack.txt`） | R `app/main/pack_stamp.c`、`pc/pc_pack.h` | 沒有 | 韌體 | S | Nano 的場景檔由 `make_scenes.py` 產生；價值低 |
+| Plain-language mount failure reasons (GPT, no filesystem, no response) with "what to do" | R `pc/pc_sdguide.h`, `guide/12` | Partial: red LED 2 blinks = no card; reason unconfirmed | Firmware (add `sdreason` to `st`); display in B | S | Adjacent to the scheduled card formatting flow |
+| Card protection: handling a card that stops responding after an unclean unplug | R `features/base.md` CARDSAFE | Unconfirmed | Firmware | S–M | Lower risk when there is no flash-drive mode |
+| Skip files of 2 GiB or more | R `guide/12` | Unconfirmed | Firmware | S | Avoids FatFs boundary problems |
+| Settings backup to the card (keep 30 copies, excluding Wi-Fi passwords and Bluetooth keys) | NS `TODO.md` "Backup" | None | Firmware (UART); or web export in section B | S | Under the rule that BLE cannot write the card, web export fits better |
+| Card content pack version check (`pack.txt`) | R `app/main/pack_stamp.c`, `pc/pc_pack.h` | None | Firmware | S | Nano's scene files are generated by `make_scenes.py`; low value |
 
-### A6 聲音處理
-| 功能 | 來源 | Nano 現況 | 做法 | 成本 | 備註 |
+### A6 Sound processing
+| Feature | Source | Nano status | Approach | Cost | Notes |
 |---|---|---|---|---|---|
-| velvet room 殘響（round 的第 14 個效果） | R `features/fx.md` T17、`pc/pc_fxapp.h` | 沒有（Nano 有 13 個） | 韌體 | S | 重型；round 只在有線播放時開 |
-| 提示音：晶片音色合成的短音，在音量之前混入輸出 | R `app/main/sfx.c`、`sfx_bank.def`、`pc/pc_sfx.h` | 沒有（`ideas.md` #3 提過，未裁定） | 韌體 | S–M | 要在解碼任務加混音點；是 C 節遊戲／計時器出聲的前提 |
-| 測試音產生器（正弦、方波、三角、鋸齒，C2–C6） | R `app/main/test_tone.c`、`pc/pc_tuner.h` | 部分：`bt tone`（只到耳機）、`mkwav`（UART） | 韌體 | S | 試耳機、試 DAC；網頁加按鈕 |
-| 人聲消除（左右相同的部分相減，每取樣幾次加減） | CC `requirements.md` §2.7；`chipchill-dsp` | 沒有 | 韌體（加進效果鏈） | S | 效果便宜；CC 說明 800 Hz 約去 30 dB |
-| 升降 Key ±12 半音（速度不變） | CC `crates/libstretch-sys`；`requirements.md` §2.8 | 沒有（已排「播放速度」只管速度） | 韌體 | M | Signalsmith Stretch 吃核心 1；一般音檔才要 |
-| 更多效果節點：Lo-fi、齒音抑制、瞬態、廳堂混響（FDN）、卷積（脈衝響應）、線性相位 EQ、耳機環繞 | CC `crates/chipchill-dsp/src/nodes`；`requirements.md` §2.5 | 沒有 | 韌體 | M–L 每項 | 全是重型；round 的效果鏈已佔核心 1 的 60% |
-| 響度正規化（EBU R128／BS.1770） | CC `crates/chipchill-loudness`；requirements D7 | 沒有（ReplayGain 只讀標籤） | 板上 L；或電腦端工具寫標籤（S） | S–L | 板上掃描太重；建議電腦端 |
-| 晶片音樂每首音量校正（取整首中位數，落在 −22…−16 dBFS 走廊外才調） | NS `TODO.md`「Level correction (chiplib)」 | 沒有（晶片檔沒有 ReplayGain 標籤） | 韌體或離線 | M | NS 全庫第一次索引 21 分鐘；需離線算好存卡 |
-| 拍點偵測（BPM、拍相位） | R `pc/pc_beat.h`；CC `chipchill-dsp/src/beat.rs` | 沒有 | 韌體；或網頁自己用 32 頻段算 | S–M | 只有 LED 隨拍、節拍遊戲才需要 |
-| 依輸出裝置記憶音效設定（DAC、每支耳機各一組） | CC `requirements.md` §2.5 | 沒有 | 韌體 | S–M | 每組 fx.txt 約數百位元組 |
-| 雙耳節拍（腦波音）：兩個正弦波即時合成 | SM `data_pipeline/render_brainwave_loops.py`；`docs/ideas.md` #20 | 未確認（場景檔由 SM 資料庫產生，是否含腦波迴圈未查） | 韌體 | S | 有損編碼可能削弱效果 |
-| 自製噪音場景：選層、各層音量、存成自訂場景 | R `features/bluetooth.md`「自製噪音情境包」、`pc/pc_layerset.h`；SM App Scenes | 部分：場景由電腦腳本產生；裝置上不能編 | 韌體＋網頁（見 B） | M | 場景比其他來源多用約 26 KB 內部 RAM；層數上限 3 |
+| velvet room reverb (round's 14th effect) | R `features/fx.md` T17, `pc/pc_fxapp.h` | None (Nano has 13) | Firmware | S | Heavy; round enables it only for wired playback |
+| Prompt sounds: short chip-timbre synthesized tones mixed into the output before volume | R `app/main/sfx.c`, `sfx_bank.def`, `pc/pc_sfx.h` | None (raised as `ideas.md` #3, not decided) | Firmware | S–M | Needs a mixing point in the decode task; prerequisite for games / timers making sound in section C |
+| Test tone generator (sine, square, triangle, sawtooth, C2–C6) | R `app/main/test_tone.c`, `pc/pc_tuner.h` | Partial: `bt tone` (headphones only), `mkwav` (UART) | Firmware | S | For testing headphones and DACs; add a button on the web page |
+| Vocal removal (subtract the part identical in left and right, add/subtract a few samples each) | CC `requirements.md` §2.7; `chipchill-dsp` | None | Firmware (add to the effect chain) | S | Cheap effect; CC states about 30 dB reduction at 800 Hz |
+| Key shift ±12 semitones (tempo unchanged) | CC `crates/libstretch-sys`; `requirements.md` §2.8 | None (the scheduled "playback speed" only handles tempo) | Firmware | M | Signalsmith Stretch uses core 1; only needed for ordinary audio files |
+| More effect nodes: Lo-fi, de-esser, transient, hall reverb (FDN), convolution (impulse response), linear-phase EQ, headphone surround | CC `crates/chipchill-dsp/src/nodes`; `requirements.md` §2.5 | None | Firmware | M–L each | All heavy; round's effect chain already takes 60% of core 1 |
+| Loudness normalization (EBU R128 / BS.1770) | CC `crates/chipchill-loudness`; requirements D7 | None (ReplayGain only reads tags) | On board L; or PC-side tool writes tags (S) | S–L | On-board scanning is too heavy; PC side recommended |
+| Per-track volume correction for chiptunes (take the median over the whole track, adjust only if outside the −22…−16 dBFS corridor) | NS `TODO.md` "Level correction (chiplib)" | None (chip files have no ReplayGain tags) | Firmware or offline | M | NS's first full-library index took 21 minutes; must be computed offline and stored on the card |
+| Beat detection (BPM, beat phase) | R `pc/pc_beat.h`; CC `chipchill-dsp/src/beat.rs` | None | Firmware; or the web page computes it from the 32 bands | S–M | Only needed for LED-follows-beat and rhythm games |
+| Remember effect settings per output device (DAC, one set per headphone) | CC `requirements.md` §2.5 | None | Firmware | S–M | Each fx.txt is a few hundred bytes |
+| Binaural beats (brainwave tones): two sine waves synthesized live | SM `data_pipeline/render_brainwave_loops.py`; `docs/ideas.md` #20 | Unconfirmed (scene files are generated from the SM database; whether they contain brainwave loops was not checked) | Firmware | S | Lossy encoding may weaken the effect |
+| Custom noise scenes: pick layers, per-layer volume, save as a custom scene | R `features/bluetooth.md` "Custom noise scene pack", `pc/pc_layerset.h`; SM App Scenes | Partial: scenes are generated by a PC script; cannot be edited on the device | Firmware plus web (see B) | M | Scenes use about 26 KB more internal RAM than other sources; layer limit 3 |
 
-### A7 時間與排程
-| 功能 | 來源 | Nano 現況 | 做法 | 成本 | 備註 |
+### A7 Time and scheduling
+| Feature | Source | Nano status | Approach | Cost | Notes |
 |---|---|---|---|---|---|
-| 時區（POSIX 字串如 `CST-8`） | R `guide/12`（`tz`）、`app/main/clock_svc.c` | 未確認（夜間排程要 NTP；時區處理未查） | 韌體 | S | 與已排「網頁對時」一起做 |
-| 呼吸引導：LED 呼吸＋噪音跟隨（吸、停、吐、停） | R `pc/pc_breath.h`、`ui/scr_breath.c`；requirements F10（P3） | 沒有 | 韌體（LED、噪音）＋網頁（節奏設定） | S | 單顆 LED；夜間上限要處理；與被否決的「LED 時間燈」不同 |
+| Time zone (POSIX string such as `CST-8`) | R `guide/12` (`tz`), `app/main/clock_svc.c` | Unconfirmed (night scheduling needs NTP; time zone handling not checked) | Firmware | S | Do together with the scheduled "web time sync" |
+| Breathing guide: LED breathing plus noise follows (inhale, hold, exhale, hold) | R `pc/pc_breath.h`, `ui/scr_breath.c`; requirements F10 (P3) | None | Firmware (LED, noise) plus web (rhythm settings) | S | Single LED; night cap must be handled; different from the rejected "LED time light" |
 
-### A8 診斷與維護
-| 功能 | 來源 | Nano 現況 | 做法 | 成本 | 備註 |
+### A8 Diagnostics and maintenance
+| Feature | Source | Nano status | Approach | Cost | Notes |
 |---|---|---|---|---|---|
-| 當機記錄補上 PC 位址（panic handler） | R `pc/pc_crash.h`；requirements F1「尚無 PC 位址」 | 部分 | 韌體 | S–M | 沒螢幕時是唯一線索 |
-| 播放卡住自動重啟（位置 60 秒沒動就重開來源，每小時最多 3 次） | NS `TODO.md`「Watchdog」 | 沒有（只有 IDF 任務看門狗） | 韌體 | S | 已有 underrun 計數可當訊號 |
-| 晶片音樂解碼 CPU 基準（逐區塊計時，報分佈） | R `app/main/chipbench_ctl.c`、`pc/pc_chipbench.h` | 部分：`tools/stress.py` 從外面量 | 韌體 | S | 各格式的 CPU 表還沒有 |
-| LAB：執行期旋鈕（原本編譯期常數，用指令改） | R `pc/pc_lab.h`、`features/base.md` LAB | 沒有 | 韌體 | S | 需要的時候再做即可 |
-| 低記憶體保護（內部 RAM 太低時拒絕開 https、降級） | R `app/main/lowmem.c`、`pc/pc_lowmem.h` | 未確認 | 韌體 | S | 內部 RAM 是瓶頸，值得查 |
-| 版本號與構建資訊顯示 | R `guide`「現況」頁 | 未確認 | 韌體（`st`／`ver`） | S | 排查時用 |
+| Add PC address to the crash log (panic handler) | R `pc/pc_crash.h`; requirements F1 "no PC address yet" | Partial | Firmware | S–M | With no screen this is the only clue |
+| Auto-restart when playback is stuck (position unchanged for 60 seconds restarts the source, at most 3 times per hour) | NS `TODO.md` "Watchdog" | None (only the IDF task watchdog) | Firmware | S | The existing underrun counter can serve as the signal |
+| Chiptune decode CPU benchmark (per-block timing, report the distribution) | R `app/main/chipbench_ctl.c`, `pc/pc_chipbench.h` | Partial: `tools/stress.py` measures from outside | Firmware | S | The per-format CPU table does not exist yet |
+| LAB: runtime knobs (formerly compile-time constants, changed by command) | R `pc/pc_lab.h`, `features/base.md` LAB | None | Firmware | S | Do it only when needed |
+| Low-memory protection (refuse to open https and degrade when internal RAM is too low) | R `app/main/lowmem.c`, `pc/pc_lowmem.h` | Unconfirmed | Firmware | S | Internal RAM is the bottleneck, worth checking |
+| Display version number and build info | R `guide` "Status" page | Unconfirmed | Firmware (`st` / `ver`) | S | Used when troubleshooting |
 
-### A9 設定
-| 功能 | 來源 | Nano 現況 | 做法 | 成本 | 備註 |
+### A9 Settings
+| Feature | Source | Nano status | Approach | Cost | Notes |
 |---|---|---|---|---|---|
-| LED 模式：隨音樂（頻譜色、拍點閃光）、呼吸、脈衝、純色 | JC `src/led/led_effects.c`（11 種，16 顆燈帶） | 沒有（LED 只顯示狀態） | 韌體＋網頁 | S–M | 只有一顆 RGB；夜間上限仍要生效；建議預設關 |
-| 實驗性 CPU 時脈（320 MHz，當機後自動回復） | R `app/main/cpu_clock.c`、`guide/11` | 沒有 | 韌體 | S | round 自己標示實驗性；風險高，非必要 |
+| LED modes: follow music (spectrum colors, beat flash), breathing, pulse, solid color | JC `src/led/led_effects.c` (11 kinds, 16-LED strip) | None (LED only shows status) | Firmware plus web | S–M | Only one RGB LED; night cap must still apply; recommend off by default |
+| Experimental CPU clock (320 MHz, automatic recovery after a crash) | R `app/main/cpu_clock.c`, `guide/11` | None | Firmware | S | round itself marks it experimental; high risk, not necessary |
 
 ---
 
-## B. 韌體＋網頁：原本靠螢幕，改由網頁顯示或操作就能用的
+## B. Firmware plus web: usable when the web page displays or operates what used to rely on a screen
 
-| 功能 | 來源 | Nano 現況 | 做法 | 成本 | 備註（盒子還要送什麼） |
+| Feature | Source | Nano status | Approach | Cost | Notes (what else the box must send) |
 |---|---|---|---|---|---|
-| 曲庫瀏覽：依歌手／專輯／年份／資料夾、全部隨機、最新、搜尋；資料存 IndexedDB | NS `panel/panel.py`（MUSIC）、`musiclib/app.py`（`/api/library`）；R `ui/scr_tracks.c`、`ui/scr_mp3.c`；`docs/ideas.md` #11 | 部分：頁面能逐層看檔案；沒有標籤、沒有搜尋 | 兩者 | M | **新**：批次標籤指令（現在 `ls` 只回檔名，`st` 只有目前這首）：標題、演出者、專輯、年、曲號、長度；一檔約 100 位元組，數千首要分批 |
-| 佇列：下一首插隊、清單、清除 | NS `musiclib/app.py`（`/api/queue`）；CC `chipchill-core/src/queue.rs` | 沒有 | 兩者 | S–M | **新**：`queue add／clear／list` 指令；清單放 PSRAM |
-| 封面顯示（內嵌或同資料夾 `cover.jpg`） | R `app/main/thumb_svc.c`、`ui/scr_covers.c`；NS `/api/cover` | 沒有；`ideas.md` 提案者不建議（BLE 慢），**未見主人裁定** | 兩者 | M–L | 若做：只傳 ≤30 KB 的內嵌封面，沿用 `lrc` 的 base64 分行；大圖要縮圖，round 在 FakePod 上每張 3.4 秒、吃 PSRAM。另一條路：網頁依標籤向網路查封面，盒子不用改 |
-| 曲目詳細資訊頁：標題、演出者、專輯、日期、曲號、版權、說明；技術資訊（位元率、取樣率、聲道、檔案大小） | R `ui/scr_meta.c`；CC `requirements.md` §2.3 | 部分：只有標題／演出者／專輯 | 兩者 | S | **新**：`st` 或 `info` 多送幾個欄位（`pc_id3` 已解析更多） |
-| 晶片音樂資訊：主機、晶片、遊戲、作曲者、曲目數、各聲道名稱 | CC `chipchill-core/src/details`；`requirements.md` §2.3 | 部分 | 兩者 | S–M | **新**：GME 的 info 欄位 |
-| 聲部列／鋼琴捲簾；聲部靜音與獨奏（晶片、tracker） | R `ui/scr_viz.c`、`pc/pc_voice.h`、`pc_vmute.h`；JC；CC `chipchill-viz/src/pages/voices.rs`、`roll.rs` | 沒有（只送 32 頻段） | 兩者 | M | **新**：另一個 BLE 通知，每聲部音量＋音名約 16 位元組 × 30 次／秒；寫入靜音遮罩。後端的聲部快照放 PSRAM，核心 1 負擔小 |
-| 晶片音樂導覽：機種→遊戲→曲目（含曲名） | R `ui/scr_chip.c`；NS `chiplib` | 部分：只能走資料夾 | 網頁（依標籤分組） | S–M | 依賴上面的批次標籤 |
-| 輸出「誠實說明」頁：輸出、來源、處理、位元、槽寬、音量，每項附原因（設定／耳機／DAC／忙碌） | R `pc/pc_outstat.h`、`guide/17` | 部分：`st` 有格式、取樣率、輸出 | 兩者 | S | **新**：`st` 加原因欄位與實際處理（重取樣、直通、效果強制處理） |
-| 藍牙音訊頁：耳機最高能力 vs 實際協商（編碼、取樣率、位元深度、位元率） | R `ui/scr_btaudio.c`、`guide/17` | 部分：`st` 有 `bt` 與編碼名 | 兩者 | S | **新**：協商結果、LDAC 目前位元率 |
-| 診斷頁：重開機原因、當機記錄、underrun 歷史、運轉時間、Wi-Fi 訊號、晶片溫度 | NS `TODO.md`「hostctl status」；R `guide`「現況」頁 | 部分：頁面有 CPU 與記憶體曲線 | 兩者 | S–M | **新**：BLE 讀 `crash.txt`（目前是 UART 專用？未確認）；`st` 加 uptime、RSSI；S31 溫度感測器未確認 |
-| 卡片頁：卡片狀態白話、「這張卡跟得上哪些格式」的天梯 | R `ui/scr_cardtest.c`、`ui/scr_card.c`、`guide/12` | （卡片測速與格式化已排，見 F） | 網頁 | — | 只提醒：天梯判定（需求速度的 1.5 倍／75%）是 round 已定的規則，可直接沿用 |
-| 場景編輯器：選層、各層音量、存成「配方」（存網頁，必要時送盒子） | SM App `ScenesScreen`／`NowPlayingScreen`；R `ui/scr_noise.c`；`docs/ideas.md` §五 | 部分：`scene N` 播卡上固定場景 | 兩者 | M | **新**：`scene` 接受層清單與音量、即時調單層；層數上限 3、場景多吃約 26 KB 內部 RAM |
-| 場景／配方網址（NFC 貼紙一碰就開網頁並套用「今晚配方」） | TT `js/nfc.js`、`ui-share.js`；`docs/ideas.md` #15 | 沒有 | 網頁 | S | Web Bluetooth 需要手勢，重新連線仍要點一下 |
-| 歌詞：逐字高亮、SRT／WebVTT、解說字幕包（以檔案雜湊配對） | CC `crates/chipchill-lyrics`；`requirements.md` §2.7 | 部分：LRC 對時；逐字時間被丟掉（`lrc.js`）；SRT／VTT 沒有 | 網頁；盒子 `lrc` 要能送 `.srt` | S | `lrc` 目前只讀同名 `.lrc` |
-| 標籤編碼修復（Big5／GBK／Shift-JIS 被當 Latin-1） | CC `chipchill-core/src/text_repair.rs`；`requirements.md` §2.3 | 未確認（歌詞已處理；標籤未查） | 網頁；盒子送原始位元組 | S–M | 預設不修、發生時讓使用者選 |
-| 標籤不全時從檔名猜歌手與歌名 | CC `chipchill-library/src/guess.rs` | 沒有 | 網頁 | S | 只在沒標題時用 |
-| 統計頁：聆聽時間、排行、十二週格子、徽章 | CC `requirements.md` §2.10；JC `src/app/play_stats.c` | （統計資料已排，見 F）；排行與徽章沒有 | 網頁 | M | 資料由已排的統計提供；徽章是額外內容，可不做 |
-| 耳聽調音：25 個以聽感命名的詞（溫暖、明亮…）→ EQ 段、曲線分層 | CC `requirements.md` §2.5 | 部分：頁面已有 EQ 編輯器、AutoEq／APO 匯入（`web/eq-nano.js`）；REW 格式與詞彙式調音沒有 | 網頁（轉成 `fx set`） | M | 盒子不用改 |
-| 設定備份／還原：把全部設定與效果匯出成檔、匯入 | NS `TODO.md`「Backup」；CC TOML preset | 沒有 | 網頁＋韌體讀全部設定 | S–M | **新**：一個傾印指令 |
-| 網頁刷機（Web Serial＋esptool-js，含備份、雜湊檢查） | R `tools/web/flasher.js`、`guide/13`；requirements C8（P3） | 沒有 | 網頁（韌體不用改） | M | 不是 OTA（OTA 已否決）；開發板的序列口與 DAC 口是否分開未確認 |
-| 電台頁補強：最近播放、收藏匯出入、電台 logo | TT `js/fav.js`、`ui-fav.js`、`README` | 部分：搜尋與卡上收藏已有 | 網頁 | S | 存 localStorage；試聽不做（網頁不出聲） |
-| 頁面配色主題（十個） | R `guide/18`、`features/themes-icons.md` | 部分：跟隨系統亮暗；視覺化有調色盤 | 網頁 | S | 價值低 |
-| 原生 App（iOS 沒有 Web Bluetooth） | requirements C3（P2） | 沒有 | — | L | 只列出；CC 有 Android／Kotlin，但那是另一個產品 |
+| Library browsing: by artist / album / year / folder, shuffle all, newest, search; data stored in IndexedDB | NS `panel/panel.py` (MUSIC), `musiclib/app.py` (`/api/library`); R `ui/scr_tracks.c`, `ui/scr_mp3.c`; `docs/ideas.md` #11 | Partial: the page can browse files level by level; no tags, no search | Both | M | **New**: a batch tag command (today `ls` returns only file names, `st` only the current track): title, artist, album, year, track number, length; about 100 bytes per file, thousands of tracks need batching |
+| Queue: insert next track, list, clear | NS `musiclib/app.py` (`/api/queue`); CC `chipchill-core/src/queue.rs` | None | Both | S–M | **New**: `queue add/clear/list` commands; list kept in PSRAM |
+| Cover art display (embedded or `cover.jpg` in the same folder) | R `app/main/thumb_svc.c`, `ui/scr_covers.c`; NS `/api/cover` | None; the `ideas.md` proposer advises against (BLE is slow), **no owner decision seen** | Both | M–L | If done: send only embedded covers ≤30 KB, reusing `lrc`'s base64 line splitting; large images need downscaling, round takes 3.4 seconds per image on FakePod and uses PSRAM. Another route: the web page looks up covers online by tags, no box change needed |
+| Track detail page: title, artist, album, date, track number, copyright, description; technical info (bitrate, sample rate, channels, file size) | R `ui/scr_meta.c`; CC `requirements.md` §2.3 | Partial: only title / artist / album | Both | S | **New**: `st` or `info` sends a few more fields (`pc_id3` already parses more) |
+| Chiptune info: host, chip, game, composer, track count, per-channel names | CC `chipchill-core/src/details`; `requirements.md` §2.3 | Partial | Both | S–M | **New**: GME's info fields |
+| Voice bars / piano roll; voice mute and solo (chip, tracker) | R `ui/scr_viz.c`, `pc/pc_voice.h`, `pc_vmute.h`; JC; CC `chipchill-viz/src/pages/voices.rs`, `roll.rs` | None (only 32 bands are sent) | Both | M | **New**: another BLE notification, per-voice level plus note name about 16 bytes × 30 per second; write a mute mask. The back-end voice snapshot lives in PSRAM, small load on core 1 |
+| Chiptune navigation: platform→game→track (with track names) | R `ui/scr_chip.c`; NS `chiplib` | Partial: can only walk folders | Web (group by tags) | S–M | Depends on the batch tags above |
+| Output "honest explanation" page: output, source, processing, bits, slot width, volume, each with a reason (setting / headphone / DAC / busy) | R `pc/pc_outstat.h`, `guide/17` | Partial: `st` has format, sample rate, output | Both | S | **New**: `st` adds reason fields and actual processing (resample, passthrough, effects forcing processing) |
+| Bluetooth audio page: headphone maximum capability vs actual negotiation (codec, sample rate, bit depth, bitrate) | R `ui/scr_btaudio.c`, `guide/17` | Partial: `st` has `bt` and codec name | Both | S | **New**: negotiation result, current LDAC bitrate |
+| Diagnostics page: reboot reason, crash log, underrun history, uptime, Wi-Fi signal, chip temperature | NS `TODO.md` "hostctl status"; R `guide` "Status" page | Partial: the page has CPU and memory curves | Both | S–M | **New**: BLE reads `crash.txt` (currently UART only? unconfirmed); `st` adds uptime, RSSI; S31 temperature sensor unconfirmed |
+| Card page: plain-language card status, a ladder of "which formats this card can keep up with" | R `ui/scr_cardtest.c`, `ui/scr_card.c`, `guide/12` | (Card speed test and formatting are scheduled, see F) | Web | — | Reminder only: the ladder criteria (1.5× the required speed / 75%) are rules round already settled, can be reused directly |
+| Scene editor: pick layers, per-layer volume, save as a "recipe" (stored in the web page, sent to the box when needed) | SM App `ScenesScreen` / `NowPlayingScreen`; R `ui/scr_noise.c`; `docs/ideas.md` §5 | Partial: `scene N` plays fixed scenes on the card | Both | M | **New**: `scene` accepts a layer list and volumes, adjust single layers live; layer limit 3, scenes use about 26 KB more internal RAM |
+| Scene / recipe URL (an NFC sticker tap opens the web page and applies "tonight's recipe") | TT `js/nfc.js`, `ui-share.js`; `docs/ideas.md` #15 | None | Web | S | Web Bluetooth needs a user gesture, reconnecting still needs a tap |
+| Lyrics: word-by-word highlight, SRT / WebVTT, commentary subtitle packs (matched by file hash) | CC `crates/chipchill-lyrics`; `requirements.md` §2.7 | Partial: LRC timing works; per-word timing is discarded (`lrc.js`); no SRT / VTT | Web; the box's `lrc` must be able to send `.srt` | S | `lrc` currently reads only the same-named `.lrc` |
+| Tag encoding repair (Big5 / GBK / Shift-JIS misread as Latin-1) | CC `chipchill-core/src/text_repair.rs`; `requirements.md` §2.3 | Unconfirmed (lyrics already handled; tags not checked) | Web; box sends raw bytes | S–M | Do not repair by default, let the user choose when it happens |
+| Guess artist and title from the file name when tags are incomplete | CC `chipchill-library/src/guess.rs` | None | Web | S | Used only when there is no title |
+| Statistics page: listening time, rankings, twelve-week grid, badges | CC `requirements.md` §2.10; JC `src/app/play_stats.c` | (Statistics data is scheduled, see F); rankings and badges none | Web | M | Data comes from the scheduled statistics; badges are extra content and may be skipped |
+| Tuning by ear: 25 words named by how they sound (warm, bright...) → EQ bands, curve layering | CC `requirements.md` §2.5 | Partial: the page already has an EQ editor and AutoEq / APO import (`web/eq-nano.js`); REW format and word-based tuning do not exist | Web (converted to `fx set`) | M | No box change needed |
+| Settings backup / restore: export all settings and effects to a file, import | NS `TODO.md` "Backup"; CC TOML preset | None | Web plus firmware reading all settings | S–M | **New**: a dump command |
+| Web flashing (Web Serial plus esptool-js, with backup and hash check) | R `tools/web/flasher.js`, `guide/13`; requirements C8 (P3) | None | Web (no firmware change) | M | Not OTA (OTA was rejected); whether the dev board's serial port and DAC port are separate is unconfirmed |
+| Station page enhancements: recently played, favorites export/import, station logos | TT `js/fav.js`, `ui-fav.js`, `README` | Partial: search and on-card favorites exist | Web | S | Stored in localStorage; no preview listening (the web page makes no sound) |
+| Page color themes (ten) | R `guide/18`, `features/themes-icons.md` | Partial: follows system light/dark; visualization has a palette | Web | S | Low value |
+| Native app (iOS has no Web Bluetooth) | requirements C3 (P2) | None | — | L | Listed only; CC has Android / Kotlin, but that is a different product |
 
 ---
 
-## C. 純網頁版「小程式」：跟盒子無關或幾乎無關，放在控制網頁裡就能用
+## C. Pure web "mini apps": unrelated or nearly unrelated to the box, usable right inside the control web page
 
-**先回答三個問題。**
+**First, answers to three questions.**
 
-1. **round 有沒有瀏覽器／WASM 版本？沒有。** 全 repo 的 WASM 只有網頁工具的 `tools/web/vendor/harfbuzzjs/.../harfbuzz-subset.wasm`（切字型子集用）。模擬器 `R/sim/` 是原生 Linux（SDL2＋LVGL＋`sim/shim`、`sim/fake_*.c`，要先 `make build` 產生 `app/sdkconfig`），沒有 Emscripten 設定；找不到任何 `emcc`／`wasm` 的建置腳本（`grep` 全 repo）。本機也沒裝 `emcc`／`clang`，只有 `node` v20，所以我**無法在這裡驗證**編譯成 WASM 能不能一次成功。
-2. **邏輯能不能原樣用？大致可以，畫面不行。** 下列 `pc/*.h` 全是純 C、只用 libc（`string.h`、`math.h`、`stdlib.h`；沒有 ESP-IDF、沒有 LVGL）：`pc_game_*`（15 個遊戲的規則）、`pc_clockapp`、`pc_timers`、`pc_fortune`、`pc_habit`、`pc_breath`、`pc_vocab`、`pc_reel`、`pc_listpick`、`pc_ambient`、`pc_beat`、`pc_tuner`、`pc_dial`、`pc_clockface`，合計約 5,200 行，另有 182 個主機端測試（`components/player_core/host_test/test_*.c`）。**畫面在 `ui/scr_*.c` 與 `ui_arena`、`ui_sectors`、`ui_board` 等 LVGL 共用元件裡，無法重用**，每個程式都要用 canvas／SVG 重畫。
-3. **所以成本主要在畫面，不在規則。** 做法有兩條：(a) 用 Emscripten 把 `pc_*.c` 編成約幾十 KB 的 `.wasm`，加薄包裝（結構體要手寫 JS 對照，每個遊戲約半天）；(b) 直接用 JS 照 C 重寫規則，再用主機測試產生的黃金向量比對。TT 已有這個先例（TT 的 `js/viz` 是 CC 視覺化的 JS 移植，`tests/fixtures/viz-*.json` 由 `tools/chipchill-fixtures` 產生）。我偏向 (b)：每個程式只有 60–500 行，又沒有 WASM 工具鏈；只有 AI 搜尋較重的遊戲（四子棋、骨牌，`pc_game_ai.h`）才值得考慮 WASM。若要「整台模擬器搬進瀏覽器」（LVGL＋SDL2 走 Emscripten），那是 L 且要帶 CJK 字型，不建議。授權：R 檔頭是 LGPL-2.1-or-later，移植成 JS 仍沿用；TT 也是同授權。
+1. **Does round have a browser / WASM version? No.** The only WASM in the whole repo is the web tool's `tools/web/vendor/harfbuzzjs/.../harfbuzz-subset.wasm` (for font subsetting). The simulator `R/sim/` is native Linux (SDL2 plus LVGL plus `sim/shim`, `sim/fake_*.c`; you must run `make build` first to generate `app/sdkconfig`), has no Emscripten configuration; no `emcc` / `wasm` build script can be found (`grep` over the whole repo). This machine also has no `emcc` / `clang`, only `node` v20, so I **cannot verify here** whether compiling to WASM would work on the first try.
+2. **Can the logic be used as is? Mostly yes; the screens cannot.** The following `pc/*.h` are all pure C using only libc (`string.h`, `math.h`, `stdlib.h`; no ESP-IDF, no LVGL): `pc_game_*` (rules of 15 games), `pc_clockapp`, `pc_timers`, `pc_fortune`, `pc_habit`, `pc_breath`, `pc_vocab`, `pc_reel`, `pc_listpick`, `pc_ambient`, `pc_beat`, `pc_tuner`, `pc_dial`, `pc_clockface`, about 5,200 lines in total, plus 182 host-side tests (`components/player_core/host_test/test_*.c`). **The screens live in `ui/scr_*.c` and shared LVGL components such as `ui_arena`, `ui_sectors`, `ui_board`, and cannot be reused**; every program must be redrawn with canvas / SVG.
+3. **So the cost is mainly the screens, not the rules.** There are two approaches: (a) use Emscripten to compile `pc_*.c` into a `.wasm` of a few tens of KB, with a thin wrapper (structs need hand-written JS mappings, about half a day per game); (b) rewrite the rules directly in JS following the C, then compare against golden vectors produced by the host tests. TT already has this precedent (TT's `js/viz` is a JS port of CC's visualization, with `tests/fixtures/viz-*.json` generated by `tools/chipchill-fixtures`). I prefer (b): each program is only 60–500 lines and there is no WASM toolchain; only the games with heavier AI search (Connect Four, dominoes, `pc_game_ai.h`) are worth considering for WASM. Moving the "whole simulator into the browser" (LVGL plus SDL2 through Emscripten) would be L and needs CJK fonts, not recommended. License: R file headers are LGPL-2.1-or-later, a JS port keeps it; TT uses the same license.
 
-**聲音規則**：網頁不出聲。所以每個程式的音效只有三種辦法：(1) 靜音，改用震動（`navigator.vibrate`，需要手機）、通知、畫面閃爍；(2) 請盒子播——**現有指令只能 `play` 卡上的檔案，會打斷正在播的音樂**；(3) 做完 A6 的「提示音」之後，由盒子在音量之前混入短音（R 的做法：`sfx.c`，遊戲與計時器都走它）。下表「聲音」欄寫的是哪一種可行。**Nano 的網頁目前沒用到螢幕保持喚醒、通知、震動**（`index.html` 內查無），第一個 C 程式要順便加。
+**Sound rule**: the web page makes no sound. So each program's sound effects have only three options: (1) silence, using vibration (`navigator.vibrate`, needs a phone), notifications, or screen flashes instead; (2) ask the box to play — **the existing commands can only `play` files on the card and will interrupt the music currently playing**; (3) after the A6 "prompt sounds" are done, the box mixes in short tones before volume (R's approach: `sfx.c`, used by both games and timers). The "Sound" column in the table below says which one is feasible. **Nano's web page currently uses no screen wake lock, notifications or vibration** (none found in `index.html`), so the first C program must add them too.
 
-| 功能 | 來源 | 盒子參與 | 移植方式 | 成本 | 聲音與備註 |
+| Feature | Source | Box involvement | Porting approach | Cost | Sound and notes |
 |---|---|---|---|---|---|
-| **時鐘與時間** | | | | | |
-| 床頭鐘面：暗紅大時鐘＋睡眠剩餘＋頻譜，螢幕保持喚醒 | `docs/ideas.md` #16；R `ui/clock_face.c`、`pc/pc_clockface.h`；TT `js/wakelock.js` | 用盒子的 `st`（睡眠剩餘）與頻譜；時鐘本身不用 | JS（指針角度公式在 `pc_clockface.h`，很短） | S | 靜音。夜間要很暗；螢幕常亮會耗手機電 |
-| 多種時鐘錶面（類比、數位、資訊、HUD） | R `ui/clock_face.c`、`ui/scr_clock.c`、`pc/pc_clockface.h`；`_player/faces.zip`（卡片內容包的圖片） | 不用 | canvas／SVG 重畫；HUD 錶面是圖片包，要自己美術 | S–M 每種 | 靜音 |
-| 世界時鐘／時區 | R `app/main/clock_svc.c` | 不用 | JS `Intl` | S | — |
-| 日出日落、月相、24 節氣、城市表 | R `pc/pc_clockface.h`（日晷）、主控台 moon；JC `docs/decisions/0018`、`tools/gen_city_table.py`；JC `src/time/moon.c`、`city.c` | 不用（位置由使用者選，不要求定位） | JS 公式（只靠日期時間可算）；農曆 JC 已明確放棄 | S–M | 靜音 |
-| 倒數計時、碼表、圈速 | R `pc/pc_timers.h`（96 行）、`app/main/timers_svc.c` | 不用；可選：到時讓盒子燈閃或停播 | JS | S | 到時：震動＋通知＋閃屏；盒子出聲要 A6 提示音 |
-| 番茄鐘 | R `pc/pc_clockapp.h`（75 行）；requirements D10（P3） | 不用；可選：盒子播噪音 | JS | S | 同上；R 在放音樂時只震動不打斷 |
-| 喝水提醒 | R `app/main/drink_svc.c`、`pc/pc_habit.h` | 不用 | JS＋localStorage | S | 需要頁面開著；通知權限 |
-| 習慣打卡（每日勾選清單） | R `pc/pc_habit.h`（100 行）、`ui/scr_habits.c` | 不用 | JS＋IndexedDB | S | 靜音 |
-| 呼吸引導（圓環，可選呼吸音） | R `pc/pc_breath.h`（69 行）、`ui/scr_breath.c` | 可選：盒子 LED 與噪音同步（A7） | JS | S | 呼吸音走盒子的噪音；網頁靜音 |
-| 計數器（2／4／8 個） | R `ui/scr_counter.c`、`pc/pc_gamesave.h` | 不用 | JS＋localStorage | S | 震動 |
-| 手電筒（全白、最亮） | R `ui/ui_torch.c`、`guide/07` | 不用 | 純白畫面＋螢幕保持喚醒 | S | 手機本來就有；價值低 |
-| **小工具** | | | | | |
-| 籤詩（御神籤）與轉盤；文字可自訂 | R `pc/pc_fortune.h`（252 行）、`app/main/fortune_text.c`、`ui/scr_fortune.c` | 不用 | JS；資料是 C 字串，抄出來即可 | S | 靜音；日種子讓一天內結果相同 |
-| 午餐／抽人（輪流不重複）／點子產生器 | R `pc/pc_listpick.h`、`ui/scr_lists.c`；資料 `R/tools/web/lists/*.json`（純 JSON） | 不用 | JS；清單 JSON 現成 | S | 靜音。注意 `assets/lists/*.zip` 是字形包，不要拿它當資料 |
-| 骰子、拉霸 | R `pc/pc_reel.h`（176 行）、`assets/slot_syms.bin`、`ui/scr_games.c` | 不用 | JS＋canvas | S | 震動；拉霸賠率規則在 `pc_reel.h` |
-| 單字測驗（字卡、答錯重現） | R `pc/pc_vocab.h`（370 行）、`ui/scr_vocab.c`、`tools/gen/make_vocab.py`；資料 ECDICT（MIT） | 不用 | JS；字庫要自備（`assets/vocab/sample.zip` 是字形包格式，不是純文字） | M | 靜音 |
-| 捏泡泡紙 | R `ui/ui_bubbles.c`、`ui/scr_bubbles.c` | 不用 | canvas | S | 震動 |
-| 音效庫試聽（晶片音色） | R `ui/scr_sfxbank.c`、`sfx_bank.def` | 要盒子出聲 | 網頁只送「播第 N 號」 | M | 需 A6 提示音；網頁自己不播 |
-| 氛圍畫面：熔岩燈、魚缸、篝火、夜燈（五段亮度、三種色調） | R `pc/pc_ambient.h`（495 行）、`ui/ambient_tone.c`、`ui/scr_ambient.c` | 可選：隨頻譜或睡眠剩餘變化 | JS／canvas；運動邏輯全在純 C | M | 靜音。亮度階梯 20–80%，夜間友善 |
-| **遊戲**（15 個；R 都只用點擊，不需拖曳，網頁版直接可用觸控） | `app/main/ui/games.def`；`pc/pc_game_*.h`；`guide/07` | 見各列 | 規則 JS／WASM，畫面重畫 | 見各列 | 全部：靜音＋震動；若要聲音，走 A6 提示音。D11／F14 當初寫「遊戲不做」是指盒子沒螢幕，**網頁版是新問題，請主人重新判斷** |
-| 井字棋（有電腦對手） | `pc/pc_game_ttt.h`（204 行）、`pc_game_ai.h` | 不用 | JS | S | — |
-| 四子棋 | `pc/pc_game_c4.h`（317 行） | 不用 | JS（搜尋要時間預算，`pc_game_ai.h`） | S–M | — |
-| 骨牌 | `pc/pc_game_dominoes.h`（163 行） | 不用 | JS | S–M | — |
-| 15 拼圖 | `pc/pc_game_puzzle15.h`（105 行） | 不用 | JS | S | — |
-| 生命遊戲（細格版） | `pc/pc_game_life.h`（276 行） | 不用 | JS／canvas | S | — |
-| 疊塔 | `pc/pc_game_tower.h`（159 行） | 不用 | JS／canvas | S–M | — |
-| 四色記憶（Simon） | `pc/pc_game_simon.h`（87 行） | 不用 | JS | S | 原本靠四個音；靜音版用閃光＋震動 |
-| 保險箱開鎖 | `pc/pc_game_safe.h`（83 行）、`pc_dial.h` | 不用 | JS：用拖曳或兩個按鈕取代旋鈕 | S | 近距提示改震動 |
-| 旋轉擋板 | `pc/pc_game_deflect.h`（212 行） | 不用 | JS／canvas | M | 旋鈕改拖曳 |
-| 環形打磚塊 | `pc/pc_game_breakout.h`（396 行） | 不用 | JS／canvas | M | 旋鈕改拖曳 |
-| 萬花尺 | `pc/pc_game_spiro.h`（117 行） | 不用 | JS／canvas | S | 純繪圖，最適合網頁 |
-| 旋鈕小玩意（上發條、釣魚、迷宮） | `pc/pc_game_knobtoy.h`（110 行）、`pc_game_maze.h`（264 行）、`ui/knobtoy_maze.h` | 不用 | JS；迷宮重力可用手機動作感測（見 D） | M | — |
-| 節拍點擊 | `pc/pc_game_beat.h`、`pc_beat.h`、`ui/ui_beat.c` | **用頻譜**：盒子約每 33 ms 送一次 32 頻段 | JS：節拍偵測用頻譜算；判定視窗要放寬（BLE 抖動，估計 30–100 ms，未實測） | M | 音樂由盒子播，網頁只判定；與耳機延遲不同步 |
-| 猜歌 | `pc/pc_game_guess.h`、`ui/scr_game_guess.c` | **用音訊**：盒子播 2 或 5 秒片段、選項來自曲庫標籤 | JS；需要 B 節的批次標籤 | M | 沒有「從檔案中段開始播」指令（只有續播書籤）；從頭播的版本可行 |
-| 電台調頻尋寶 | `pc/pc_game_radio.h`（131 行）、`pc_dial.h` | 不用（可選：真的切電台） | JS | S | 刻度盤近距提示改震動 |
+| **Clock and time** | | | | | |
+| Bedside clock face: large dark-red clock plus sleep time remaining plus spectrum, screen kept awake | `docs/ideas.md` #16; R `ui/clock_face.c`, `pc/pc_clockface.h`; TT `js/wakelock.js` | Uses the box's `st` (sleep remaining) and spectrum; the clock itself does not need it | JS (hand angle formulas are in `pc_clockface.h`, very short) | S | Silent. Must be very dim at night; a screen that stays on drains the phone battery |
+| Multiple clock faces (analog, digital, info, HUD) | R `ui/clock_face.c`, `ui/scr_clock.c`, `pc/pc_clockface.h`; `_player/faces.zip` (images in the card content pack) | No | Redraw with canvas / SVG; HUD faces are an image pack, needs your own art | S–M each | Silent |
+| World clock / time zones | R `app/main/clock_svc.c` | No | JS `Intl` | S | — |
+| Sunrise and sunset, moon phase, 24 solar terms, city table | R `pc/pc_clockface.h` (sundial), console moon; JC `docs/decisions/0018`, `tools/gen_city_table.py`; JC `src/time/moon.c`, `city.c` | No (location chosen by the user, no geolocation required) | JS formulas (computable from date and time alone); JC explicitly dropped the lunar calendar | S–M | Silent |
+| Countdown timer, stopwatch, lap times | R `pc/pc_timers.h` (96 lines), `app/main/timers_svc.c` | No; optional: when time is up the box flashes its LED or stops playback | JS | S | When time is up: vibration plus notification plus screen flash; box sound needs the A6 prompt sounds |
+| Pomodoro timer | R `pc/pc_clockapp.h` (75 lines); requirements D10 (P3) | No; optional: box plays noise | JS | S | Same as above; R only vibrates while music is playing, without interrupting it |
+| Drink water reminder | R `app/main/drink_svc.c`, `pc/pc_habit.h` | No | JS plus localStorage | S | Needs the page open; notification permission |
+| Habit check-in (daily checklist) | R `pc/pc_habit.h` (100 lines), `ui/scr_habits.c` | No | JS plus IndexedDB | S | Silent |
+| Breathing guide (ring, optional breathing sound) | R `pc/pc_breath.h` (69 lines), `ui/scr_breath.c` | Optional: box LED and noise in sync (A7) | JS | S | Breathing sound goes through the box's noise; web is silent |
+| Counters (2 / 4 / 8) | R `ui/scr_counter.c`, `pc/pc_gamesave.h` | No | JS plus localStorage | S | Vibration |
+| Flashlight (all white, brightest) | R `ui/ui_torch.c`, `guide/07` | No | Pure white screen plus screen wake lock | S | Phones already have it; low value |
+| **Utilities** | | | | | |
+| Fortune slips (omikuji) and spinning wheel; text customizable | R `pc/pc_fortune.h` (252 lines), `app/main/fortune_text.c`, `ui/scr_fortune.c` | No | JS; data is C strings, just copy them out | S | Silent; a daily seed makes the result the same within a day |
+| Lunch / pick a person (take turns without repeats) / idea generator | R `pc/pc_listpick.h`, `ui/scr_lists.c`; data `R/tools/web/lists/*.json` (plain JSON) | No | JS; list JSON is ready-made | S | Silent. Note `assets/lists/*.zip` are font packs, do not use them as data |
+| Dice, slot machine | R `pc/pc_reel.h` (176 lines), `assets/slot_syms.bin`, `ui/scr_games.c` | No | JS plus canvas | S | Vibration; slot payout rules are in `pc_reel.h` |
+| Vocabulary quiz (flash cards, wrong answers reappear) | R `pc/pc_vocab.h` (370 lines), `ui/scr_vocab.c`, `tools/gen/make_vocab.py`; data ECDICT (MIT) | No | JS; word list must be supplied (`assets/vocab/sample.zip` is a font pack format, not plain text) | M | Silent |
+| Bubble wrap popping | R `ui/ui_bubbles.c`, `ui/scr_bubbles.c` | No | canvas | S | Vibration |
+| Sound bank preview (chip timbres) | R `ui/scr_sfxbank.c`, `sfx_bank.def` | The box must make the sound | The web page only sends "play number N" | M | Needs A6 prompt sounds; the web page itself does not play |
+| Ambient screens: lava lamp, fish tank, campfire, night light (five brightness levels, three tones) | R `pc/pc_ambient.h` (495 lines), `ui/ambient_tone.c`, `ui/scr_ambient.c` | Optional: varies with spectrum or sleep remaining | JS / canvas; motion logic is all in pure C | M | Silent. Brightness steps 20–80%, night friendly |
+| **Games** (15; R uses only taps, no dragging, so the web version can use touch directly) | `app/main/ui/games.def`; `pc/pc_game_*.h`; `guide/07` | See each row | Rules in JS / WASM, redraw the screens | See each row | All: silent plus vibration; if sound is wanted, go through A6 prompt sounds. D11 / F14 originally said "no games", meaning because the box has no screen; **the web version is a new question, please let the owner decide again** |
+| Tic-tac-toe (with computer opponent) | `pc/pc_game_ttt.h` (204 lines), `pc_game_ai.h` | No | JS | S | — |
+| Connect Four | `pc/pc_game_c4.h` (317 lines) | No | JS (search needs a time budget, `pc_game_ai.h`) | S–M | — |
+| Dominoes | `pc/pc_game_dominoes.h` (163 lines) | No | JS | S–M | — |
+| 15 puzzle | `pc/pc_game_puzzle15.h` (105 lines) | No | JS | S | — |
+| Game of Life (fine-cell version) | `pc/pc_game_life.h` (276 lines) | No | JS / canvas | S | — |
+| Tower stacking | `pc/pc_game_tower.h` (159 lines) | No | JS / canvas | S–M | — |
+| Four-color memory (Simon) | `pc/pc_game_simon.h` (87 lines) | No | JS | S | Originally relied on four tones; the silent version uses flashes plus vibration |
+| Safe cracking | `pc/pc_game_safe.h` (83 lines), `pc_dial.h` | No | JS: use dragging or two buttons in place of the knob | S | Proximity hints become vibration |
+| Rotating deflector | `pc/pc_game_deflect.h` (212 lines) | No | JS / canvas | M | Knob becomes dragging |
+| Ring breakout | `pc/pc_game_breakout.h` (396 lines) | No | JS / canvas | M | Knob becomes dragging |
+| Spirograph | `pc/pc_game_spiro.h` (117 lines) | No | JS / canvas | S | Pure drawing, best suited to the web |
+| Knob toys (wind-up, fishing, maze) | `pc/pc_game_knobtoy.h` (110 lines), `pc_game_maze.h` (264 lines), `ui/knobtoy_maze.h` | No | JS; maze gravity can use the phone motion sensor (see D) | M | — |
+| Beat tapping | `pc/pc_game_beat.h`, `pc_beat.h`, `ui/ui_beat.c` | **Uses spectrum**: the box sends 32 bands about every 33 ms | JS: beat detection computed from the spectrum; the judging window must be widened (BLE jitter, estimated 30–100 ms, not measured) | M | Music is played by the box, the web page only judges; out of sync with headphone latency |
+| Guess the song | `pc/pc_game_guess.h`, `ui/scr_game_guess.c` | **Uses audio**: the box plays a 2 or 5 second clip, options come from library tags | JS; needs the batch tags from section B | M | There is no "start playing from the middle of the file" command (only resume bookmarks); a version that plays from the start is feasible |
+| Radio dial treasure hunt | `pc/pc_game_radio.h` (131 lines), `pc_dial.h` | No (optional: actually switch stations) | JS | S | Dial proximity hints become vibration |
 
 ---
 
-## D. 需要板子沒有的硬體
+## D. Needs hardware the board does not have
 
-| 功能 | 來源 | 缺什麼 | 網頁替代 | 成本 | 備註 |
+| Feature | Source | What is missing | Web substitute | Cost | Notes |
 |---|---|---|---|---|---|
-| 調音器（聽音名、偏幾音分、A4 基準 430–450） | R `app/main/tuner_svc.c`、`pc/pc_tuner.h`（138 行 YIN 偵測）、`ui/scr_tuner.c` | 麥克風 | **有，移到 C**：手機麥克風 `getUserMedia`＋JS 移植 YIN | S–M | 「發音」那一半不能由網頁做（不出聲），可用 A6 測試音交給盒子 |
-| 小尾巴上的麥克風（量環境噪音、讓遮蔽噪音跟著變） | `docs/ideas.md` #18 | 麥克風；小尾巴是否有輸入未驗證 | 手機麥克風也可量，但要頁面開著 | M–L | 原始提案者建議放後面 |
-| 傾斜迷宮、體感遊戲 | R `app/main/imu_svc.c`、`pc/pc_imu.h`、`pc_imucal.h`、`pc/pc_game_maze.h` | IMU（QMI8658） | **有，移到 C**：手機 `DeviceMotionEvent`（iOS 要授權） | M | 校正與歸零邏輯在 `pc_imucal.h` |
-| 震動回饋（觸覺馬達 DRV2605L） | R `guide/06`、`guide/11`；bsp `haptics` | 觸覺馬達 | **有，移到 C**：`navigator.vibrate`（iOS Safari 不支援） | S | 已併入 C 節各程式 |
-| 電池與電源管理（電量計、充電畫面、自動關機、低電量拒開機） | R `pc/pc_axp2101.h`、`pc/pc_pwrpol.h`、`app/main/power_svc.c`、`charge_mode.c`、`ui/scr_charge.c` | 電池與 PMU | 無 | — | Nano 用 USB 供電，不適用 |
-| 即時時鐘（斷電後時間仍在） | R `pc/pc_rtc85063.h`；JC `docs/decisions/0018`（DS3231） | RTC 晶片 | 部分：已排的「網頁對時」每次連線補時間 | M（硬體） | 斷電後夜間排程要等對時；JC 的結論是 RTC 與 NTP 互補 |
-| USB 隨身碟（卡當電腦的碟）、USB 音效卡、USB／BLE 鍵盤 | R `app/main/ext_mode.c`、`ext_uac.c`、`ext_hid_send.c`、`guide/14`；requirements A11（P3） | 第二個 USB 裝置埠（Nano 唯一的 USB-C 是主機埠，被 DAC 佔用；開發板另一個埠能否當裝置未確認） | 部分：BLE 鍵盤與 BLE MIDI 不需要 USB | L | round 這個模式是重開機換模式，Nano 沒有螢幕可提示 |
-| 螢幕邊緣光環（音量弧線、LED 環特效、樂器 LED 環） | R `ui/ledrim.c`、`pc/pc_ledring.h`、`pc_ledfx.h`、`pc/pc_viz.h` | 螢幕或 LED 燈環 | 網頁視覺化已有頻譜等 | — | 單顆 LED 的對應見 A9 |
-| 觸控／旋鈕專用操作（九宮格、軸按鈕、旋鈕借用、重新排版） | R `ui/ui_ninegrid.c`、`ui_axis.c`、`ui_ring.c`；`features/ui.md` | 螢幕、旋鈕 | 網頁本身就是觸控 UI | — | 不必移植 |
-| 讓 Nano 發聲的喇叭（鬧鐘、遊戲聲、提示音） | 全盤 | 喇叭；只能經 DAC 或藍牙 | 無（網頁不出聲） | — | 提示音只在有輸出時才聽得到；這是鬧鐘被否決的原因 |
+| Tuner (hear the note name, cents off, A4 reference 430–450) | R `app/main/tuner_svc.c`, `pc/pc_tuner.h` (138-line YIN detection), `ui/scr_tuner.c` | Microphone | **Yes, move to C**: phone microphone `getUserMedia` plus a JS port of YIN | S–M | The "sounding" half cannot be done by the web page (no sound); the A6 test tone can hand it to the box |
+| Microphone on the USB DAC dongle (nicknamed 小尾巴, "little tail") (measure ambient noise, make masking noise follow) | `docs/ideas.md` #18 | Microphone; whether the dongle has an input is unverified | The phone microphone can also measure, but the page must stay open | M–L | The original proposer recommends leaving it for later |
+| Tilt maze, motion games | R `app/main/imu_svc.c`, `pc/pc_imu.h`, `pc_imucal.h`, `pc/pc_game_maze.h` | IMU (QMI8658) | **Yes, move to C**: phone `DeviceMotionEvent` (iOS needs permission) | M | Calibration and zeroing logic are in `pc_imucal.h` |
+| Haptic feedback (haptic motor DRV2605L) | R `guide/06`, `guide/11`; bsp `haptics` | Haptic motor | **Yes, move to C**: `navigator.vibrate` (not supported by iOS Safari) | S | Already folded into the programs in section C |
+| Battery and power management (fuel gauge, charging screen, auto power-off, refuse to boot at low battery) | R `pc/pc_axp2101.h`, `pc/pc_pwrpol.h`, `app/main/power_svc.c`, `charge_mode.c`, `ui/scr_charge.c` | Battery and PMU | None | — | Nano is USB powered, not applicable |
+| Real-time clock (time survives power loss) | R `pc/pc_rtc85063.h`; JC `docs/decisions/0018` (DS3231) | RTC chip | Partial: the scheduled "web time sync" sets the time on every connection | M (hardware) | After a power loss, night scheduling must wait for time sync; JC's conclusion is that RTC and NTP complement each other |
+| USB flash drive (card as the computer's disk), USB sound card, USB / BLE keyboard | R `app/main/ext_mode.c`, `ext_uac.c`, `ext_hid_send.c`, `guide/14`; requirements A11 (P3) | A second USB device port (Nano's only USB-C is the host port, taken by the DAC; whether the dev board's other port can act as a device is unconfirmed) | Partial: BLE keyboard and BLE MIDI do not need USB | L | In round this mode is a reboot to switch modes, and Nano has no screen to prompt |
+| Screen edge light ring (volume arc, LED ring effects, instrument LED ring) | R `ui/ledrim.c`, `pc/pc_ledring.h`, `pc_ledfx.h`, `pc/pc_viz.h` | Screen or LED ring | The web visualization already has spectrum and so on | — | Single-LED counterpart: see A9 |
+| Touch / knob-specific operation (nine-grid, axis buttons, knob borrowing, re-layout) | R `ui/ui_ninegrid.c`, `ui_axis.c`, `ui_ring.c`; `features/ui.md` | Screen, knob | The web page itself is a touch UI | — | No need to port |
+| A speaker so Nano can make sound (alarm, game sounds, prompt sounds) | All | Speaker; only possible through the DAC or Bluetooth | None (the web page makes no sound) | — | Prompt sounds are audible only when an output is present; this is why the alarm was rejected |
 
 ---
 
-## E. 不適用或已被主人否決（不要再提）
+## E. Not applicable or already rejected by the owner (do not bring up again)
 
-**E1 主人裁定（出自 `docs/requirements.md`）**
-| 項目 | 來源 | 裁定 |
+**E1 Owner decisions (from `docs/requirements.md`)**
+| Item | Source | Decision |
 |---|---|---|
-| 鬧鐘（含多組、星期、鬧鐘保險、貪睡） | NS `hostctl/cues.py`；CC；JC `wake_alarm.c`；R `pc/pc_clockapp.h` | 2026-11-24 夜：盒子沒喇叭，可能沒人聽到；已從韌體與網頁移除（D2、F7） |
-| 電台時光緩衝（暫停、倒退） | `ideas.md` #9 | 2026-11-24 夜 不做 |
-| 耳機當按鍵（耳機開關觸發 bedtime、貪睡） | `ideas.md` #2 | 2026-11-24 夜 不做（耳機按鍵與小尾巴線控仍保留） |
-| 夜晚節目表（cues：來源＋時間窗＋淡入淡出） | NS `hostctl/cues.py`、`panel`「排程」 | 2026-11-24 夜 不做 |
-| LED 時間燈／日出漸亮 | `ideas.md` #6 | 2026-11-24 夜 不做 |
-| OTA 更新 | R `docs/web-hosting.md`；requirements F13 | 不做，故障重刷（網頁 Web Serial 刷機是另一件，見 B） |
-| 長時間 soak 測試 | R `app/main/soak_log.c` | 2026-11-24 不做 |
-| 波形（示波器）與相位（goniometer）視覺化 | TT `js/viz/plugins`；CC `chipchill-viz`（scope、xy） | 裝置不送波形；已裁定不支援（C9） |
-| 手機→盒子→耳機中繼 | requirements A8 | 做不到（Bluedroid 一次只能一種 A2DP 角色，板上實驗過） |
-| Auracast 收聽 | R `guide/05`；requirements A12 | 2026-11-25 只要廣播 |
-| 影片 | `README.md` | 不做 |
-| 經 BLE 寫檔、刪檔、改腳位（含網頁上傳音樂、卡片檔案管理） | NS `/api/upload`；CC `chipchill-transfer` | C5：控制層開放，寫檔只有序列埠；唯一例外 `radio.txt` |
-| 把 Wi-Fi 當控制通道（AirPlay、DLNA、Spotify Connect、本機網頁） | NS `dashboard`、shairport-sync | `README.md`：Wi-Fi 只用於電台與 NTP |
-| 網頁出聲（網頁試聽電台、鎖屏媒體鍵用的無聲音訊） | TT `README`（preview-listen、media keys）；`ideas.md` | 主人規則：網頁不得出聲 |
-| TF 卡格式化（能正常讀取的卡） | R `app/main/sd_format.c` | 2026-11-25 只允許掛載失敗時、三步確認（已排，見 F） |
+| Alarm clock (including multiple, weekdays, alarm safeguard, snooze) | NS `hostctl/cues.py`; CC; JC `wake_alarm.c`; R `pc/pc_clockapp.h` | Night of 2026-11-24: the box has no speaker, nobody may hear it; removed from firmware and web (D2, F7) |
+| Radio time-shift buffer (pause, rewind) | `ideas.md` #9 | Night of 2026-11-24: not doing it |
+| Headphones as buttons (headphone on/off triggers bedtime, snooze) | `ideas.md` #2 | Night of 2026-11-24: not doing it (headphone buttons and the USB DAC dongle (小尾巴) inline controls are kept) |
+| Night program schedule (cues: source plus time window plus fade in/out) | NS `hostctl/cues.py`, `panel` "Schedule" | Night of 2026-11-24: not doing it |
+| LED time light / sunrise brightening | `ideas.md` #6 | Night of 2026-11-24: not doing it |
+| OTA update | R `docs/web-hosting.md`; requirements F13 | Not doing it; reflash on failure (web Web Serial flashing is a separate matter, see B) |
+| Long-duration soak test | R `app/main/soak_log.c` | 2026-11-24: not doing it |
+| Waveform (oscilloscope) and phase (goniometer) visualizations | TT `js/viz/plugins`; CC `chipchill-viz` (scope, xy) | The device does not send waveforms; decided as unsupported (C9) |
+| Phone→box→headphones relay | requirements A8 | Not possible (Bluedroid supports only one A2DP role at a time, tried on the board) |
+| Auracast listening | R `guide/05`; requirements A12 | 2026-11-25: broadcast only |
+| Video | `README.md` | Not doing it |
+| Writing files, deleting files, changing pins over BLE (including web music upload, card file management) | NS `/api/upload`; CC `chipchill-transfer` | C5: the control layer is open, file writing only over the serial port; the single exception is `radio.txt` |
+| Using Wi-Fi as a control channel (AirPlay, DLNA, Spotify Connect, local web page) | NS `dashboard`, shairport-sync | `README.md`: Wi-Fi is used only for radio and NTP |
+| Web page making sound (web preview of stations, silent audio for lock-screen media keys) | TT `README` (preview-listen, media keys); `ideas.md` | Owner rule: the web page must not make sound |
+| TF card formatting (cards that read normally) | R `app/main/sd_format.c` | 2026-11-25: allowed only on mount failure, with three-step confirmation (scheduled, see F) |
 
-**E2 不適用（缺硬體或沒螢幕；非主人裁定）**
-| 項目 | 來源 | 理由 |
+**E2 Not applicable (missing hardware or no screen; not an owner decision)**
+| Item | Source | Reason |
 |---|---|---|
-| 相簿、封面圓盤、開機畫面、主題與字型包、九宮格 UI、首次開機語言選單 | R `ui/scr_album.c`、`guide/12`、`guide/18`、`features/ui.md` | 沒有螢幕（網頁已有三語與亮暗） |
-| 萌寵（角色跟著音樂跳舞） | CC `crates/chipchill-pet`；requirements D11 | requirements 標「不做」，且要螢幕；網頁版若想要請主人另外提 |
-| 樂器 app（鼓墊、節拍器、looper、取樣套組、晶片／FM 音色、BLE MIDI） | R `app/main/instrument.c`、`inst_*.c`、`guide/08`；JC `src/looper`、`src/midi`；CC `chipchill-midi` | requirements F14 判為不適用；若要重評：網頁 Web MIDI→BLE→盒子合成，成本 L、吃內部 RAM 與核心 1 |
-| HLS 電台（TS／AAC 分段） | R `pc/pc_hls.h`、`pc_ts.h`、`guide/04` | requirements A6 與 README 寫「不做／不支援」，沒記主人理由；若要重評 R 已有純 C 實作，成本 M |
-| GSF（mGBA）、DSD、APE | CC `libmgba-sys`；`ideas.md`「不建議」 | 提案者判斷 CPU 太重、與 LDAC 搶核心；非主人裁定 |
-| 語音助理、TTS | `ideas.md` | 沒麥克風與喇叭，吃內部 RAM |
-| 睡眠分期偵測 | `ideas.md` | 沒有感測器，會是假數據 |
-| 服務管理、系統級 EQ、PipeWire 音量模型、儀表板磚、Syncthing、面板（按鍵＋OLED） | NS `hostctl`、`dashboard`、`panel` | 屬於 CM4／Linux；Nano 是單一韌體 |
-| 授權碼與試用期、成就徽章解鎖外觀 | CC `chipchill-license` | 商業與 App 功能，不適用 |
-| 外接式模式切換（重開機換模式）、安全模式畫面、品牌更名說明 | R `guide/14`、`guide/15` | Nano 常駐、不用換模式；安全模式已有（LED 紅 4 次） |
-| 電子寵物、Wi-Fi 分析儀、紅外線、NFC 讀寫、Sub-GHz、TOTP 等 Flipper 風格項目 | R `docs/ideas/flipper-pick-list.md` | round 並未實作，不屬於「參考專案能做」 |
+| Album gallery, cover disc, boot screen, theme and font packs, nine-grid UI, first-boot language menu | R `ui/scr_album.c`, `guide/12`, `guide/18`, `features/ui.md` | No screen (the web page already has three languages and light/dark) |
+| Cute pet (a character dancing to the music) | CC `crates/chipchill-pet`; requirements D11 | requirements marks it "not doing", and it needs a screen; if you want a web version, please raise it separately |
+| Instrument apps (drum pad, metronome, looper, sampler kit, chip / FM timbres, BLE MIDI) | R `app/main/instrument.c`, `inst_*.c`, `guide/08`; JC `src/looper`, `src/midi`; CC `chipchill-midi` | requirements F14 judged it not applicable; if reconsidered: web Web MIDI→BLE→box synthesis, cost L, uses internal RAM and core 1 |
+| HLS radio (TS / AAC segments) | R `pc/pc_hls.h`, `pc_ts.h`, `guide/04` | requirements A6 and README say "not doing / unsupported", no owner reason recorded; if reconsidered R already has a pure C implementation, cost M |
+| GSF (mGBA), DSD, APE | CC `libmgba-sys`; `ideas.md` "not recommended" | The proposer judged the CPU load too heavy and in competition with LDAC for the core; not an owner decision |
+| Voice assistant, TTS | `ideas.md` | No microphone or speaker, uses internal RAM |
+| Sleep stage detection | `ideas.md` | No sensor, the data would be fake |
+| Service management, system-level EQ, PipeWire volume model, dashboard tiles, Syncthing, panel (buttons plus OLED) | NS `hostctl`, `dashboard`, `panel` | Belongs to CM4 / Linux; Nano is a single firmware |
+| License codes and trial period, achievement badges unlocking looks | CC `chipchill-license` | Commercial and app features, not applicable |
+| External mode switching (reboot to change mode), safe mode screen, brand rename notes | R `guide/14`, `guide/15` | Nano is always on and needs no mode switching; safe mode already exists (LED red 4 blinks) |
+| Virtual pet, Wi-Fi analyzer, infrared, NFC read/write, Sub-GHz, TOTP and other Flipper-style items | R `docs/ideas/flipper-pick-list.md` | round did not implement them, so they do not count as "things the reference projects can do" |
 
 ---
 
-## F. 已排入、不必再選
+## F. Already scheduled, no need to choose
 
-| 項目 | 備註 |
+| Item | Notes |
 |---|---|
-| TF 卡測速與「只在掛載失敗時」的受保護格式化 | 進行中（requirements 2026-11-25） |
-| 無縫換曲（gapless） | `pc/pc_gapless.h`；requirements F8 |
-| 場景無縫循環（接縫交叉淡化） | `pc/pc_loop.h` |
-| zip 封存檔內的晶片音樂包 | `pc/pc_zip.h` |
-| 播放速度（變速不變調） | `pc/pc_speed.h` |
-| 播放統計 | `pc/pc_stats.h` |
-| 收藏與播放紀錄 | `pc/pc_hist.h`、NS `playlog.py`（20 秒才算聽過） |
-| 取樣率測試與 DAC 上限偵測 | R `app/main/rate_test.c`、`pc/pc_ratetest.h` |
-| 換輸出時的音量保護 | 見 A1：音量上限與每輸出音量是相鄰但不同的項目 |
-| Wi-Fi 設定經 BLE | JC `docs/decisions/0019`、`web/provision.js`；requirements C7 |
-| 從網頁對時 | 見 A7：時區要一起處理 |
+| TF card speed test and protected formatting "only on mount failure" | In progress (requirements 2026-11-25) |
+| Gapless track change | `pc/pc_gapless.h`; requirements F8 |
+| Seamless scene looping (crossfade at the seam) | `pc/pc_loop.h` |
+| Chiptune packs inside zip archives | `pc/pc_zip.h` |
+| Playback speed (change tempo without changing pitch) | `pc/pc_speed.h` |
+| Playback statistics | `pc/pc_stats.h` |
+| Favorites and play history | `pc/pc_hist.h`, NS `playlog.py` (20 seconds counts as listened) |
+| Sample rate test and DAC cap detection | R `app/main/rate_test.c`, `pc/pc_ratetest.h` |
+| Volume protection when switching output | See A1: volume cap and per-output volume are adjacent but different items |
+| Wi-Fi setup over BLE | JC `docs/decisions/0019`, `web/provision.js`; requirements C7 |
+| Time sync from the web page | See A7: time zone must be handled together |
 
 ---
 
-## 建議
+## Recommendations
 
-**我會先做的 10 項（價值／成本，床頭盒子優先）**
-1. **音量上限＋每個輸出各自記音量（A1，S）**：沒螢幕、半夜常用；與已排的音量保護一起做最省。
-2. **曲庫瀏覽、搜尋、佇列（B，M＋S）**：沒螢幕時「找一首歌」只能靠網頁逐層 `ls`；批次標籤指令一做，後面好幾項（晶片導覽、猜歌、統計頁）都能用。
-3. **掛載失敗原因與診斷頁（A5＋B，S）**：沒螢幕時唯一的線索；`st` 加幾個欄位就好，核心與內部 RAM 都不吃。
-4. **輸出「誠實說明」頁＋藍牙音訊頁（B，S）**：耳機音質問題最常卡在「到底協商到什麼」，現在只能看 UART。
-5. **略過上次當機的那首（A1，S）**：沒螢幕又常放晶片音樂／tracker 壞檔時，避免開機迴圈。
-6. **手機串流顯示歌名（A1，M）**：喇叭模式是常用功能，網頁已有標籤欄位只缺資料。
-7. **床頭鐘面（C，S）＋螢幕保持喚醒**：純網頁、不動韌體，也是 C 節其他程式需要的第一塊（喚醒鎖、通知、震動）。
-8. **呼吸引導（A7＋C，S）**：LED 本來就在、噪音本來就有，requirements F10 早列為候選。
-9. **提示音（A6，S–M）**：解鎖 C 節裡所有需要「聲音」的程式（計時器、猜歌、音效庫），而且是唯一不違反「網頁不出聲」的做法。
-10. **聲部列與聲部靜音／獨奏（B，M）**：晶片音樂是 P1，這是 round／JC／CC 三個專案都有的招牌功能，成本在一個新通知特徵。
+**The 10 items I would do first (value / cost, bedside box first)**
+1. **Volume cap plus per-output remembered volume (A1, S)**: no screen, often used in the middle of the night; cheapest when done together with the scheduled volume protection.
+2. **Library browsing, search, queue (B, M plus S)**: with no screen, "finding a song" can only be done by walking `ls` level by level in the web page; once the batch tag command exists, several later items (chiptune navigation, guess the song, statistics page) can use it.
+3. **Mount failure reasons and diagnostics page (A5 plus B, S)**: the only clue when there is no screen; just a few more fields in `st`, uses neither core nor internal RAM.
+4. **Output "honest explanation" page plus Bluetooth audio page (B, S)**: headphone sound quality problems most often get stuck on "what was actually negotiated", which today can only be seen over UART.
+5. **Skip the track from the last crash (A1, S)**: with no screen and frequent playing of chiptune / tracker bad files, this avoids boot loops.
+6. **Show the song title for phone streaming (A1, M)**: speaker mode is a commonly used feature, the web page already has the tag fields and only lacks the data.
+7. **Bedside clock face (C, S) plus screen wake lock**: pure web, no firmware change, and also the first building block the other section C programs need (wake lock, notifications, vibration).
+8. **Breathing guide (A7 plus C, S)**: the LED is already there, the noise is already there, requirements F10 listed it as a candidate long ago.
+9. **Prompt sounds (A6, S–M)**: unlocks every section C program that needs "sound" (timers, guess the song, sound bank), and is the only approach that does not violate "the web page makes no sound".
+10. **Voice bars and voice mute / solo (B, M)**: chiptunes are P1, this is a signature feature of all three projects round / JC / CC, and the cost lies in one new notification characteristic.
 
-備選：加權隨機（A1，S）、設定備份（B，S–M）、場景編輯器（B，M，注意 26 KB 內部 RAM）、歌間淡入淡出（併入已排的無縫換曲）。
+Alternates: weighted shuffle (A1, S), settings backup (B, S–M), scene editor (B, M, mind the 26 KB internal RAM), crossfade between tracks (merge into the scheduled gapless track change).
 
-**好玩但可選的 5 個（C，全部不動韌體）**
-1. **氛圍畫面**（熔岩燈、魚缸、篝火、夜燈；`pc_ambient.h`）：夜間低亮度、可隨頻譜變化，最適合床頭。
-2. **籤詩與轉盤**（`pc_fortune.h`）：資料現成、邏輯 250 行，睡前小儀式。
-3. **萬花尺**（`pc_game_spiro.h`）：純繪圖、沒有輸贏，網頁上比在 360 圓屏上更漂亮。
-4. **節拍點擊**（`pc_game_beat.h`）：唯一會「聽」盒子頻譜的遊戲，順便驗證 BLE 頻譜的時間精度。
-5. **月相／日出／節氣**（`pc_clockface.h`、JC 0018）：只靠日期可算，與床頭鐘面搭配。
+**5 fun but optional ones (C, none touch the firmware)**
+1. **Ambient screens** (lava lamp, fish tank, campfire, night light; `pc_ambient.h`): low brightness at night, can vary with the spectrum, best suited to the bedside.
+2. **Fortune slips and spinning wheel** (`pc_fortune.h`): data is ready, logic is 250 lines, a small bedtime ritual.
+3. **Spirograph** (`pc_game_spiro.h`): pure drawing, no winning or losing, prettier on the web than on a 360 round screen.
+4. **Beat tapping** (`pc_game_beat.h`): the only game that "listens" to the box's spectrum, and it also verifies the timing accuracy of the BLE spectrum.
+5. **Moon phase / sunrise / solar terms** (`pc_clockface.h`, JC 0018): computable from the date alone, pairs with the bedside clock face.
 
 ---
 
-## 附：我沒能確定的事
-- 本機沒有 `emcc`／`clang`，無法驗證 WASM 編譯；`pc_*` 檔案只靠讀 `#include` 判斷「只用 libc」。
-- `ls` 只回檔名是看原始碼得到的；BLE 能否讀 `crash.txt`、S31 有無溫度感測器、開發板第二個 USB 埠能否當裝置，都未確認。
-- A1 的「每個輸出各自記音量」、A5 的卡片保護、A8 的低記憶體保護與版本顯示，Nano 現況標「未確認」，需要讀 `player.c`／`settings.c` 逐項查。
-- C 節「BLE 頻譜判定視窗 30–100 ms」是估計，沒有量測。
-- 成本 S／M／L 是我的估計，沒有實作過；R 的標籤與設定細節以 `docs/guide/zh-TW` 為準，未逐一在 `app/main` 內核對。
+## Appendix: Things I Could Not Determine
+- This machine has no `emcc` / `clang`, so WASM compilation could not be verified; for the `pc_*` files, "uses only libc" was judged solely by reading `#include`.
+- That `ls` returns only file names comes from reading the source; whether BLE can read `crash.txt`, whether the S31 has a temperature sensor, and whether the dev board's second USB port can act as a device are all unconfirmed.
+- For A1's "remember volume per output", A5's card protection, and A8's low-memory protection and version display, the Nano status is marked "unconfirmed" and needs a check item by item by reading `player.c` / `settings.c`.
+- In section C, the "BLE spectrum judging window 30–100 ms" is an estimate, not measured.
+- The S / M / L costs are my estimates, never implemented; for R's tags and setting details, `docs/guide/zh-TW` is authoritative, and they were not checked one by one inside `app/main`.

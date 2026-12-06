@@ -1,5 +1,5 @@
 # Name,   Type, SubType, Offset,   Size
-# Two OTA slots take everything after NVS (docs/ota-plan.md). The bootloader sits at 0x2000, this table at 0x8000.
+# Two OTA slots take everything after NVS (docs/history/ota-plan.md). The bootloader sits at 0x2000, this table at 0x8000.
 nvs,      data, nvs,     0x9000,   0x6000
 otadata,  data, ota,     0xF000,   0x2000
 phy_init, data, phy,     0x11000,  0x1000

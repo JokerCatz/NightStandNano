@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: LGPL-2.1-or-later */
 /* Scheduled sleep sound: the pure time logic (no clock, no player, no ESP-IDF), so a host test covers it (tools/hosttest/sched_test.c).
  * Times are LOCAL minute numbers: minutes since 1970-01-01 00:00 local time (the caller turns the clock into local fields with the box's zone).
- * A segment belongs to the day it starts on; an end that is earlier than the start runs into the next morning. docs/schedule-plan.md. */
+ * A segment belongs to the day it starts on; an end that is earlier than the start runs into the next morning. docs/history/schedule-plan.md. */
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// #/settings/schedule: the scheduled sleep sound (docs/schedule-plan.md). The box keeps the settings and does the work; this page reads `sched` (every 5 s while it is open)
+// #/settings/schedule: the scheduled sleep sound (docs/history/schedule-plan.md). The box keeps the settings and does the work; this page reads `sched` (every 5 s while it is open)
 // and sends `sched set / del / ex add / ex del / skip / on / off` when something is changed. A segment is only sent when it can be kept (a day ticked, at least 5 minutes).
 import { app, $, on, t, setT } from "../core/app.js";
 import { send, sendQuiet } from "../core/link.js";

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: LGPL-2.1-or-later */
-/* Scheduled sleep sound (docs/schedule-plan.md): up to 5 repeating segments (days, start, end, a noise colour or scene) and 10 excluded ranges.
+/* Scheduled sleep sound (docs/history/schedule-plan.md): up to 5 repeating segments (days, start, end, a noise colour or scene) and 10 excluded ranges.
  * The time logic is sched_logic.h (host-tested); this file keeps the settings in NVS and runs the schedule against the player. */
 #pragma once
 #include <stddef.h>

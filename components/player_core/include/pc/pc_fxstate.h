@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #pragma once
-/* The sound as device state (spec docs/archive/specs/2026-11-13-fx-apps-design.md §4, §7): one value table over the
+/* The sound as device state (spec: the fx-apps design of 2026-11-13, no longer in this repository; §4, §7): one value table over the
  * registry (on, every parameter, the chain-level mix), its kv form (/sdcard/_player/config/fx.txt) and its TOML form (import
  * of a chipchill preset, export). Pure C, no ESP-IDF; host-tested (host_test/test_fxstate.c). */
 #include <stdbool.h>

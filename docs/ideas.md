@@ -1,65 +1,67 @@
-# NightStand Nano — 更多可能性（提案，2026-11-24）
+# NightStand Nano — More Possibilities (proposal, 2026-11-24)
 
-來源：一個獨立代理讀過本專案與 round／nightstand／chipchill／tunetap／sleepmixer／JukeChip 後的提案。尚未經主人裁定；內部 RAM 與 CPU 的成本都是估計，沒有在板上量過。成本：S 小、M 中、L 大。
+> **Role:** the first brainstorm (2026-11-24); the candidates that were kept are in [`backlog.md`](backlog.md). This list stays as the record of the ideas and their reasoning. Status lives in `backlog.md` and `requirements.md`, not here.
 
-## 提案者會先做的
-0. 前置：CPU 量測放進 `st`（「忙的時候自動卸載音效」需要負載訊號）。S
-1. 夜晚節目表（#1）
-2. 耳機就是按鍵（#2）＋提示音（#3）
-3. 有聲書／Podcast 續聽（#4）
-4. 網頁找電台（#8）＋電台時光緩衝（#9）
-5. LED 時間燈與日出（#6）＋鬧鐘保險（#5）
+Source: a proposal from an independent agent after reading this project and round / nightstand / chipchill / tunetap / sleepmixer / JukeChip. Not yet ruled on by the owner; the internal RAM and CPU costs are estimates and have not been measured on the board. Cost: S small, M medium, L large.
 
-## 一、床頭／睡眠
-| # | 點子 | 重點 | 成本 | 沿用 |
+## What the proposer would do first
+0. Prerequisite: put CPU measurement into `st` ("automatically offload effects when busy" needs a load signal). S
+1. Night program (#1)
+2. Headphones as a button (#2) + prompt tones (#3)
+3. Audiobook / podcast resume (#4)
+4. Web radio search (#8) + radio time-shift buffer (#9)
+5. LED time light and sunrise (#6) + alarm safety net (#5)
+
+## 1. Bedside / sleep
+| # | Idea | Key points | Cost | Reuses |
 |---|---|---|---|---|
-| 1 | 夜晚節目表 | 一晚是一串「來源＋時間窗＋淡入淡出＋音量」，取代各自獨立的計時、鬧鐘、bedtime；手機離線照跑。一次只有一條解碼管線，只保證「檔案／電台＋合成噪音」 | M | nightstand `hostctl/cues.py`、`night.c`、`alarm.c`、`pc_noisegen`、`pc_mix` |
-| 2 | 耳機就是按鍵 | 夜間時段耳機連上就跑 bedtime；耳機關機就停；鬧鐘響時任一鍵貪睡。要防開機自動重連誤觸發 | S | `pc_remote.h`、`pc_clockapp.h` |
-| 3 | 提示音 | 網頁沒開時用短合成音回饋「已設 30 分」「鬧鐘已啟用」 | S | `pc_sfx.h` |
-| 4 | 有聲書續聽 | 睡眠計時開始淡出時存書籤，隔天從睡著前 5 分鐘接著聽；可加變速。後端有 `byte_pos` 續播權杖，Nano 只是沒接線 | S–M | `pc_backend.h`、`pc_resume.h`、`pc_speed.h` |
-| 5 | 鬧鐘保險 | 盒子沒喇叭：早上耳機不在頭上或電台斷線時鬧鐘會無聲。來源失敗就退回合成音到任何可用輸出；睡前回報「鬧鐘會從哪裡響」。順便做多組與星期 | S–M | `pc_clockapp.h`、`alarm.c` |
-| 6 | LED 時間燈與日出 | 半夜看顏色就知道離鬧鐘多久；鬧鐘前漸亮。單顆 LED 亮度是否夠未驗證 | S | `led.c` |
-| 7 | 小音量音質 | 床頭音量常在 5–15%，軟體增益後送 16-bit 會丟位元；DAC 硬體音量（理由與取捨見 design.md「Volume: software only」；24 位元管線已完成）。A2DP 仍是 16-bit | M | `uac_host.c` |
+| 1 | Night program | A night is a series of "source + time window + fade in/out + volume", replacing the separate timer, alarm, and bedtime; runs even with the phone offline. Only one decode pipeline at a time, so only "file / radio + synthesized noise" is guaranteed | M | nightstand `hostctl/cues.py`, `night.c`, `alarm.c`, `pc_noisegen`, `pc_mix` |
+| 2 | Headphones as a button | During the night window, connecting the headphones starts bedtime; powering the headphones off stops it; any key snoozes while the alarm rings. Must guard against false triggers from auto-reconnect at power-on | S | `pc_remote.h`, `pc_clockapp.h` |
+| 3 | Prompt tones | When the web page is not open, short synthesized tones give feedback such as "30 minutes set" and "alarm enabled" | S | `pc_sfx.h` |
+| 4 | Audiobook resume | Save a bookmark when the sleep timer starts fading out, and next day continue from 5 minutes before falling asleep; speed change can be added. The backend has a `byte_pos` resume token; the Nano just isn't wired to it | S–M | `pc_backend.h`, `pc_resume.h`, `pc_speed.h` |
+| 5 | Alarm safety net | The box has no speaker: if the headphones are not on the head in the morning or the radio is disconnected, the alarm is silent. When the source fails, fall back to a synthesized tone on any available output; report "where the alarm will sound from" before sleep. Also add multiple alarms and weekdays | S–M | `pc_clockapp.h`, `alarm.c` |
+| 6 | LED time light and sunrise | At night, the color tells you how long until the alarm; gradually brightens before the alarm. Whether a single LED is bright enough is unverified | S | `led.c` |
+| 7 | Low-volume sound quality | Bedside volume is often 5–15%; sending 16-bit after software gain loses bits; DAC hardware volume (for reasons and trade-offs see design.md "Volume: software only"; the 24-bit pipeline is done). A2DP is still 16-bit | M | `uac_host.c` |
 
-## 二、網頁當大腦（盒子幾乎零成本）
-| # | 點子 | 重點 | 成本 |
+## 2. The web page as the brain (almost zero cost on the box)
+| # | Idea | Key points | Cost |
 |---|---|---|---|
-| 8 | 網頁找電台 | 把 tunetap 的 radio-browser 搜尋與收藏搬進電台分頁，選了就送 `radio 網址`；清單存網頁，不必開放 BLE 寫卡 | S |
-| 9 | 電台時光緩衝 | PSRAM 存最近幾分鐘壓縮串流：可暫停、倒退，Wi-Fi 抖動不斷音（128 kbps 10 分鐘約 9.6 MB） | M |
-| 10 | 歌詞由網頁處理 | 盒子只送 `.lrc` 原始位元組；解析、Big5／GBK 轉碼、對時全在網頁 | S |
-| 11 | 曲庫索引與佇列 | 網頁用 `ls` 掃卡存 IndexedDB，搜尋與清單在手機做；盒子加 `queue` 與 ID3 標題回報 | 網頁 M／盒子 S |
-| 12 | 依耳機自動套 EQ | 網頁抓 AutoEq 曲線轉成 EQ 段參數；盒子依耳機位址存設定。10 段 EQ 是重型效果 | S–M |
-| 13 | 被動健康紀錄 | 網頁把 `st` 的斷音次數與記憶體畫成圖：日常使用當作 soak | S |
-| 14 | 昨晚聽到的歌 | 盒子保留最近幾十筆電台歌名與時間，早上網頁取回 | S |
-| 15 | NFC 貼紙與配方連結 | 手機一碰開網頁並執行「今晚配方」；重新連線仍需點一下 | S |
-| 16 | 手機當床頭鐘面 | 網頁變暗紅大時鐘＋頻譜＋睡眠剩餘時間，螢幕保持喚醒 | S |
+| 8 | Web radio search | Move tunetap's radio-browser search and favorites into the radio tab; selecting one sends `radio URL`; the list is stored in the web page, so BLE writing to the card need not be opened | S |
+| 9 | Radio time-shift buffer | PSRAM stores the last few minutes of the compressed stream: can pause and rewind, and Wi-Fi jitter does not cut the sound (128 kbps for 10 minutes is about 9.6 MB) | M |
+| 10 | Lyrics handled by the web page | The box only sends the raw bytes of the `.lrc`; parsing, Big5 / GBK transcoding, and timing alignment are all in the web page | S |
+| 11 | Library index and queue | The web page scans the card with `ls` and stores it in IndexedDB; search and lists are done on the phone; the box adds `queue` and ID3 title reporting | Web M / box S |
+| 12 | Auto-apply EQ per headphone | The web page fetches AutoEq curves and converts them to EQ band parameters; the box stores settings by headphone address. The 10-band EQ is a heavy effect | S–M |
+| 13 | Passive health log | The web page charts `st` dropout counts and memory: everyday use serves as a soak test | S |
+| 14 | Songs heard last night | The box keeps the last few dozen radio song titles and times; the web page retrieves them in the morning | S |
+| 15 | NFC sticker and recipe link | One tap of the phone opens the web page and runs "tonight's recipe"; reconnecting still needs a tap | S |
+| 16 | Phone as bedside clock face | The web page becomes a dim red large clock + spectrum + remaining sleep time, with the screen kept awake | S |
 
-## 三、板上未充分利用的硬體
-| # | 點子 | 重點 | 成本 |
+## 3. Under-used hardware on the board
+| # | Idea | Key points | Cost |
 |---|---|---|---|
-| 17 | 小尾巴線控鍵 | 有線耳機線控鍵經 DAC 的 HID 變成實體按鍵；DAC 是否有 HID 介面未驗證 | M |
-| 18 | 小尾巴麥克風量環境噪音 | 只取音量，讓遮蔽噪音跟著環境變大；條件多，建議放後面 | M–L |
-| 19 | USB 集線器 | 同時接 DAC＋隨身碟或 MIDI 鍵盤；內部 RAM 成本未知，提案者建議先不做 | M–L |
-| 20 | 雙耳節拍產生器 | 兩個正弦波即時合成，零儲存；sleepmixer 有 21 組參數。SBC／AAC 可能削弱效果 | S |
+| 17 | Little-tail inline remote keys | A wired headphone's inline remote keys become physical buttons through the DAC's HID; whether the DAC has an HID interface is unverified | M |
+| 18 | Little-tail microphone to measure ambient noise | Take only the volume, so masking noise grows with the environment; many conditions, recommended for later | M–L |
+| 19 | USB hub | Connect a DAC plus a flash drive or MIDI keyboard at the same time; internal RAM cost unknown, the proposer recommends not doing it yet | M–L |
+| 20 | Binaural beat generator | Two sine waves synthesized in real time, zero storage; sleepmixer has 21 parameter sets. SBC / AAC may weaken the effect | S |
 
-## 四、格式與來源
-- **幾乎免費**：ADX／VAG／BRSTM（round 已有後端，Nano 沒接副檔名，S）；ALAC（m4a 路徑是否已涵蓋未驗證，S）；zip 內的晶片音樂包（`pc_zip.h`，M）；標籤與 ReplayGain（`pc_id3.h`、`pc_rg.h`）；無縫換曲（`pc_gapless.h`）。
-- **需要新程式庫**：MIDI＋SoundFont（音色庫放 PSRAM，M）；SNDH Atari ST（chipchill 的 AtariAudio，M）；WavPack（M，需求不明）。
+## 4. Formats and sources
+- **Almost free**: ADX / VAG / BRSTM (round already has the backends, the Nano just doesn't map the file extensions, S); ALAC (whether the m4a path already covers it is unverified, S); chiptune packs inside zip (`pc_zip.h`, M); tags and ReplayGain (`pc_id3.h`, `pc_rg.h`); gapless track change (`pc_gapless.h`).
+- **Need a new library**: MIDI + SoundFont (sound bank in PSRAM, M); SNDH Atari ST (chipchill's AtariAudio, M); WavPack (M, need unclear).
 
-## 五、與其他專案整合
-- chipchill 的 Android App 加「遙控 Nano」畫面，當作原生 App（M–L）。
-- sleepmixer：網頁做場景分層音量編輯，盒子加即時調單層音量（S–M）。
-- JukeDial 當實體遙控器（round 目前沒有 GATT client，要新寫，M，排後面）。
+## 5. Integration with other projects
+- Add a "remote-control Nano" screen to chipchill's Android app, serving as a native app (M–L).
+- sleepmixer: the web page does scene layer-volume editing, and the box adds live adjustment of a single layer's volume (S–M).
+- JukeDial as a physical remote (round currently has no GATT client, so it must be newly written, M, put later).
 
-## 提案者不建議做的
-- 盒子上的語音助理或 TTS：沒麥克風，吃內部 RAM 與 CPU。
-- 網頁放無聲音訊取得鎖屏媒體鍵：違反「網頁不出聲」。
-- 經 BLE 傳封面或上傳檔案：慢，且破壞「無線不能寫卡」。
-- DSD、APE 高壓縮、GSF：CPU 太重，與 LDAC 搶核心。
-- AirPlay／DLNA／Spotify Connect／Home Assistant：違反「Wi-Fi 不當控制通道」，會吃掉僅剩的內部 RAM。
-- MIDI 樂器模式、遊戲、番茄鐘、習慣打卡：白天有螢幕的玩具。
-- Auracast：round 註明要關 Wi-Fi 才夠記憶體。
-- 睡眠分期偵測：沒有感測器，做出來是假數據。
+## What the proposer does not recommend
+- Voice assistant or TTS on the box: no microphone, and it eats internal RAM and CPU.
+- Playing silent audio in the web page to get lock-screen media keys: violates "the web page makes no sound".
+- Sending cover art or uploading files over BLE: slow, and breaks "wireless cannot write the card".
+- DSD, high-compression APE, GSF: CPU too heavy, competes with LDAC for the core.
+- AirPlay / DLNA / Spotify Connect / Home Assistant: violates "Wi-Fi is not a control channel", and would eat the last remaining internal RAM.
+- MIDI instrument mode, games, pomodoro timer, habit check-in: daytime toys that need a screen.
+- Auracast: round notes that Wi-Fi must be turned off to have enough memory.
+- Sleep stage detection: no sensors, so the result would be fake data.
 
-## 未驗證的假設
-內部 RAM 與 CPU 成本；DAC 是否有 HID 與可用麥克風；單顆 LED 當日出燈的亮度；RSS 與 AutoEq 的跨網域存取；Chrome 免選擇器重連；有損編碼對雙耳節拍的影響；m4a 路徑是否能播 ALAC；板上 BOOT 鍵能否當貪睡鍵。
+## Unverified assumptions
+Internal RAM and CPU costs; whether the DAC has HID and a usable microphone; the brightness of a single LED as a sunrise light; cross-origin access for RSS and AutoEq; Chrome reconnecting without the picker; the effect of lossy encoding on binaural beats; whether the m4a path can play ALAC; whether the on-board BOOT key can serve as a snooze key.

@@ -1,215 +1,217 @@
-# NightStand Nano — 需求表
+# NightStand Nano — Requirements Table
 
-草稿：2026-11-24，由 Claude 依 round / nightstand / chipchill / JukeChip 的功能與目前實測進度整理，**優先順序待主人裁定**。
-欄位：`P1` 第一版必做、`P2` 第一版之後、`P3` 想要但可放很後面。
-狀態：`完成`（板上實測過）、`部分`（做了一半或只測了一半）、`未做`、`待決定`。
-驗證：不靠主人也能做的寫「自動」，需要耳機／喇叭／手機／眼睛的寫「人」。
+> **Role:** the requirements, one row per feature, with the status of each (done / partial / not done). It is the record of what exists. Features not built yet and their cost are in [`backlog.md`](backlog.md); ideas that were weighed and not taken up are in [`ideas.md`](ideas.md). Written 2026-11-24 and updated since; items added after 0.3 (OTA update, scheduled sleep sound) are described in [`history/`](history/) and `en/features.md`.
 
-## A. 輸入來源（音樂從哪來）
-| ID | 需求 | 來源 | 優先 | 狀態 | 驗證 |
+Draft: 2026-11-24, compiled by Claude from the features of round / nightstand / chipchill / JukeChip and the current measured progress. **Priorities are for the owner to decide.**
+Columns: `P1` must-have for the first version, `P2` after the first version, `P3` wanted but can come much later.
+Status: `done` (tested on the board), `partial` (half done or only half tested), `not done`, `to decide`.
+Verification: items that can be done without the owner are marked "auto"; items that need headphones / speakers / a phone / eyes are marked "manual".
+
+## A. Input sources (where the music comes from)
+| ID | Requirement | Source | Priority | Status | Verification |
 |---|---|---|---|---|---|
-| A1 | TF 卡檔案播放，FAT32 與 exFAT，資料夾連續播放、上一首／下一首 | round, nightstand | P1 | FAT32 完成；exFAT 在真卡（256 GB）上掛載、列目錄、測速通過（2026-12-03），播放尚未在該卡上測 | 自動 |
-| A2 | 格式：mp3 flac wav aiff mpc tta | round, chipchill | P1 | 完成（wav mp3 flac aiff 用 ffmpeg 產生的檔案實測，0 underrun；mpc tta 未測） | 自動（需要測試檔） |
-| A3 | 格式：aac / m4a / ogg / opus | round (`backend_sdec`), chipchill | P1 | 完成（.aac .ogg .opus .m4a 用 ffmpeg 產生的檔案實測，0 underrun） | 自動 |
-| A4 | 晶片音樂：gme（NES/GB/SNES…）、xmp tracker、sid、opl、hvl、ym、vgm | round, chipchill, JukeChip | **P1（主人 2026-11-24）** | **完成（2026-11-25 逐格式實測，表見文末「晶片／tracker 格式實測」）：nsf（含 VRC6 / VRC7 / N163 / MMC5 / FDS / 5B）gbs hes kss sap sid ay ym ahx hvl vgz mod xm s3m it rad hsc d00 a2m amd sa2 都用真檔播過；nsfe 只有合成檔；沒有測試檔所以沒測：spc gym p8 與大部分冷門 tracker／AdLib 副檔名。已知不能播：SAP TYPE D、A2M v9–11、RSID 中靠真 C64 時序的曲子、含 GME 不支援晶片的 VGM（現在明確拒絕並說出晶片）** | 自動（已做）；聽感要人 |
-| A5 | 網路電台 MP3（http/https、ICY 歌名、.pls .m3u） | round, nightstand | P1 | 完成 | 自動 |
-| A6 | 網路電台 AAC / Ogg / HLS、電台清單檔 `radio.txt`、備援網址 | round | P1 | **部分：AAC 實測（SomaFM，0 underrun）、`radio.txt` 與備援網址實測（主網址失效自動換備援）、依串流內容偵測格式；Ogg 已接線未測；HLS 不做** | 自動 |
-| A7 | **手機藍牙串流進來，輸出到小尾巴**（A2DP sink → USB DAC），SBC / AAC | round（喇叭模式） | P1 | **完成（以 round 當手機，AAC，串流 92 秒 0 underrun；真手機未測）** | 自動（對 round）；真手機要人 |
-| A8 | 手機串流中繼到藍牙耳機（sink + source 同時，不經小尾巴） | 主人新提出 | 不做 | **做不到**：板上實驗 `esp_a2d_sink_init()` 在 source 已初始化時回 `ESP_ERR_INVALID_STATE`（2026-11-24），Bluedroid 一次只能一種 A2DP 角色 | — |
-| A9 | 白噪音：8 種顏色噪音 | nightstand, JukeChip, round | P1 | 完成 | 自動 |
-| A10 | 白噪音場景：多層環境音混音（雨、海浪…，`library.muk`） | nightstand (sleepmix), round | P2 | 部分：`scene` / `scene N`（最多 3 層循環混音）；2026-12-03 起直接讀卡上的 `_player/sleep/library.muk`（同 JukeDial，不解開：≤6 MB 的層載入 PSRAM，更大的從包裡邊播邊讀；ogg／mp3／flac）；先前以解開的檔案上板實測兩個場景（2 層混音、44.1／48 kHz、循環） | 自動 |
-| A11 | 電腦用 USB 線把 Nano 當音效卡 | round（外接模式） | P3 | 未做 | 人 |
-| A12 | Auracast 收聽（LE Audio 廣播接收） | round | 不做 | 主人裁定只要廣播出去（2026-11-25） | — |
+| A1 | TF card file playback, FAT32 and exFAT, continuous folder playback, previous / next track | round, nightstand | P1 | FAT32 done; exFAT on a real card (256 GB): mount, directory listing and speed test passed (2026-12-03), playback not yet tested on that card | auto |
+| A2 | Formats: mp3 flac wav aiff mpc tta | round, chipchill | P1 | done (wav mp3 flac aiff tested with ffmpeg-generated files, 0 underrun; mpc tta not tested) | auto (needs test files) |
+| A3 | Formats: aac / m4a / ogg / opus | round (`backend_sdec`), chipchill | P1 | done (.aac .ogg .opus .m4a tested with ffmpeg-generated files, 0 underrun) | auto |
+| A4 | Chip music: gme (NES/GB/SNES…), xmp tracker, sid, opl, hvl, ym, vgm | round, chipchill, JukeChip | **P1 (owner 2026-11-24)** | **done (tested format by format on 2026-11-25, table at the end of this file under "Chip / tracker format tests"): nsf (including VRC6 / VRC7 / N163 / MMC5 / FDS / 5B) gbs hes kss sap sid ay ym ahx hvl vgz mod xm s3m it rad hsc d00 a2m amd sa2 were all played with real files; nsfe only with synthetic files; not tested because there were no test files: spc gym p8 and most of the rare tracker / AdLib extensions. Known not to play: SAP TYPE D, A2M v9–11, RSID tunes that depend on real C64 timing, VGM containing chips GME does not support (now explicitly refused, naming the chip)** | auto (done); listening quality needs manual |
+| A5 | Internet radio MP3 (http/https, ICY song titles, .pls .m3u) | round, nightstand | P1 | done | auto |
+| A6 | Internet radio AAC / Ogg / HLS, station list file `radio.txt`, fallback URLs | round | P1 | **partial: AAC tested (SomaFM, 0 underrun), `radio.txt` and fallback URLs tested (a dead primary URL automatically switches to the fallback), format detected from the stream content; Ogg wired up but not tested; HLS not done** | auto |
+| A7 | **Phone Bluetooth streaming in, output to the dongle DAC** (A2DP sink → USB DAC), SBC / AAC | round (speaker mode) | P1 | **done (with round acting as the phone, AAC, 92 seconds streamed, 0 underrun; real phone not tested)** | auto (against round); real phone needs manual |
+| A8 | Relay phone streaming to Bluetooth headphones (sink + source at the same time, bypassing the dongle DAC) | newly raised by owner | not done (will not do) | **cannot be done**: board experiment, `esp_a2d_sink_init()` returns `ESP_ERR_INVALID_STATE` when the source is already initialized (2026-11-24); Bluedroid supports only one A2DP role at a time | — |
+| A9 | White noise: 8 colors of noise | nightstand, JukeChip, round | P1 | done | auto |
+| A10 | White-noise scenes: multi-layer ambient mixes (rain, waves…, `library.muk`) | nightstand (sleepmix), round | P2 | partial: `scene` / `scene N` (up to 3 looping mixed layers); since 2026-12-03 it reads `_player/sleep/library.muk` on the card directly (same as JukeDial, no unpacking: layers ≤6 MB are loaded into PSRAM, larger ones are read from the pack while playing; ogg / mp3 / flac); earlier, two scenes were tested on the board from unpacked files (2-layer mix, 44.1 / 48 kHz, looping) | auto |
+| A11 | Use the Nano as a sound card for a computer over a USB cable | round (external mode) | P3 | not done | manual |
+| A12 | Auracast listening (LE Audio broadcast reception) | round | not done (will not do) | owner decided broadcasting out is enough (2026-11-25) | — |
 
-## B. 輸出（音樂到哪去）
-| ID | 需求 | 來源 | 優先 | 狀態 | 驗證 |
+## B. Output (where the music goes)
+| ID | Requirement | Source | Priority | Status | Verification |
 |---|---|---|---|---|---|
-| B1 | USB-C DAC（小尾巴），8–384 kHz | 主人 | P1 | 完成 | 自動；音質要人 |
-| B2 | 藍牙耳機／喇叭 A2DP SBC（外部編碼器） | round | P1 | 部分：SBC 編碼接好但只驗證了 AAC（round 協商到 AAC） | 自動（對 round）；真耳機要人 |
-| B3 | A2DP AAC | round | P1 | **完成（對 round，開機自動重連 + 整個資料夾播放）** | 自動（對 round）；真耳機要人 |
-| B4 | **A2DP LDAC**（含 ABR 降階） | round（`tools/bt_ldac`、libldac） | P1 | **部分：編碼與協商都接好（修補過的 Bluedroid、LDAC 端點、ABR、Wi-Fi 同時降階）；離線編碼檢查通過（四個品質 908/601/451/300 kbps，封包同步位元組全對）；LDAC 本身沿用 round（round 已用真耳機驗證），本專案不重測** | 沿用 round |
-| B5 | A2DP aptX / aptX HD | round | P2 | 未做 | 同上 |
-| B6 | 取樣率轉換（polyphase） | round | P1 | 完成 | 自動 |
-| B7 | 輸出自動選擇／手動切換（DAC、藍牙），裝置消失時安全停止 | round, nightstand | P1 | 完成 | 自動 |
-| B8 | 記住上次藍牙裝置並自動重連；斷線後重連 | round | P1 | 部分：開機重連完成；斷線後 10 分鐘內重連成功會自動續播同一首（已接線，編譯通過，未在板上測） | 自動 |
-| B9 | AVRCP：耳機按鍵（播放／暫停／上下首）與絕對音量 | round | P2 | 部分：按鍵（播放 暫停 停止 上下首 音量加減）已接線，耳機模式連線回歸通過（AAC + avrcp connected）；真按鍵未測；絕對音量未做 | 人 |
-| B10 | Auracast 廣播（一對多） | round | **P1（主人 2026-11-25：只要廣播出去）** | 完成：`out cast`（沿用 round 的廣播來源程式，無 UI 版 `cast.c`），LC3 48 kHz 立體聲；與藍牙耳機輸出互斥；Wi-Fi、BLE 控制可同時開；JukeDial 收聽實測約 1.1% 補償；數據見 `docs/measurements.md`。真 Auracast 耳機未測 | 自動（對 round）；真耳機要人 |
+| B1 | USB-C DAC (dongle DAC), 8–384 kHz | owner | P1 | done | auto; sound quality needs manual |
+| B2 | Bluetooth headphones / speakers A2DP SBC (external encoder) | round | P1 | partial: SBC encoding is wired up but only AAC was verified (round negotiated AAC) | auto (against round); real headphones need manual |
+| B3 | A2DP AAC | round | P1 | **done (against round, automatic reconnect at boot + whole-folder playback)** | auto (against round); real headphones need manual |
+| B4 | **A2DP LDAC** (including ABR step-down) | round (`tools/bt_ldac`, libldac) | P1 | **partial: encoding and negotiation are both wired up (patched Bluedroid, LDAC endpoint, ABR, Wi-Fi step-down at the same time); offline encoding check passed (four quality levels 908/601/451/300 kbps, packet sync bytes all correct); LDAC itself is reused from round (round already verified it with real headphones), this project does not retest it** | reused from round |
+| B5 | A2DP aptX / aptX HD | round | P2 | not done | same as above |
+| B6 | Sample-rate conversion (polyphase) | round | P1 | done | auto |
+| B7 | Automatic output selection / manual switching (DAC, Bluetooth), safe stop when a device disappears | round, nightstand | P1 | done | auto |
+| B8 | Remember the last Bluetooth device and reconnect automatically; reconnect after a disconnect | round | P1 | partial: reconnect at boot done; if the reconnect succeeds within 10 minutes after a disconnect, the same track resumes automatically (wired up, compiles, not tested on the board) | auto |
+| B9 | AVRCP: headphone buttons (play / pause / previous / next) and absolute volume | round | P2 | partial: buttons (play pause stop previous next volume up/down) are wired up, headphone-mode connection regression passed (AAC + avrcp connected); real buttons not tested; absolute volume not done | manual |
+| B10 | Auracast broadcast (one-to-many) | round | **P1 (owner 2026-11-25: broadcasting out is enough)** | done: `out cast` (reuses round's broadcast source code, UI-less version `cast.c`), LC3 48 kHz stereo; mutually exclusive with Bluetooth headphone output; Wi-Fi and BLE control can be on at the same time; JukeDial listening test showed about 1.1% compensation; figures in `docs/measurements.md`. Real Auracast headphones not tested | auto (against round); real headphones need manual |
 
-## C. 控制
-| ID | 需求 | 來源 | 優先 | 狀態 | 驗證 |
+## C. Control
+| ID | Requirement | Source | Priority | Status | Verification |
 |---|---|---|---|---|---|
-| C1 | BLE GATT 控制服務 + 頻譜通知 | JukeChip 0019, 主人 | P1 | 完成 | 自動（bleak） |
-| C2 | Web Bluetooth 網頁（GitHub Pages）：播放、檔案瀏覽、頻譜、音量、計時、電台、噪音、鬧鐘 | 主人, tunetap | P1 | 部分：寫好，未在真瀏覽器測 | 人（Chrome） |
-| C3 | 手機／原生 App 控制（iOS 沒有 Web Bluetooth） | 主人 | P2 | 未做 | 人 |
-| C4 | UART 控制台（開發與救援） | round | P1 | 完成 | 自動 |
-| C5 | BLE 安全：控制層開放（JukeChip 0019 立場）；檔案與設定指令僅序列埠 | JukeChip | P1 | 完成（採用 0019，待主人確認） | 自動 |
-| C6 | Wi-Fi 帳密：卡上 `wifi.txt` | round, JukeChip | P1 | 完成 | 自動 |
-| C7 | Wi-Fi 帳密：BLE 一次性密碼配置窗（沒螢幕，用 LED 閃碼顯示） | JukeChip 0019 | P2 | 未做 | 人 |
-| C8 | 網頁刷機／韌體更新（Web Serial 或 OTA） | round | P3 | 未做 | 人 |
-| C9 | 頻譜／視覺化網頁風格與 tunetap 外掛共用 | tunetap, chipchill | P1（主人 2026-11-24） | 完成：tunetap `js/viz` 原樣複製到 `web/viz/`（宿主、主題、預設、樣式），模式：頻譜、瀑布、夜行、錄音帶；波形與相位不支援（主人裁定，裝置不送波形）；資料為 32 段 BLE 頻譜經 `viz-nano-tap.js` 轉接；示範模式截圖看過；網頁變多檔，需經 http 開啟 | 人 |
+| C1 | BLE GATT control service + spectrum notifications | JukeChip 0019, owner | P1 | done | auto (bleak) |
+| C2 | Web Bluetooth web page (GitHub Pages): playback, file browser, spectrum, volume, timer, radio, noise, alarm | owner, tunetap | P1 | partial: written, not tested in a real browser | manual (Chrome) |
+| C3 | Phone / native app control (iOS has no Web Bluetooth) | owner | P2 | not done | manual |
+| C4 | UART console (development and rescue) | round | P1 | done | auto |
+| C5 | BLE security: control layer is open (the JukeChip 0019 stance); file and settings commands are serial-port only | JukeChip | P1 | done (0019 adopted, awaiting owner confirmation) | auto |
+| C6 | Wi-Fi credentials: `wifi.txt` on the card | round, JukeChip | P1 | done | auto |
+| C7 | Wi-Fi credentials: BLE one-time-password provisioning window (no screen, shown as LED blink codes) | JukeChip 0019 | P2 | not done | manual |
+| C8 | Web flashing / firmware update (Web Serial or OTA) | round | P3 | not done | manual |
+| C9 | Spectrum / visualization web style shared with the tunetap plugin | tunetap, chipchill | P1 (owner 2026-11-24) | done: tunetap `js/viz` copied unchanged into `web/viz/` (host, themes, presets, styles), modes: spectrum, waterfall, night walk, cassette tape; waveform and phase are not supported (owner decision, the device does not send waveforms); the data is the 32-band BLE spectrum adapted through `viz-nano-tap.js`; demo-mode screenshots reviewed; the web page is now multi-file and must be opened over http | manual |
 
-## D. 床頭功能
-| ID | 需求 | 來源 | 優先 | 狀態 | 驗證 |
+## D. Bedside features
+| ID | Requirement | Source | Priority | Status | Verification |
 |---|---|---|---|---|---|
-| D1 | 睡眠計時（最後 30 秒淡出） | nightstand, round | P1 | 完成 | 自動 |
-| D2 | 每日鬧鐘 | nightstand, JukeChip | 不做 | 主人裁定移除（2026-11-24） | — |
-| D3 | 設定記憶（音量、輸出、LED、鬧鐘、最後來源） | nightstand | P1 | 完成 | 自動 |
-| D4 | RGB LED 一直顯示狀態：顏色＝在做什麼（綠 小尾巴播放／青 藍牙耳機／紫 手機串流／琥珀 暫停／藍 待機），動態＝怎麼做（快閃 電台連線中、慢呼吸 睡眠計時），紅燈閃幾下＝缺什麼（1 無輸出、2 無卡、3 電台連不上、4 安全模式） | round, JukeChip, 主人 | P1 | 顏色順序主人實看確認（紅綠藍白正確，紅略偏橘）；新燈號已寫入，待主人實看 | 人（看） |
-| D5 | 收藏與播放紀錄（存在卡上） | nightstand | P2 | 未做 | 自動 |
-| D6 | EQ 與音效鏈（EQ、tone、bass、compressor、freeverb、tube… 共 13 個，匯入 chipchill preset） | nightstand, chipchill, round | P2 | 部分：直接移植 round 的 pc_fxchain + fx_state（去掉 LVGL），`fx on/set/state/import/export`、存卡上 fx.txt；7 個重型效果同時開 + 場景播放 25 秒 0 underrun；聽感未驗；APO/REW/AutoEq 匯入未做；BLE 網頁沒有 fx 介面 | 自動（頻響）＋人 |
-| D7 | 響度正規化（EBU R128）與 ReplayGain | chipchill | P2 | 未做 | 自動 |
-| D8 | 歌詞 LRC / SRT 隨 BLE 推到網頁 | chipchill | P3 | 未做 | 自動 |
-| D9 | 場景預設（一鍵：睡眠 = 噪音 + 計時 + 暗 LED） | nightstand | P2 | 未做 | 自動 |
-| D10 | 專注／番茄鐘、呼吸教練（噪音跟隨） | round | P3 | 未做 | 人 |
-| D11 | 角色／萌寵、遊戲 | chipchill, round | 不做 | — | — |
+| D1 | Sleep timer (fade out over the last 30 seconds) | nightstand, round | P1 | done | auto |
+| D2 | Daily alarm | nightstand, JukeChip | not done (will not do) | owner decided to remove it (2026-11-24) | — |
+| D3 | Settings memory (volume, output, LED, alarm, last source) | nightstand | P1 | done | auto |
+| D4 | RGB LED always shows status: color = what it is doing (green dongle DAC playing / cyan Bluetooth headphones / purple phone streaming / amber paused / blue standby), animation = how (fast blink: radio connecting, slow breathing: sleep timer), red blink count = what is missing (1 no output, 2 no card, 3 radio unreachable, 4 safe mode) | round, JukeChip, owner | P1 | color order confirmed by the owner by eye (red green blue white correct, red slightly orange); new indicator codes written, awaiting the owner's visual check | manual (looking) |
+| D5 | Favorites and play history (stored on the card) | nightstand | P2 | not done | auto |
+| D6 | EQ and effects chain (EQ, tone, bass, compressor, freeverb, tube… 13 in total, import chipchill presets) | nightstand, chipchill, round | P2 | partial: round's pc_fxchain + fx_state ported directly (LVGL removed), `fx on/set/state/import/export`, stored in fx.txt on the card; 7 heavy effects on at once + scene playback for 25 seconds, 0 underrun; sound not evaluated by ear; APO/REW/AutoEq import not done; the BLE web page has no fx interface | auto (frequency response) + manual |
+| D7 | Loudness normalization (EBU R128) and ReplayGain | chipchill | P2 | not done | auto |
+| D8 | Lyrics LRC / SRT pushed to the web page over BLE | chipchill | P3 | not done | auto |
+| D9 | Scene presets (one tap: sleep = noise + timer + dim LED) | nightstand | P2 | not done | auto |
+| D10 | Focus / Pomodoro timer, breathing coach (noise follows) | round | P3 | not done | manual |
+| D11 | Characters / virtual pets, games | chipchill, round | not done (will not do) | — | — |
 
-## E. 平台與品質
-| ID | 需求 | 來源 | 優先 | 狀態 | 驗證 |
+## E. Platform and quality
+| ID | Requirement | Source | Priority | Status | Verification |
 |---|---|---|---|---|---|
-| E1 | TF 腳位使用者可調（NVS，不用重編） | 主人 | P1 | 完成。已驗證：SDMMC 在 S31 上走 IOMUX、只能用槽 0 固定腳位，任意腳位改用 SPI 模式（`hw sd spi`，見 `docs/porting.md`）；SPI 模式沒有在自焊卡座上驗證 | 自動；換腳位要人接線 |
-| E2 | 記憶體預算：內部 RAM 可用 ≥ 60 KB（Wi-Fi + 藍牙 + BLE + 播放中） | round | P1 | 完成：約 100 KB（不寫 flash 的任務堆疊放 PSRAM；解碼任務常駐） | 自動 |
-| E3 | 長時間 soak（24 h 播放，Wi-Fi + 藍牙，無洩漏、無當機） | round | 不做 | 主人裁定：不做長時間測試 | — |
-| E4 | 當機記錄與看門狗，開機連續當機保護 | round | P2 | 部分：當機記錄與開機迴圈保護完成（見 F1）；任務看門狗用 IDF 預設 | 自動 |
-| E5 | 雙核配置：核心 0 協定與網路，核心 1 解碼與編碼（沒有 UI，兩核全給音訊） | 主人 | P1 | 部分 | 自動（CPU 量測） |
-| E6 | 開發者文件、需求追蹤、測試腳本 | 主人 | P1 | 進行中 | — |
-| E7 | 公開發布整理（授權清單、白名單匯出）如 JukeDial | round | P3 | 未做 | — |
+| E1 | User-adjustable TF pins (NVS, no recompile) | owner | P1 | done. Verified: SDMMC on the S31 goes through IOMUX and can only use slot 0 with fixed pins, so arbitrary pins use SPI mode (`hw sd spi`, see `docs/porting.md`); SPI mode was not verified on a self-soldered card socket | auto; changing pins needs manual wiring |
+| E2 | Memory budget: internal RAM available ≥ 60 KB (Wi-Fi + Bluetooth + BLE + playing) | round | P1 | done: about 100 KB (task stacks that do not write flash are placed in PSRAM; the decode task stays resident) | auto |
+| E3 | Long soak (24 h playback, Wi-Fi + Bluetooth, no leaks, no crashes) | round | not done (will not do) | owner decided: no long-duration testing | — |
+| E4 | Crash log and watchdog, boot-loop protection for consecutive crashes at boot | round | P2 | partial: crash log and boot-loop protection done (see F1); task watchdog uses the IDF default | auto |
+| E5 | Dual-core layout: core 0 protocols and network, core 1 decode and encode (no UI, both cores fully for audio) | owner | P1 | partial | auto (CPU measurement) |
+| E6 | Developer documentation, requirements tracking, test scripts | owner | P1 | in progress | — |
+| E7 | Public release cleanup (license list, allowlist export) like JukeDial | round | P3 | not done | — |
 
-## F. 研究後新增的候選功能（2026-11-24，來源：round `docs/dev/features.md`、nightstand TODO、chipchill）
-判斷標準：沒有螢幕、只有藍牙控制、記憶體小。「沿用」指 round `player_core` 已有純 C 實作，直接連結。
-| ID | 功能 | 沿用 | 適合度 | 優先 | 狀態 |
+## F. Candidate features added after research (2026-11-24; sources: round `docs/dev/features.md`, nightstand TODO, chipchill)
+Judging criteria: no screen, Bluetooth-only control, small memory. "Reuse" means round's `player_core` already has a pure C implementation that can be linked directly.
+| ID | Feature | Reuse | Fit | Priority | Status |
 |---|---|---|---|---|---|
-| F1 | 當機記錄（重開機原因、PC、時間存卡）與連續開機失敗保護 | `pc_crash`（行格式） | 高：沒螢幕時唯一的除錯線索 | P1 | 完成：RTC 麻包屑 + 開機後寫 `/sdcard/_player/logs/crash.txt`；連續 3 次 60 秒內當機進安全模式（不自動播放、不開音效）；UART `crash` 測試指令，實測通過。尚無 PC 位址（沒包 panic handler） |
-| F2 | 隨機播放（shuffle）、重複模式（單曲／資料夾／關） | 自寫（小歷史） | 高 | P1 | 完成：`mode folder|shuffle|one|once`，存設定，板上實測（隨機、上一首走歷史、單曲重複、播一次） |
-| F3 | 斷電續播：記住曲目與位置 | 自寫（settings 已有 last） | 更正（2026-11-24）：後端有 `byte_pos` 續播權杖與 `open(start_off)`，可以續播，Nano 只是沒接線（先前寫「解碼器不能跳轉」是錯的） | 待定 | 部分：只記來源（autoplay），不記位置；見 `docs/ideas.md` #4 |
-| F4 | ReplayGain / 響度正規化 | `pc_rg`（標籤）、`loudness` 效果 | 中：睡前不要忽大忽小 | P2 | 未做 |
-| F5 | 場景預設：一鍵「睡眠」＝噪音／場景＋計時＋LED 暗 | 自寫 | 高 | P2 | 完成：`bedtime [分]`（夜間音效 + 上次的噪音／場景或棕噪音 + 計時 + LED 上限 2）、`wake`、`night on/off`；網頁兩顆按鈕；板上實測（含 fx 開關與還原） |
-| F6 | 夜間 LED 排程（自動變暗／全關） | 自寫 | 高 | P2 | 完成：`night auto HH:MM HH:MM`（需 NTP，邊緣觸發，手動切換持續到下個邊緣），存 NVS 獨立鍵；排程切換的實際時間邊緣未等到，只測了指令與狀態 |
-| F7 | 多組鬧鐘／星期選擇 | `alarm.c` 擴充 | 中 | P2 | 未做 |
-| F8 | 無縫循環（場景接縫交叉淡化）、無縫換曲 | `pc_loop`, `pc_gapless` | 中：場景現在是簡單重播，接縫可能有聲音 | P2 | 未做 |
-| F9 | 收藏與播放紀錄 | `pc_hist`、stats | 中 | P2 | 未做 |
-| F10 | 呼吸引導（LED 呼吸 + 噪音跟隨） | `pc_breath` | 中：LED 本來就在，很貼合 | P3 | 未做 |
-| F11 | 網頁介面：分組分頁、亮暗主題、手機與 PC（最寬 1024） | web/index.html | 高 | P1 | 完成重做（2026-11-24）：上方「正在播放」常駐（頻譜、上下首、音量、輸出），六個分頁：檔案／電台／噪音／床頭／音效／系統；跟隨系統亮暗；寬度 ≥ 860 px 變兩欄；狀態回填；`?demo` 示範模式（無裝置可預覽）。用無頭 Chrome 截圖看過三種版面；**真裝置上的 Web Bluetooth 連線仍未測** |
-| F12 | 歌詞（LRC）：整包送到網頁，網頁依播放位置對時 | 裝置只讀檔傳送 | 主人同意此做法 | P2 | 完成：`lrc` 指令板上實測（base64 分行）；網頁解析（UTF-8／Big5／GBK）、卡片三行＋「歌詞」分頁，示範模式看過，真連線未測 |
-| F13 | 韌體更新（OTA） | — | 主人裁定不做，故障重刷 | 不做 | — |
-| F14 | 電腦當 USB 音效卡、Auracast、遊戲、儀器模式、相簿 | round | 低或不適用（沒螢幕／沒硬體） | 不做 | — |
+| F1 | Crash log (reboot reason, PC, time saved to the card) and protection against consecutive boot failures | `pc_crash` (line format) | high: the only debugging clue when there is no screen | P1 | done: RTC breadcrumbs + after boot, written to `/sdcard/_player/logs/crash.txt`; 3 crashes within 60 seconds enter safe mode (no autoplay, no effects); UART `crash` test command, tested and passed. No PC address yet (the panic handler is not wrapped) |
+| F2 | Shuffle, repeat modes (single track / folder / off) | self-written (small history) | high | P1 | done: `mode folder|shuffle|one|once`, saved in settings, tested on the board (shuffle, previous goes through history, single-track repeat, play once) |
+| F3 | Resume after power loss: remember track and position | self-written (settings already has last) | correction (2026-11-24): the backend has a `byte_pos` resume token and `open(start_off)`, so resuming is possible; the Nano just has not wired it up (the earlier statement "the decoder cannot seek" was wrong) | to decide | partial: only the source is remembered (autoplay), not the position; see `docs/ideas.md` #4 |
+| F4 | ReplayGain / loudness normalization | `pc_rg` (tags), `loudness` effect | medium: avoid sudden loud/quiet changes at bedtime | P2 | not done |
+| F5 | Scene preset: one-tap "sleep" = noise / scene + timer + dim LED | self-written | high | P2 | done: `bedtime [minutes]` (night effects + last noise / scene or brown noise + timer + LED cap 2), `wake`, `night on/off`; two buttons on the web page; tested on the board (including fx on/off and restore) |
+| F6 | Night LED schedule (automatically dim / fully off) | self-written | high | P2 | done: `night auto HH:MM HH:MM` (needs NTP, edge-triggered, a manual switch lasts until the next edge), stored under its own NVS key; the actual time edge of a scheduled switch was not waited for, only the command and the status were tested |
+| F7 | Multiple alarms / weekday selection | `alarm.c` extension | medium | P2 | not done |
+| F8 | Gapless looping (crossfade at scene seams), gapless track change | `pc_loop`, `pc_gapless` | medium: scenes are currently a simple replay and the seam may be audible | P2 | not done |
+| F9 | Favorites and play history | `pc_hist`, stats | medium | P2 | not done |
+| F10 | Breathing guidance (LED breathing + noise follows) | `pc_breath` | medium: the LED is already there, a good fit | P3 | not done |
+| F11 | Web UI: grouped tabs, light / dark themes, phone and PC (max width 1024) | web/index.html | high | P1 | redone and done (2026-11-24): "Now playing" always visible at the top (spectrum, previous / next, volume, output), six tabs: Files / Radio / Noise / Bedside / Effects / System; follows the system light / dark setting; width ≥ 860 px switches to two columns; state is filled back in; `?demo` demo mode (previewable without a device). Screenshots of three layouts reviewed with headless Chrome; **the Web Bluetooth connection on a real device is still untested** |
+| F12 | Lyrics (LRC): the whole file is sent to the web page, which syncs to the playback position | the device only reads and sends the file | owner agreed to this approach | P2 | done: `lrc` command tested on the board (base64 in lines); the web page parses it (UTF-8 / Big5 / GBK), a three-line card + a "Lyrics" tab, reviewed in demo mode, real connection not tested |
+| F13 | Firmware update (OTA) | — | owner decided not to do it; reflash on failure | not done (will not do) | — |
+| F14 | Computer as a USB sound card, Auracast, games, instrument mode, photo album | round | low or not applicable (no screen / no hardware) | not done (will not do) | — |
 
-### F11a 音效／濾波評估（裝置端處理；網頁與 App 只是遙控，本身不出聲）
-| 效果 | 床頭用途 | 成本（round 標示） | 建議 |
+### F11a Effects / filter evaluation (processing is on the device; the web page and app are only remote controls and produce no sound themselves)
+| Effect | Bedside use | Cost (as marked by round) | Recommendation |
 |---|---|---|---|
-| equalizer（參數式，最多 10 段） | 補耳機／小尾巴頻響、夜間削高頻 | 重 | 保留；段數調整頁待做（目前只能調 preamp，段參數是 BAND 類） |
-| loudness | 小音量時補低高頻（睡前最常用） | 輕 | **預設推薦** |
-| bass / tone | 低音增強、音色微調 | 重 | 保留 |
-| compressor + limiter | 夜間模式：壓縮動態，防突然大聲（鬧鐘、爆音） | 重／輕 | **預設推薦**，可做「夜間模式」一鍵 |
-| crossfeed | 耳機長時間聆聽減少疲勞 | 輕 | 耳機模式建議 |
-| gain / balance | 左右聲道不平衡、整體增益 | 輕 | 保留 |
-| widener / velvet_widener | 立體聲加寬 | 輕／重 | 低優先，已有不拆 |
-| tube / freeverb | 暖化、殘響 | 重 | 娛樂性，保留但不推薦；LDAC 與重型效果同時開要量 CPU |
-行動：已做 `fx params` 並讓 `fx …` 輸出回到 BLE，網頁新增「音效細部調整」面板（依 `fx params` 自動產生開關與滑桿）。待做：一鍵「夜間模式」（loudness + compressor + limiter）。
+| equalizer (parametric, up to 10 bands) | compensate headphone / dongle DAC frequency response, cut highs at night | heavy | keep; a band-count adjustment page is still to do (currently only the preamp can be adjusted, band parameters are of BAND type) |
+| loudness | boost lows and highs at low volume (the most used before sleep) | light | **recommended by default** |
+| bass / tone | bass boost, fine tone adjustment | heavy | keep |
+| compressor + limiter | night mode: compress dynamics, prevent sudden loudness (alarm, pops) | heavy / light | **recommended by default**, can make a one-tap "night mode" |
+| crossfeed | reduce fatigue during long headphone listening | light | recommended in headphone mode |
+| gain / balance | left / right channel imbalance, overall gain | light | keep |
+| widener / velvet_widener | stereo widening | light / heavy | low priority, already there so not removed |
+| tube / freeverb | warming, reverb | heavy | entertainment, keep but not recommended; CPU must be measured when LDAC and heavy effects are on together |
+Action: `fx params` is done and the `fx …` output is returned over BLE; the web page gained a "Detailed effects adjustment" panel (switches and sliders generated automatically from `fx params`). To do: a one-tap "night mode" (loudness + compressor + limiter).
 
-## 主人裁定（2026-11-24）
-- 參考 repo：round、nightstand、chipchill、tunetap、JukeChip(RP2350_player) 都可以參考。
-- 晶片音樂系列晶片支援為 P1。Wi-Fi 與網路廣播都要支援。
-- 藍牙堆疊與 BLE **常開**；A2DP 角色（接收／發送）互斥、可切換；沒有 LVGL，互斥的範圍可重新評估。
-- **測試範圍（主人 2026-11-24）**：從 round 拿來的程式（解碼器、音效鏈、LDAC、電台工具等）已在 round 充分驗證（每項重複 10 次以上、LDAC 用真耳機測過），本專案不重測；也不做長時間測試。只對 Nano 自己寫的膠合程式做短的板上檢查。
-- **方向（主人 2026-11-24 晚）**：
-  - 藍牙輸出到耳機是必要功能。
-  - 音效／濾波不是必要項目：希望支援，但忙碌時可以自動停用（例如 LDAC 編碼時停掉重型效果）。
-  - 希望支援更多音訊格式；不做影片類。
-  - 歌詞可以做，但負擔不要在裝置：整包 LRC 一次送到網頁，由網頁依播放位置自己對時。
-  - OTA 不做，故障就重刷。
-- **裁定（主人 2026-11-24 夜）**：
-  - 不做：電台時光緩衝、耳機當按鍵、夜晚節目表、LED 時間燈、鬧鐘（盒子沒喇叭，鬧鐘可能沒人聽到；已從韌體與網頁移除）。保留定時淡出（睡眠計時）。
-  - 要做：網頁搬進 tunetap 的電台搜尋；LED 要一直顯示狀態（多色、閃爍次數）。
-  - 電台收藏存在 TF 卡（`radio.txt`），不存瀏覽器。
-- **內部 RAM 非常小，能放 PSRAM 的一律放 PSRAM；雙核善用**（核心 0：藍牙／Wi-Fi／USB／網路；核心 1：解碼、編碼、頻譜）。
+## Owner decisions (2026-11-24)
+- Reference repos: round, nightstand, chipchill, tunetap, JukeChip (RP2350_player) may all be consulted.
+- Support for the chip-music family of chips is P1. Both Wi-Fi and internet radio must be supported.
+- The Bluetooth stack and BLE are **always on**; the A2DP roles (receive / send) are mutually exclusive and switchable; there is no LVGL, so the scope of the mutual exclusion can be re-evaluated.
+- **Test scope (owner 2026-11-24)**: code taken from round (decoders, effects chain, LDAC, radio tools, etc.) has already been thoroughly verified in round (each item repeated 10+ times, LDAC tested with real headphones), so this project does not retest it; no long-duration testing either. Only short on-board checks are done for the glue code the Nano wrote itself.
+- **Direction (owner, evening of 2026-11-24)**:
+  - Bluetooth output to headphones is a required feature.
+  - Effects / filters are not required: they should be supported if possible, but may be disabled automatically when busy (for example, heavy effects are turned off during LDAC encoding).
+  - Support more audio formats; no video formats.
+  - Lyrics are fine, but the burden must not be on the device: send the whole LRC to the web page at once and let the page sync to the playback position itself.
+  - No OTA; reflash on failure.
+- **Decisions (owner, night of 2026-11-24)**:
+  - Not doing: radio time-shift buffer, headphones as a button, nighttime program schedule, LED time light, alarm (the box has no speaker, so nobody may hear the alarm; removed from the firmware and the web page). Keep the timed fade-out (sleep timer).
+  - Doing: bring tunetap's radio search into the web page; the LED must always show status (multiple colors, blink counts).
+  - Radio favorites are stored on the TF card (`radio.txt`), not in the browser.
+- **Internal RAM is very small; anything that can go in PSRAM goes in PSRAM; use both cores well** (core 0: Bluetooth / Wi-Fi / USB / network; core 1: decode, encode, spectrum).
 
-## 已知取捨與待決定
-1. **A7 / B2–B5 共用藍牙堆疊**：A2DP 一次只能一種角色（實驗證實）。Bluedroid 與 BLE 常開，只切 A2DP 角色：接收（手機→Nano→小尾巴）或發送（Nano→耳機）。
-2. **LDAC 的成本**：round 用修補過的 Bluedroid（`tools/bt_ldac/make_bt.sh`）與 libldac，編碼吃核心 1 約 45–60%。Nano 沒有畫面，預算較寬鬆，但要和解碼、頻譜、Wi-Fi 一起量。
-3. **round 元件的共用方式**：目前以路徑引用 `../ESP32S31_round/components`。要吃進 `bt_svc*` 這類和 UI 纏在一起的程式，需要抽出無 UI 的版本，或複製後精簡。
+## Known trade-offs and items to decide
+1. **A7 / B2–B5 share the Bluetooth stack**: A2DP can have only one role at a time (confirmed by experiment). Bluedroid and BLE stay on; only the A2DP role is switched: receive (phone → Nano → dongle DAC) or send (Nano → headphones).
+2. **Cost of LDAC**: round uses a patched Bluedroid (`tools/bt_ldac/make_bt.sh`) and libldac, and encoding takes about 45–60% of core 1. The Nano has no display so the budget is looser, but it has to be measured together with decoding, spectrum and Wi-Fi.
+3. **How round components are shared**: currently referenced by path, `../ESP32S31_round/components`. To pull in programs such as `bt_svc*` that are entangled with the UI, a UI-less version has to be extracted, or the code copied and trimmed.
 
-## 2026-11-24 夜新增
-- `st` 多了 `cpu:[核心0,核心1]`（兩次 `st` 之間的負載百分比）。實測：MP3 → 小尾巴約 8% / 14%。
-- 格式：接上 ADX、VAG、BRSTM（沿用 round 後端，不重測）。
-- 電台：網頁用 tunetap 的 radio-browser 搜尋（`web/radio/` 原樣複製 rb.js 等），HLS 標為不支援；收藏＝卡上 `radio.txt`，指令 `radio add 名稱|網址`、`radio del N`（BLE 唯一能改卡上檔案的路徑：固定檔案、只收 http(s)、長度與數量受限），板上實測通過。
-- 續播（F3）：停止／睡眠計時結束／輸出消失時記下卡上檔案的位置（書籤存 NVS，由主任務寫入）；待機時 `resume` 從該處接著播，並以所在資料夾為播放清單；`st` 有 `bm`。板上實測：MP3 播到 4.8 秒停止、重開機後 `resume` 從原位置接續、播完後書籤清除。支援的格式是後端有續播權杖者（mp3 flac wav aiff mpc tta 等）；m4a／ogg／aac 沒有，會從頭播。續播後該曲的總長度顯示為未知。
-- 斷音計數修正：換曲與跳曲的空檔不再算成斷音（先前測到的 467 次是這個原因，已確認：同樣操作現在為 0）。
-- 標籤與 ReplayGain（F4）：播放卡上檔案時用 round 的 `pc_id3` 讀標題／演出者／專輯（ID3、FLAC、Ogg、MP4），`st` 回報 `title`、`artist`、`album`；`rg off|track|album` 依標籤套用 ReplayGain（設定存 NVS）。板上實測：FLAC（中文標籤、-6 dB）與 MP3 的標籤都讀到，ReplayGain 生效的日誌出現；音量差異未實聽。
-- EQ 頻段：`fx params` 回報等化器 10 段（`APP fxb …`），用 `fx set equalizer b<N>_fc` 等設定，板上驗過。
-- 小尾巴線控按鍵（主人 2026-11-25）：經小尾巴的 HID 介面讀取有線耳機按鍵。這顆 CX31993 回報音量加、音量減、播放／暫停、語音助理四種（報告 ID 2 的位元 0–3，已讀描述元確認）；支援到三顆鍵（中、加、減）。每顆鍵四種手勢（按一下、兩下、三下、長按）各可指定一個動作（無、播放暫停、下一首、上一首、音量加、音量減、停止），設定存 NVS；預設組 `keys preset 1|2|3` 對應單鍵、雙鍵、三鍵耳機；`keys set <c|p|m> <1|2|3|h> <動作>` 自訂；`keys` 會顯示最後偵測到的手勢，方便確認耳機送了什麼。沒有設定連按的鍵會在按下瞬間動作，有設定的要等 0.4 秒。手勢邏輯用 UART 的 `keys sim` 模擬驗過（單擊、雙擊、三擊、長按連續調音量）；HID 端點已在讀取、不影響播放；**真的按鍵沒按過**。
-- **TF 卡格式化（主人 2026-11-25）**：只有在「有卡、但檔案系統真的掛載失敗」時才提供，而且要再三確認（三步、兩組不同的確認碼）後才能在 Web BLE 進行。能正常讀取的卡在任何介面都不能格式化。TF 卡測速照常提供。
-- **原則（主人 2026-11-25）**：Nano 只是沒有螢幕；round 能支援、不靠螢幕的項目都該支援，便宜的優先。
-- TF 卡測速（沿用 round 的 `card_test.c`）：`cardtest raw|file`、`cardtest`（結果與可支援格式的判定）、`card`（大小、剩餘、檔案系統、序號、狀態）；`st` 有 `card: ok|bad|none`。板上實測這張 16 GB 卡：原始讀取平均 7.95 MB/s、檔案寫入 6.08、讀回 7.76、驗證通過，七種格式全部足夠。
-- TF 卡格式化：只在「有卡但掛載失敗」時提供，三步兩組確認碼；能讀取的卡一律拒絕（板上驗過）。確認流程用只有序列埠能開、且綁在記憶體磁碟上的模擬驗過；實際的 f_mkfs＋重新掛載＋重建目錄在記憶體磁碟上驗過（exFAT、FAT16）。**真的「讀不到的卡→格式化→可用」沒在硬體上跑過**，需要一張分割表被清掉的備用卡來驗。
-  - **板上實測（2026-12-03）**：256 GB 卡（`USDU1`，252,874,588,160 位元組），PC 上把開頭 16 MiB 清成 0 → 開機 `card state=unreadable`、`st` 的 `card:bad` → `cardfmt` 給出 `plan fs=exFAT label="NIGHTSTAND"` → 兩組確認碼 → `started` → 3 秒內 `done` → 自動掛載 `fs=exFAT free=252822421504`，`_player/` 已重建。分割表內容（0x07）未在 PC 上回讀核對。
-  - 同一張卡的 `cardtest`（exFAT）：原始讀取 avg16 8.20、slow16 8.15、max64 9.29 MB/s，最差 2.2 ms；檔案寫入 4.13、讀回 7.98 MB/s、驗證通過；七種格式（到 WAV 384k/32，需要 4.61 MB/s）全部 ok。
-- 經 BLE 設定 Wi-Fi（主人 2026-11-25）：`wifi set 名稱|密碼`（存 NVS、立刻重連、密碼不可讀回也不進日誌）、`wifi forget`、`wifi scan`（最多 20 個、強到弱）、`wifi` 回報狀態（connected／connecting／wrong password／not found／off／no credentials）與來源（nvs／card／none）。經網頁設定的優先於卡上的 `wifi.txt`。板上實測：密碼錯、找不到網路、忘記後回到卡上設定並重新對時、重開機後仍保留，都通過；「用正確的新密碼設定成功」這一條沒有第二個已知網路可測。BLE 沒有加密，密碼以明文經 BLE 傳送，這是開放控制的既定取捨。
-- 網頁校時與時區：`time`、`time set <秒> [時區]`、`time tz <時區>`；NTP 已同步時只套用時區；時區存 NVS（預設 CST-8）。板上實測：沒 Wi-Fi 時由用戶端設定時間後夜間排程會動作；NTP 回來後以 NTP 為準。
-- **控制介面的方向（主人 2026-11-25）**：
-  - 音量是最常用、最緊急的操作，要始終看得到。
-  - 網頁之後會有一個雙胞胎原生 App，所以以 App 的方式構思：不用手勢（網頁手勢不好做，PC 瀏覽器上也怪），可以不靠收折而改用圖示導覽。
-  - 不要被「床頭」這個主題綁住：它也可能放在客廳或餐廳，介面與命名走一般性用途，不限制它的潛力。
-- **網頁的建置與發布（主人 2026-11-25）**：控制網頁改用建置流程（原始碼分模組，建置輸出提交進 git），用 GitHub Pages 發布；這一批完成後開 GitHub repo 與 Pages，之後主人只用 GitHub Pages 驗證。
-- **發布（主人 2026-11-25）**：repo 公開；授權在 MIT 與慣用的 LGPL 之間選；GitHub Pages 網址盡量短。round 的公開版是經匯出流程產生的 `JokerCatz/JukeDial`。
-- **repo（主人 2026-11-25）**：名稱 `NightStandNano`（Pages：`https://jokercatz.github.io/NightStandNano/`）。這是一個獨立的 repo：把用到的 round 程式複製進來，不再以相對路徑引用同層的 round。
-- **發布與網頁（主人 2026-11-25）**：燒機頁沿用 round 的工具，放同一個 repo 的另一個路徑（`…/NightStandNano/flash/`）；README、控制頁、燒機頁互相連結。Nano 要有自己的 release。用不到的 round 程式要精簡，兩邊各自維護、可互相參考。
-- **硬體適應（主人 2026-11-25）**：TF 卡腳位與 RGB LED 的 GPIO 要能設定（有預設值、存在板上、要有安全提示）；**設定入口放在燒錄工具（經 UART），不放在 BLE 的控制頁**，以免誤操作，讓沒有內建 TF 卡座的板子（例如 S31 mini，自己焊 SD 卡套、外加 WS2812）也能用。另外留下擴充的插入點但不實作：螢幕初始化、GPIO 按鍵、I2S 輸出（角色同小尾巴，可能還需要 I2C 初始化）；需要的人自己改韌體。
-- zip 內的音樂：`ls` 把 `.zip` 當資料夾走進去，`play <zip>` 或 `<zip>/<項目>` 播放；項目整個解到 PSRAM（上限 8 MB）；標籤、歌詞、續播在壓縮檔內都可用。板上實測 mp3 flac ogg opus m4a vgm。舊式編碼的檔名可播但顯示亂碼。
-- 取樣率實測 `ratetest`：逐一實測小尾巴宣告的取樣率並記錄（依 USB 識別碼存 NVS），`dacmax auto|<Hz>` 設上限。這顆 CX31993 的 8 種取樣率（8–384 kHz）主機端全部通過；384 kHz 原生播放 0 underrun。只證明主機端資料送得出去，聲音正不正確沒有聽過。384→192 kHz 用現有重取樣器會大量斷音（待改用整數減半）。
-- 曲尾修整：Ogg、Opus、M4A 依容器資訊修掉編碼器填充，三段接合後總長一格不差、沒有靜音段；原始 AAC（ADTS）沒有資訊可用，維持原樣。
-- `backend_sdec.c` 修正：檔案結尾時解碼器裡還有未取出的封包會被丟掉（6 秒的 Ogg 只播 4.8 秒），已補上；此檔與 round 的版本不再相同。
-- **主人裁定（2026-11-25）**：樂器模式不做；遊戲不做；燒機頁連線時機器會重新啟動，可以接受。HLS 電台待主人了解後決定。
-- **授權與發布（主人 2026-11-25）**：授權 LGPL-2.1-or-later（與 JukeDial、tunetap 相同；`LICENSE`、`THIRD_PARTY_NOTICES.md`）；第一版 `v0.1.0`；repo 公開於 `github.com/JokerCatz/NightStandNano`；Pages：控制頁在根路徑、燒機頁在 `flash/`；repo 有自己的 release（`tools/release.py`、`tools/publish_pages.sh`、`tools/publish_release.sh`）。裝置可以放在任何地方，不限床頭，「NightStand Nano」只是名字。
-- **Waveshare ESP32-S31-Zero（主人 2026-11-25）**：先當研究素材記錄在 `docs/research/waveshare-esp32-s31-zero.md`，暫緩；之後可能有更多硬體可選，到時再評估。它只有一個 Type-C 埠，主人認為有問題。
-- **主人裁定（2026-11-25）**：公開提交的作者信箱用主人的 Gmail。HLS 電台：能支援就支援。repo 已公開（`JokerCatz/NightStandNano`），歷史從一筆初始提交開始。
-- **HLS 電台（2026-11-25，主人「能支援就支援」）**：已做並在板子上驗證。`radio <網址>`（`.m3u8`、播放清單 content type、或內容以 `#EXTM3U` 開頭）播 HLS：直播（滑動視窗）與已結束的清單（從第一個分段開始，超過 16 個分段的清單分窗播放）；母清單選音訊版本（純音訊優先，其次 `#EXT-X-MEDIA` 音訊，最後才選含影像的；AC-3／E-AC-3 等不選；在 200 kbit/s 以下取最高，否則最低）；分段為 TS（AAC 或 MP3）或 packed AAC／MP3（可帶 ID3 標籤）。fMP4（`#EXT-X-MAP`／ftyp）→ `HLS: fMP4 not supported`；`#EXT-X-KEY` 非 NONE → `HLS: encrypted`；AC-3 或 TS 內沒有 AAC／MP3 → `HLS: unsupported audio`；拒絕的原因留在 `st` 的 `rstate` 直到下一次播放。實作與 JukeDial 的差異見 `docs/design.md`「HLS radio」。
-  - 驗證（真實公開串流）：https TS／AAC 直播 FIP（母清單三個版本，選 185 kbit/s）、France Info、Radio Italia、BBC Radio One（母清單，HE-AAC v1）、RTL（https 母清單，經 302 轉址，800 字元的簽章網址，HE-AAC v2，48 kHz 輸出）；http TS／AAC：BBC 6 Music、AIR（24 秒分段）；packed AAC（ID3 開頭）：NHK World、TRT、Rádio Comercial（單版本母清單）、RTL 102.5（母清單）、Apple bipbop 純音訊 VOD（180 段，播過第 16 段的視窗邊界）；拒絕：Apple fMP4 母清單（走音訊群組 → `HLS: fMP4 not supported`）、longtail AES-128 → `HLS: encrypted`；區網伺服器上的假 SAMPLE-AES 與 E-AC-3 母清單、帶 `#EXTINF` 歌名的 VOD（歌名依分段進入環形緩衝的時間更新，約比聲音早一個緩衝長度）、沒有副檔名也沒有 m3u8 content type 的清單（用內容判斷）。
-  - 3 分鐘以上、斷音 0：FIP（20 分鐘）、Radio Italia、BBC 6 Music、Apple VOD。從指令到出聲：ICY 電台 0.7–1.9 秒；HLS 約 1–3 秒（RTL 的來源伺服器慢，約 15 秒），偶爾 6–9 秒（DNS／TLS 較慢）。`stop`：播放中 0.1–0.4 秒、連到不回應的位址 ≤3 秒（連線以 3 秒為單位重試，其間檢查取消；ICY 路徑的首次連線也一併改成這樣，原本最長 8 秒）。HLS／ICY 電台／卡上檔案來回切換多次正常。`wifi off` → 約 16 秒後 DNS 失敗，狀態 `reconnecting`／`no connection`，`wifi on` 後約 4 秒恢復播放；整個區域網路 DNS 斷線約 70 秒也自動恢復。
-  - 連線重用：同一個 `esp_http_client` handle 的 `set_url` 在同主機時保留連線，https 串流 20 分鐘只做 1 次 TLS 握手（關掉重用：約每分鐘 20 次）。
-  - Auracast＋https HLS＋BLE 頻譜可以同時用（內部 RAM 59.6 KB、最大區塊 31 KB、斷音 0）；數字在 `docs/measurements.md`。
-  - 未驗證：`https: low memory` 的拒絕路徑（找不到安全造出該記憶體狀況的方法）；AC-3 的 TS 分段（只用假清單驗證到 `HLS: unsupported audio` 的清單層級，沒有真的 AC-3 串流）；聲音聽感（沒有麥克風，只看速率、`pos` 前進、斷音計數）；SAMPLE-AES 真串流；時間化 ID3（TS 裡的歌名）沒有擷取（JukeDial 也沒有），只用 `#EXTINF` 歌名；裸 `.ts` 串流（無清單）會回 `HLS: bare TS stream not supported`。
+## Added on the night of 2026-11-24
+- `st` gained `cpu:[core0,core1]` (load percentage between two `st` calls). Measured: MP3 → dongle DAC about 8% / 14%.
+- Formats: ADX, VAG, BRSTM connected (reusing round's backend, not retested).
+- Radio: the web page uses tunetap's radio-browser search (`web/radio/`, rb.js etc. copied unchanged), HLS is marked as unsupported; favorites = `radio.txt` on the card, commands `radio add name|URL`, `radio del N` (the only BLE path that can change a file on the card: fixed file, only http(s) accepted, length and count limited), tested on the board and passed.
+- Resume (F3): when stopped / when the sleep timer ends / when the output disappears, the position of the file on the card is recorded (the bookmark is stored in NVS, written by the main task); in standby, `resume` continues from there and uses the containing folder as the playlist; `st` has `bm`. Tested on the board: MP3 played to 4.8 seconds and stopped, after a reboot `resume` continued from the original position, the bookmark was cleared after playback finished. Supported formats are those whose backend has a resume token (mp3 flac wav aiff mpc tta etc.); m4a / ogg / aac do not, and start from the beginning. After resuming, the total length of that track is shown as unknown.
+- Underrun count fix: the gap during track changes and skips is no longer counted as an underrun (the 467 seen earlier was this cause, confirmed: the same operations now give 0).
+- Tags and ReplayGain (F4): when playing a file on the card, round's `pc_id3` reads title / artist / album (ID3, FLAC, Ogg, MP4), and `st` reports `title`, `artist`, `album`; `rg off|track|album` applies ReplayGain from the tags (setting stored in NVS). Tested on the board: tags of FLAC (Chinese tags, -6 dB) and MP3 were both read, and the log line showing ReplayGain taking effect appeared; the volume difference was not listened to.
+- EQ bands: `fx params` reports 10 equalizer bands (`APP fxb …`), set with `fx set equalizer b<N>_fc` etc., verified on the board.
+- Dongle DAC inline-remote buttons (owner 2026-11-25): the wired-headphone buttons are read through the dongle DAC's HID interface. This CX31993 reports four kinds: volume up, volume down, play / pause, voice assistant (bits 0–3 of report ID 2, confirmed by reading the descriptor); up to three buttons are supported (center, up, down). Each button has four gestures (single press, double, triple, long press), and each can be assigned one action (none, play/pause, next, previous, volume up, volume down, stop), with the settings stored in NVS; the presets `keys preset 1|2|3` correspond to single-, double- and three-button headphones; `keys set <c|p|m> <1|2|3|h> <action>` customizes; `keys` shows the last detected gesture, so you can confirm what the headphones sent. A button with no multi-press assignment acts at the instant of the press, one with assignments has to wait 0.4 seconds. The gesture logic was verified with the UART `keys sim` simulation (single click, double click, triple click, long-press continuous volume change); the HID endpoint is already being read and does not affect playback; **real button presses have not been tried**.
+- **TF card formatting (owner 2026-11-25)**: offered only when "there is a card but the filesystem truly fails to mount", and only after repeated confirmation (three steps, two different confirmation codes) over Web BLE. A card that reads normally cannot be formatted from any interface. The TF card speed test is offered as usual.
+- **Principle (owner 2026-11-25)**: the Nano just has no screen; anything round can support that does not rely on a screen should be supported, cheap ones first.
+- TF card speed test (reuses round's `card_test.c`): `cardtest raw|file`, `cardtest` (results and a verdict on which formats can be supported), `card` (size, free, filesystem, serial number, state); `st` has `card: ok|bad|none`. Tested on the board with this 16 GB card: raw read average 7.95 MB/s, file write 6.08, read back 7.76, verification passed, all seven formats sufficient.
+- TF card formatting: offered only when "there is a card but mounting fails", three steps and two confirmation codes; a readable card is always refused (verified on the board). The confirmation flow was verified with a simulation that can only be opened from the serial port and is bound to a RAM disk; the actual f_mkfs + remount + directory rebuild was verified on a RAM disk (exFAT, FAT16). **A real "unreadable card → format → usable" run on hardware has not been done**; it needs a spare card whose partition table has been wiped.
+  - **Board test (2026-12-03)**: 256 GB card (`USDU1`, 252,874,588,160 bytes), the first 16 MiB zeroed on a PC → at boot `card state=unreadable`, `st` shows `card:bad` → `cardfmt` gives `plan fs=exFAT label="NIGHTSTAND"` → two confirmation codes → `started` → `done` within 3 seconds → automatically mounted `fs=exFAT free=252822421504`, `_player/` rebuilt. The partition table contents (0x07) were not read back and checked on a PC.
+  - `cardtest` (exFAT) on the same card: raw read avg16 8.20, slow16 8.15, max64 9.29 MB/s, worst case 2.2 ms; file write 4.13, read back 7.98 MB/s, verification passed; all seven formats (up to WAV 384k/32, needs 4.61 MB/s) ok.
+- Wi-Fi setup over BLE (owner 2026-11-25): `wifi set name|password` (stored in NVS, reconnects immediately, the password cannot be read back and is not written to the log), `wifi forget`, `wifi scan` (up to 20, strongest to weakest), `wifi` reports the state (connected / connecting / wrong password / not found / off / no credentials) and the source (nvs / card / none). Settings made through the web page take priority over `wifi.txt` on the card. Tested on the board: wrong password, network not found, returning to the card's settings after forgetting and re-syncing the time, and persistence after a reboot all passed; "setting succeeds with the correct new password" could not be tested because there is no second known network. BLE is not encrypted, so the password travels over BLE in plain text; this is an accepted trade-off of open control.
+- Web time sync and time zone: `time`, `time set <seconds> [timezone]`, `time tz <timezone>`; when NTP is already synced only the time zone is applied; the time zone is stored in NVS (default CST-8). Tested on the board: without Wi-Fi, after the client sets the time the night schedule acts; once NTP is back, NTP takes precedence.
+- **Direction of the control interface (owner 2026-11-25)**:
+  - Volume is the most used and most urgent operation and must always be visible.
+  - The web page will later have a twin native app, so design it as an app: no gestures (web gestures are hard to do and feel odd in a PC browser), and use icon navigation instead of collapsing.
+  - Do not be bound by the "bedside" theme: it may also sit in a living room or dining room, so the interface and naming go for general purpose and do not limit its potential.
+- **Web build and publishing (owner 2026-11-25)**: the control web page moves to a build flow (source split into modules, build output committed into git), published with GitHub Pages; once this batch is complete, open the GitHub repo and Pages, and after that the owner verifies only through GitHub Pages.
+- **Publishing (owner 2026-11-25)**: the repo is public; the license is to be chosen between MIT and the usual LGPL; the GitHub Pages URL should be as short as possible. round's public version is `JokerCatz/JukeDial`, produced by an export flow.
+- **Repo (owner 2026-11-25)**: the name is `NightStandNano` (Pages: `https://jokercatz.github.io/NightStandNano/`). It is a standalone repo: the round code that is used is copied in, and the same-level round is no longer referenced by relative path.
+- **Publishing and web pages (owner 2026-11-25)**: the flashing page reuses round's tool and sits under another path of the same repo (`…/NightStandNano/flash/`); the README, control page and flashing page link to each other. The Nano gets its own releases. Unused round code is trimmed; the two sides are maintained separately and may refer to each other.
+- **Hardware adaptation (owner 2026-11-25)**: the TF card pins and the RGB LED GPIO must be configurable (with defaults, stored on the board, with a safety prompt); **the configuration entry point is in the flashing tool (over UART), not in the BLE control page**, to avoid accidents, so that boards without a built-in TF card socket (for example the S31 mini, with a self-soldered SD card socket and an added WS2812) can also be used. Extension insertion points are also left but not implemented: display initialization, GPIO buttons, I2S output (the same role as the dongle DAC, possibly also needing I2C initialization); anyone who needs them changes the firmware themselves.
+- Music inside zip files: `ls` walks into a `.zip` as if it were a folder, `play <zip>` or `<zip>/<entry>` plays; an entry is extracted whole into PSRAM (limit 8 MB); tags, lyrics and resume all work inside the archive. Tested on the board with mp3 flac ogg opus m4a vgm. File names in legacy encodings play but display as garbled text.
+- Sample-rate test `ratetest`: tests each sample rate the dongle DAC advertises one by one and records it (stored in NVS by USB ID), `dacmax auto|<Hz>` sets an upper limit. All 8 sample rates (8–384 kHz) of this CX31993 pass on the host side; native 384 kHz playback has 0 underrun. It only proves the host side can send the data out; whether the sound is correct has not been listened to. 384→192 kHz with the existing resampler causes many underruns (to be changed to integer halving).
+- End-of-track trimming: for Ogg, Opus and M4A, encoder padding is trimmed according to container information; after joining three segments the total length is exact, with no silent gap; raw AAC (ADTS) has no information to use and is left as is.
+- `backend_sdec.c` fix: at end of file, packets still unextracted inside the decoder were dropped (a 6-second Ogg played only 4.8 seconds); now added; this file is no longer identical to round's version.
+- **Owner decisions (2026-11-25)**: instrument mode is not done; games are not done; the machine restarting when the flashing page connects is acceptable. HLS radio is to be decided after the owner understands it.
+- **License and publishing (owner 2026-11-25)**: license LGPL-2.1-or-later (the same as JukeDial and tunetap; `LICENSE`, `THIRD_PARTY_NOTICES.md`); first version `v0.1.0`; the repo is public at `github.com/JokerCatz/NightStandNano`; Pages: the control page at the root path, the flashing page at `flash/`; the repo has its own releases (`tools/release.py`, `tools/publish_pages.sh`, `tools/publish_release.sh`). The device can be placed anywhere, not only at the bedside; "NightStand Nano" is just a name.
+- **Waveshare ESP32-S31-Zero (owner 2026-11-25)**: first recorded as research material in `docs/research/waveshare-esp32-s31-zero.md`, postponed; more hardware may become available later, to be evaluated then. It has only one Type-C port, which the owner considers a problem.
+- **Owner decisions (2026-11-25)**: the author email for public commits is the owner's Gmail. HLS radio: support it if it can be supported. The repo is public (`JokerCatz/NightStandNano`), with history starting from a single initial commit.
+- **HLS radio (2026-11-25, owner: "support it if it can be supported")**: done and verified on the board. `radio <URL>` (`.m3u8`, a playlist content type, or content starting with `#EXTM3U`) plays HLS: live (sliding window) and ended playlists (starting from the first segment; playlists with more than 16 segments are played in windows); for a master playlist an audio variant is chosen (audio-only first, then `#EXT-X-MEDIA` audio, and only last one containing video; AC-3 / E-AC-3 etc. are not chosen; the highest at or below 200 kbit/s, otherwise the lowest); segments are TS (AAC or MP3) or packed AAC / MP3 (may carry ID3 tags). fMP4 (`#EXT-X-MAP` / ftyp) → `HLS: fMP4 not supported`; `#EXT-X-KEY` other than NONE → `HLS: encrypted`; AC-3 or no AAC / MP3 inside TS → `HLS: unsupported audio`; the reason for a refusal stays in `rstate` of `st` until the next playback. For the differences from the JukeDial implementation see "HLS radio" in `docs/design.md`.
+  - Verification (real public streams): https TS / AAC live FIP (master playlist with three variants, 185 kbit/s chosen), France Info, Radio Italia, BBC Radio One (master playlist, HE-AAC v1), RTL (https master playlist, via a 302 redirect, an 800-character signed URL, HE-AAC v2, 48 kHz output); http TS / AAC: BBC 6 Music, AIR (24-second segments); packed AAC (starting with ID3): NHK World, TRT, Rádio Comercial (single-variant master playlist), RTL 102.5 (master playlist), Apple bipbop audio-only VOD (180 segments, played past the window boundary at segment 16); refused: Apple fMP4 master playlist (goes through the audio group → `HLS: fMP4 not supported`), longtail AES-128 → `HLS: encrypted`; fake SAMPLE-AES and E-AC-3 master playlists on a LAN server, VOD with `#EXTINF` titles (the title updates according to when the segment enters the ring buffer, about one buffer length earlier than the sound), a playlist with neither a file extension nor an m3u8 content type (judged by content).
+  - 3 minutes or more with 0 underruns: FIP (20 minutes), Radio Italia, BBC 6 Music, Apple VOD. From command to sound: ICY radio 0.7–1.9 seconds; HLS about 1–3 seconds (RTL's origin server is slow, about 15 seconds), occasionally 6–9 seconds (slower DNS / TLS). `stop`: 0.1–0.4 seconds during playback, ≤3 seconds when connecting to an unresponsive address (the connection is retried in 3-second units, checking for cancellation in between; the first connection on the ICY path was also changed to this, it was up to 8 seconds before). Switching back and forth between HLS / ICY radio / files on the card many times works normally. `wifi off` → DNS fails after about 16 seconds, status `reconnecting` / `no connection`, and after `wifi on` playback recovers in about 4 seconds; a DNS outage of the whole LAN for about 70 seconds also recovers automatically.
+  - Connection reuse: `set_url` on the same `esp_http_client` handle keeps the connection when the host is the same, and a 20-minute https stream does only 1 TLS handshake (with reuse turned off: about 20 per minute).
+  - Auracast + https HLS + BLE spectrum can be used at the same time (internal RAM 59.6 KB, largest block 31 KB, 0 underruns); the numbers are in `docs/measurements.md`.
+  - Not verified: the refusal path of `https: low memory` (no safe way to create that memory condition was found); TS segments with AC-3 (verified only at the playlist level with a fake playlist, up to `HLS: unsupported audio`, no real AC-3 stream); how the sound actually sounds (no microphone, only rate, `pos` advancing and the underrun count were examined); real SAMPLE-AES streams; timed ID3 (titles inside TS) is not extracted (JukeDial does not either), only `#EXTINF` titles are used; a bare `.ts` stream (no playlist) returns `HLS: bare TS stream not supported`.
 
-## 2026-11-25 晶片／tracker 格式實測（`nsn_chip/<格式>/`，板上，輸出端檢查 `dbg oc`）
-方法：每個檔播約 6 秒，記下解碼器名稱、速率、長度、曲目數、`title`/`artist`、`pos` 是否前進、`und`、輸出檢查的 `maxpeak`（0 = 數位靜音）與 `starved`；多曲檔再 `next` 兩次、`prev` 一次。測試檔是私人收藏（`~/self/ESP32S31_round/.local/chiplib/free/`），不進 git，測完已從卡上清掉，只各留一個小檔給主人試聽。解碼器本身不重測（主人裁定），只看 Nano 的整合：副檔名對應、載入、曲目、標籤、zip、狀態。
-| 格式 | 試的檔案 | 結果 |
+## 2026-11-25 Chip / tracker format tests (`nsn_chip/<format>/`, on the board, output-side check `dbg oc`)
+Method: each file plays for about 6 seconds, recording the decoder name, rate, length, track count, `title`/`artist`, whether `pos` advances, `und`, the output check's `maxpeak` (0 = digital silence) and `starved`; for multi-track files, `next` twice and `prev` once more. The test files are a private collection (`~/self/ESP32S31_round/.local/chiplib/free/`), not in git, and were cleared from the card after testing, leaving only one small file of each for the owner to listen to. The decoders themselves are not retested (owner decision); only the Nano's integration is examined: extension mapping, loading, tracks, tags, zip, state.
+| Format | Files tried | Result |
 |---|---|---|
-| nsf | japan（VRC6）、BoBombBattlefield（FDS）、radiozonde celestial elegy（MMC5）、energy breaker（N163）、bass samples king（VRC7）、t to s（VRC6+VRC7+MMC5+N163+5B）、3-n163_vrc6（N163+VRC6）、Danish Mega Pony（12 曲）、lan master（4 曲） | 全部出聲（maxpeak 1.5 k–13.8 k）、斷音 0、`pos` 前進；沒有長度資料 → 150 s；`next`／`prev` 在檔內換曲（2/12、3/12…）；title／artist 取自檔頭（曲名或遊戲名、作者） |
-| nsfe | 只有合成檔：`tools/hosttest/mk_nsfe.py` 由 NSF 轉成（含 time／auth／tlbl 區塊），lan_short（4 曲）、pony_short（12 曲） | 出聲；長度取自 time 區塊（3 s + GME 的 8 s 淡出）；曲名來自 tlbl（`Track 2`…），artist 來自 auth。**沒有真的 NSFE 檔** |
-| gbs | cpl gbc intro 6、knark、mental respirator（3 曲） | 出聲、斷音 0；3 曲換曲正確；title／artist 有（`Mental Respirator`／`Goto80, Mr. Death`） |
-| hes | 1941 counter attack (sgx)、ropm 02 | 出聲、斷音 0。**曲目數一律 256**（HES 檔頭沒有曲數，GME 取 256），`next` 會走到空的曲號；沒有標籤。1941 的前兩個曲號是空的，約 3 秒內自動跳過 |
-| kss | 2001 a space odyssey、ind revolution、nemesis gametune | 出聲（MSX-MUSIC 的 YM2413 預設開，見 CPU 表）、斷音 0；曲目數 256（同 HES）；沒有標籤。`next` 造成的斷音計數已修（見下） |
-| sap | ABBUC JHV 2002 2（3 曲）、Electra（4 曲）、Pixel | 前兩個出聲，每曲長度取自 TIME 行（53.9 / 61.6 / 2.4 s）；title／artist 有。**Pixel 是 TYPE D（GME 的「Digimusic」），GME 不支援**：不播，日誌與 `events` 寫 `Digimusic not supported`（資料庫 77 個 SAP 裡 10 個是 TYPE D） |
-| sid | 15 Years Oxyron（2 曲）、Santas Little Helper（3 曲）、Crank Powered Async Loader（2SID）、Light Years（3SID）、Stereophonik（RSID，2SID） | 前四個出聲；固定 180 s（沒有 Songlengths）；title／artist／album（= released）取自檔頭。**Stereophonik 是靜音**（maxpeak 0）：PC 上用同一份 cRSID 原始碼（`components/libcrsid`）渲染 30 秒峰值也只有 2，是解碼器不模擬那首 RSID 靠的真 C64 行為，不是 Nano 的問題 |
-| ay | interchrome（2 曲）、acoustic dreams（10 曲） | 出聲；每曲各有曲名（`Agent-X`、`H-Core`…）、作者；`next`／`prev` 正確 |
-| ym | lap2、ooh yeah、decade demo - boot（都是 LHA 壓縮的 YM） | 出聲，長度已知（46 / 100 / 261 s）；沒有標籤（檔頭被壓縮，Nano 沒讀） |
-| ahx / hvl | vhs-binge、virgin-style / postmortem1、waiting for a message | 出聲，長度 23–77 s，title 有 |
-| vgz（SN76489） | 12 bar blues、hitting enter、stormy changes、short motif、lizards forest、boss ix（資料庫 20 個 vgz 都過了主機端標頭檢查，見下） | 都出聲、斷音 0；GD3 標籤（曲名、作者）有；與 zip 內的 vgz 一樣 |
-| mod / xm / s3m / it | random voice monday、giel / jt strng、radix unreal superhero / overdriv、ZAK / 1 channel moog、beek substitutionology | 都出聲（`MOD` 解碼器 = libxmp）、斷音 0；title 取自檔頭（Nano 自己讀，見下） |
-| rad / hsc / amd | backlash、christmas song / hardc1 / cosmos-theme | 出聲（`OPL` = AdPlug），長度已知；沒有標籤 |
-| d00 / sa2 | ergo、jungle / fairy tale | **原本打不開**：這些是 pc_chipseq「實驗性」層，Nano 從沒註冊開關所以永遠被拒絕。現在預設開（`expfmt on|off`），三個檔都出聲 |
-| a2m | adventure（v5）、drgwrrtt（v13）、step1856（v12）；15 minute compo trial（v11）、ballad（v9） | v5、v12、v13 出聲；**v9–v11 拒絕**（AdPlug 2.4 不支援 aPlib 壓縮；資料庫 15 個中 8 個是 v9–11） |
-| zip | `pack.zip` 內 nsf、gbs（子資料夾）、sid、vgz、mod；整包當播放清單 | 單檔、整包都正常：標籤、曲目、順播（`gapless:` 行）、`ls pack.zip`、`ls pack.zip/sub` |
-| 沒有測試檔 | spc、gym、p8（含 p8.png）、真的 nsfe；tracker 副檔名 stm okt med ptm far 669 mtm ult amf dbm gdm … 與 AdLib 副檔名 imf wlf a2t cmf adl ksm mdi sci dro lds rol … | 只有接線（`backend_for` 與 pc_chipseq 表）；沒有檔案，沒測 |
-| 其它 | resume 書籤、shuffle、順播 | 見下 |
+| nsf | japan (VRC6), BoBombBattlefield (FDS), radiozonde celestial elegy (MMC5), energy breaker (N163), bass samples king (VRC7), t to s (VRC6+VRC7+MMC5+N163+5B), 3-n163_vrc6 (N163+VRC6), Danish Mega Pony (12 tracks), lan master (4 tracks) | all produce sound (maxpeak 1.5 k–13.8 k), 0 underruns, `pos` advances; no length data → 150 s; `next` / `prev` change tracks within the file (2/12, 3/12…); title / artist come from the file header (track name or game name, author) |
+| nsfe | synthetic files only: `tools/hosttest/mk_nsfe.py` converts from NSF (with time / auth / tlbl chunks), lan_short (4 tracks), pony_short (12 tracks) | produces sound; length from the time chunk (3 s + GME's 8 s fade-out); track names from tlbl (`Track 2`…), artist from auth. **No real NSFE file** |
+| gbs | cpl gbc intro 6, knark, mental respirator (3 tracks) | produces sound, 0 underruns; track changes correct for 3 tracks; title / artist present (`Mental Respirator` / `Goto80, Mr. Death`) |
+| hes | 1941 counter attack (sgx), ropm 02 | produces sound, 0 underruns. **The track count is always 256** (the HES header has no track count, GME takes 256), so `next` walks into empty track numbers; no tags. The first two track numbers of 1941 are empty, skipped automatically within about 3 seconds |
+| kss | 2001 a space odyssey, ind revolution, nemesis gametune | produces sound (MSX-MUSIC YM2413 is on by default, see the CPU table), 0 underruns; track count 256 (same as HES); no tags. The underrun count caused by `next` has been fixed (see below) |
+| sap | ABBUC JHV 2002 2 (3 tracks), Electra (4 tracks), Pixel | the first two produce sound, the length of each track comes from the TIME line (53.9 / 61.6 / 2.4 s); title / artist present. **Pixel is TYPE D (GME's "Digimusic"), which GME does not support**: it does not play, and the log and `events` say `Digimusic not supported` (10 of the 77 SAP files in the database are TYPE D) |
+| sid | 15 Years Oxyron (2 tracks), Santas Little Helper (3 tracks), Crank Powered Async Loader (2SID), Light Years (3SID), Stereophonik (RSID, 2SID) | the first four produce sound; fixed 180 s (there is no Songlengths); title / artist / album (= released) come from the file header. **Stereophonik is silent** (maxpeak 0): rendering 30 seconds on a PC with the same cRSID source (`components/libcrsid`) also gives a peak of only 2, because the decoder does not emulate the real C64 behavior that RSID tune relies on; it is not a Nano problem |
+| ay | interchrome (2 tracks), acoustic dreams (10 tracks) | produces sound; each track has its own name (`Agent-X`, `H-Core`…) and author; `next` / `prev` correct |
+| ym | lap2, ooh yeah, decade demo - boot (all LHA-compressed YM) | produces sound, length known (46 / 100 / 261 s); no tags (the header is compressed, the Nano does not read it) |
+| ahx / hvl | vhs-binge, virgin-style / postmortem1, waiting for a message | produces sound, length 23–77 s, title present |
+| vgz (SN76489) | 12 bar blues, hitting enter, stormy changes, short motif, lizards forest, boss ix (all 20 vgz files in the database passed the host-side header check, see below) | all produce sound, 0 underruns; GD3 tags (title, author) present; the same as a vgz inside a zip |
+| mod / xm / s3m / it | random voice monday, giel / jt strng, radix unreal superhero / overdriv, ZAK / 1 channel moog, beek substitutionology | all produce sound (the `MOD` decoder = libxmp), 0 underruns; title comes from the file header (the Nano reads it itself, see below) |
+| rad / hsc / amd | backlash, christmas song / hardc1 / cosmos-theme | produces sound (`OPL` = AdPlug), length known; no tags |
+| d00 / sa2 | ergo, jungle / fairy tale | **originally could not be opened**: these belong to pc_chipseq's "experimental" layer, and the Nano never registered the switch, so they were always refused. Now on by default (`expfmt on|off`), and all three files produce sound |
+| a2m | adventure (v5), drgwrrtt (v13), step1856 (v12); 15 minute compo trial (v11), ballad (v9) | v5, v12, v13 produce sound; **v9–v11 refused** (AdPlug 2.4 does not support aPlib compression; 8 of the 15 in the database are v9–11) |
+| zip | `pack.zip` containing nsf, gbs (in a subfolder), sid, vgz, mod; the whole pack as a playlist | single file and whole pack both work: tags, tracks, sequential play (`gapless:` line), `ls pack.zip`, `ls pack.zip/sub` |
+| no test files | spc, gym, p8 (including p8.png), a real nsfe; tracker extensions stm okt med ptm far 669 mtm ult amf dbm gdm … and AdLib extensions imf wlf a2t cmf adl ksm mdi sci dro lds rol … | only the wiring (`backend_for` and the pc_chipseq table); there are no files, not tested |
+| other | resume bookmark, shuffle, sequential play | see below |
 
-**整合行為（板上）**
-- 續播：以前停在晶片檔上不會記書籤（沒有位元組位置），`resume` 會去播很久以前的舊書籤（實際發生：播到無關的 mp3）。現在晶片檔、SID、tracker 都會記書籤：GME 與 SID 記**曲號**，tracker／AdLib／YM／P8 記檔案（從頭播）；NSF 第 3 曲停止 → `resume` 回到第 3 曲，SID 第 2 曲、zip 內的 SID、mod 都驗過。
-- 順播（gapless）：同速率的晶片檔之間接續正常（`gapless:` 行，打開約 170 ms、環形緩衝還剩 380 ms），`dbg oc` 接點列出、接點處沒有額外斷音。
-- shuffle：混合資料夾（15 個檔、10 種格式）`next` 14 次 + 自然結束，沒有當機、斷音 0；曲目多的檔先走完檔內曲目再換檔。
-- 修掉的整合錯誤：(1) 實驗性層永遠被拒（d00 a2m sa2 …）；(2) 晶片檔沒有 title／artist；(3) `resume` 對晶片檔沒用；(4) 檔內 `next` 的重新填充被算成斷音（`und` 暴增）；(5) 順播接到打不開的檔時，同一個檔被打開兩次；(6) `.vgm` 其實是 gzip、`.vgz` 其實沒壓縮的檔打不開；(7) 打不開的原因只寫 `decoder open failed`，現在 GME 的理由也寫進日誌與 `events`。
+**Integration behavior (on the board)**
+- Resume: previously, stopping on a chip file did not record a bookmark (there is no byte position), and `resume` would play an old bookmark from long ago (what actually happened: it played an unrelated mp3). Now chip files, SID and trackers all record a bookmark: GME and SID record the **track number**, tracker / AdLib / YM / P8 record the file (played from the start); NSF stopped on track 3 → `resume` returns to track 3, and SID track 2, SID inside a zip, and mod were all verified.
+- Sequential play (gapless): continuing between chip files of the same rate works (`gapless:` line, about 170 ms to open, 380 ms left in the ring buffer), the junctions are listed by `dbg oc`, and there is no extra underrun at the junctions.
+- shuffle: a mixed folder (15 files, 10 formats) with `next` 14 times + natural end, no crash, 0 underruns; for a file with many tracks, the tracks inside the file are played through first and then the next file.
+- Integration bugs fixed: (1) the experimental layer was always refused (d00 a2m sa2 …); (2) chip files had no title / artist; (3) `resume` was useless for chip files; (4) the refill after an in-file `next` was counted as an underrun (`und` shot up); (5) when sequential play reached a file that could not be opened, the same file was opened twice; (6) `.vgm` files that are actually gzip and `.vgz` files that are actually uncompressed could not be opened; (7) the reason for failing to open was only written as `decoder open failed`; now GME's reason is also written to the log and `events`.
 
-**VGM：GME 靜音播放不支援的晶片（2026-11-25 修）**
-- 驗證（舊韌體）：YM2151 的 VGM → `play: ESP_OK`、`Chip 44100 Hz`、`maxpeak=0`（數位靜音）；SN76489 + YM2151 → 只播 PSG 那一半，沒有任何警告。
-- 現在播檔前先看 VGM 標頭（`components/player_core/src/pc_vgmhdr.c`）：GME 會播的是 SN76489（含雙晶片、T6W28）、YM2612、YM2413（YM2612 與 YM2413 同時存在時 GME 只播 YM2612，所以這對組合算 YM2413 不支援）。含其他晶片、且指令串流真的寫了它（宣告了時脈但從沒寫過的不算）→ 拒絕。
-- 單檔 `play`：`play: ESP_ERR_NOT_SUPPORTED unsupported chip YM2151, OKIM6295`（第一個字仍是 esp 錯誤名，舊版網頁顯示「不支援這種格式」）；原本在播的東西不受影響。資料夾、播放清單、zip 內：該檔被跳過，日誌 `skip <路徑>: chip YM2151`，`events` 多一行 `skip <檔名>: chip YM2151`；全部都被拒絕時照舊 `nothing playable`。
+**VGM: GME plays unsupported chips silently (fixed 2026-11-25)**
+- Verification (old firmware): a VGM with YM2151 → `play: ESP_OK`, `Chip 44100 Hz`, `maxpeak=0` (digital silence); SN76489 + YM2151 → only the PSG half plays, with no warning at all.
+- Now the VGM header is examined before playing (`components/player_core/src/pc_vgmhdr.c`): what GME plays is SN76489 (including dual chip, T6W28), YM2612, YM2413 (when YM2612 and YM2413 both exist GME plays only YM2612, so this pair counts as YM2413 unsupported). A file that contains other chips and whose command stream really writes to them (a chip with a declared clock that is never written to does not count) → refused.
+- Single-file `play`: `play: ESP_ERR_NOT_SUPPORTED unsupported chip YM2151, OKIM6295` (the first word is still an esp error name; the old web page shows "this format is not supported"); what was playing is unaffected. Folder, playlist, inside a zip: that file is skipped, the log shows `skip <path>: chip YM2151`, and `events` gets one more line `skip <file name>: chip YM2151`; when all are refused, `nothing playable` as before.
 
-| 測試檔（`tools/hosttest/gen_vgm_cases.py` 產生，27 個、共約 6 KB） | 結果 |
+| Test file (generated by `tools/hosttest/gen_vgm_cases.py`, 27 files, about 6 KB in total) | Result |
 |---|---|
-| ok_psg_v171 / v150_garbage（v1.50，0x40 之後是亂碼）/ v150_hdr40 / v101 / dual_t6w28 / plain_named.vgz（沒壓縮）/ gz_named.vgm（有壓縮）/ v171.vgz | 全部出聲（maxpeak 2415、T6W28 雙晶片 1482） |
-| ok_declared_unused（宣告 YM2151、OKIM6295，只寫 PSG）、ok_ym2413、ok_ym2612 | 出聲（431 / 6928） |
-| refuse_YM2151、YM2203、SN76489_YM2151、YM2151_OKIM6295、v100_shared_clock_YM2151（v1.00 共用時脈，由指令判斷）、YM2612_YM2413、YM2608_YM2610B、YM2151.vgz | 都拒絕，晶片名如檔名 |
-| bad_header_only / 10_bytes / empty / not_vgm / cut_in_command / not_gzip.vgz / gzip_cut.vgz / header_0x100_only | 不當機；`decoder open failed`（附 GME 的理由）或播空曲 |
-- **FM 晶片後端（2026-11-25，階段 1；主人指示：先在 Nano 做、JukeDial 之後抄回，所以是自成一體的元件；「支援一切，兩顆核心都用，只排除真的播不了的，或在播不了的情況下跳過」）**：`components/fmvgm`（ymfm，BSD-3，三個本地補丁），設計與數字在 `docs/design.md`「FM-chip backend」與 `docs/measurements.md`。做了：YM2151（OPM）與 YM2203（OPN + SSG）的 VGM／VGZ（單或雙晶片、迴圈次數＋8 秒淡出、GD3 標籤、資料區塊安全略過）與 S98 v0–v3（裝置表、同步／等待／迴圈、標籤；寫到其他裝置時以名稱拒絕）；`.vgm` 由標頭分流（GME 的晶片給 GME、FM 晶片給新後端、混合或沒人會播的晶片拒絕並說出晶片名）；晶片合成可放在核心 0／核心 1 的常駐工作者或解碼任務裡（`dbg fm core auto|0|1|inline`，執行中可換）；晶片原生率（55.9 / 55.5 kHz）在生產者內以整數多相濾波器轉成輸出端的取樣率，播放器的 pc_rsq 不再參與；靜態預檢（`fmglue.c` 的表）與動態規則（過載就停這首、換下一首、`skip <檔名>: too heavy for <輸出>`）；ymfm 的三個補丁（釋放後的運算元略過、LFO 相位步進快取、配置掛鉤）逐位元不變，YM2151 實測省 24–26 %（無聲晶片 −64 %）。已驗證：PC 上輸出與研究的參考基準逐位元相同、板子上同一組校驗和（五個檔、核心 0／核心 1）、壞檔與截斷檔（ASan／UBSan／TSan）、GME 檔與拒絕行為不變、標籤、zip、順播、`next`／`prev`、續播（定義為從頭播）、停止延遲約 50 ms、`stress.py leak 3`、日誌沒有 Guru／assert／abort。**沒有驗證：沒有任何真的 YM2151／YM2203 曲子，所以音色與音高正不正確沒驗過，只驗了與 ymfm 在 PC 上逐位元相同與時間（CPU）；聽感（迴圈接點、淡出、濾波器的 −1 dB／20 kHz 衰減）沒人耳驗過；LDAC 輸出的成本是估計（沒有 LDAC 接收端）；雙晶片檔在 DAC 上也超過一顆核心，目前被靜態預檢拒絕（下一階段：兩顆晶片分到兩顆核心）；實際曲子比合成流輕 0.4–0.7 倍是用 Mega Drive 真檔外推的，沒有驗過。** 不做（下一階段）：YM2608／YM2610（ADPCM）、取樣晶片（OKI6295 …）、部分播放策略、Shift-JIS 的 S98 標籤（顯示為 `?`）。
+| ok_psg_v171 / v150_garbage (v1.50, garbage after 0x40) / v150_hdr40 / v101 / dual_t6w28 / plain_named.vgz (uncompressed) / gz_named.vgm (compressed) / v171.vgz | all produce sound (maxpeak 2415, T6W28 dual chip 1482) |
+| ok_declared_unused (declares YM2151, OKIM6295, writes only PSG), ok_ym2413, ok_ym2612 | produce sound (431 / 6928) |
+| refuse_YM2151, YM2203, SN76489_YM2151, YM2151_OKIM6295, v100_shared_clock_YM2151 (v1.00 shared clock, judged from the commands), YM2612_YM2413, YM2608_YM2610B, YM2151.vgz | all refused, the chip name as in the file name |
+| bad_header_only / 10_bytes / empty / not_vgm / cut_in_command / not_gzip.vgz / gzip_cut.vgz / header_0x100_only | no crash; `decoder open failed` (with GME's reason) or an empty track plays |
+- **FM chip backend (2026-11-25, stage 1; owner's instruction: do it in the Nano first, JukeDial copies it back later, so it is a self-contained component; "support everything, use both cores, exclude only what truly cannot be played, or skip it when it cannot be played")**: `components/fmvgm` (ymfm, BSD-3, three local patches), with the design and numbers in "FM-chip backend" in `docs/design.md` and in `docs/measurements.md`. Done: VGM / VGZ for YM2151 (OPM) and YM2203 (OPN + SSG) (single or dual chip, loop count + 8-second fade-out, GD3 tags, safe skipping of data blocks) and S98 v0–v3 (device table, sync / wait / loop, tags; writes to other devices are refused by name); `.vgm` is routed by header (chips GME handles go to GME, FM chips go to the new backend, a mix or chips nobody plays are refused and the chip name is given); chip synthesis can be placed in a resident worker on core 0 / core 1 or in the decode task (`dbg fm core auto|0|1|inline`, switchable at run time); the chip native rates (55.9 / 55.5 kHz) are converted inside the producer to the output sample rate with an integer polyphase filter, and the player's pc_rsq no longer takes part; static pre-check (the table in `fmglue.c`) and dynamic rules (stop this track on overload, move to the next, `skip <file name>: too heavy for <output>`); ymfm's three patches (skipping released operators, LFO phase-step cache, allocation hook) are bit-for-bit unchanged, and measured YM2151 saves 24–26 % (silent chip −64 %). Verified: output on the PC is bit-identical with the research reference, the same checksums on the board (five files, core 0 / core 1), bad and truncated files (ASan / UBSan / TSan), GME files and refusal behavior unchanged, tags, zip, sequential play, `next` / `prev`, resume (defined as playing from the start), stop latency about 50 ms, `stress.py leak 3`, no Guru / assert / abort in the log. **Not verified: there is no real YM2151 / YM2203 tune, so whether the timbre and pitch are correct has not been verified, only bit-identity with ymfm on a PC and timing (CPU); the sound (loop seams, fade-out, the filter's −1 dB / 20 kHz roll-off) has not been checked by human ears; the cost of LDAC output is an estimate (there is no LDAC receiver); dual-chip files also exceed one core on the DAC and are currently refused by the static pre-check (next stage: split the two chips across the two cores); that real tunes are 0.4–0.7 times lighter than the synthetic stream was extrapolated from real Mega Drive files and has not been verified.** Not done (next stage): YM2608 / YM2610 (ADPCM), sample chips (OKI6295 …), partial-playback policy, Shift-JIS S98 tags (shown as `?`).
 
 ## FM backend stage 2 (2026-11-26): what was done and what was NOT verified
 Owner direction (binding): "support everything; use both cores; exclude only what truly cannot be played, or skip in the modes where it cannot."
@@ -217,75 +219,75 @@ Done: chips split over both cores (lanes, bit-identical for every assignment, TS
 **Not verified (say it plainly).** No real music file exists for any of these chips here. Everything is bit-exactness against the reference cores on synthetic register / ROM streams (PC: `tools/hosttest/refrun.cpp` against unpatched ymfm and the MAME cores; board checksums equal the PC's), timing, memory and CPU on the board. Not verified: the sound (pitch, timbre, loudness balance between chips: the gains of SN76489 and OKIM6295 are set by the arithmetic of MAME's own driver mixes, not by ear; the YM2149 pitch was checked with a pure tone against the formula), the ADPCM / OKI decoding against real ROMs (the data is random bytes: it is noise), the YM2608 rhythm channels (a random 8 KB file stands in for the ROM), OKIM6295 clock / pin 7 changes in the middle of a song (implemented, not compared with a reference), bank switching of the OKI (NMK112 registers are passed through, untested), the YM2612 DAC (checked only for equality with the reference and for audibility), real Neo Geo sized files (a synthetic 8.4 MB and 18.9 MB ADPCM file, compressible, were used), LDAC (estimated), Auracast with the new chips (see the matrix). The YM2610 plays no S98 (S98 v3 has no such device). DAC stream commands (0x90-0x95) of a YM2612 in a file the FM backend plays are refused by name.
 Known limits: a VGM / VGZ larger than what PSRAM can give in one block (about 13 MB with Wi-Fi up, never above 24 MB) is refused with "file too large (N MB, M MB free)"; more than 16 distinct ADPCM pieces per memory: refused; an OKI ROM above 4 MB: refused; a handle with chips on two cores keeps its placement for its life.
 
-## 2026-12-03 卡片內容收斂、場景改讀 library.muk、UTF-8 檔名
-- **卡片排法（主人 2026-12-03）**：照 JukeDial：一般音樂放卡的最上層；盒子的東西都在 `_player/`（`config/`、`logs/`、`sleep/library.muk`、`roms/`）；測試資料放 `_player/test/`（`chiplib/`、`fm/`、`vgm_cases/`）。場景用完整的 sleepmixer 場景包，不再解開成散檔（`tools/make_scenes.py` 已刪除）。
-- **場景**：`scene.c` 直接讀 `_player/sleep/library.muk`（stored zip；`default_scenes.json` 以 cJSON 解析，配置導到 PSRAM）。每個場景取前 3 個包裡有的 ogg／mp3／flac 層；≤6 MB 的層載入 PSRAM，更大的層用自己的 FILE 從包裡邊播邊讀。`scene` 列出 `N 英文名|繁中名`。板上實測：765 個項目、99 個場景（104 個中 5 個沒有可播的層）；場景 1、3（兩層邊播邊讀，CPU 核心 1 約 41%）、98（含 flac）、11、24 都 `und 0`，循環接縫正常，空閒內部 RAM 126–139 KB。
-  - 已知：同一場景內取樣率不同的層仍被略過（例：場景 11 第 2 層 48 kHz）。
-  - 已知：兩個 6+ MB 的 ogg（`06390944…`、`fca62feb…`）開頭約 0.3 秒有 10–15 個 `ESP_VORBIS_DEC … error:-135`，**整個載入 PSRAM 時一樣**，ffmpeg 解同一檔沒有錯：是 esp_audio_codec 的 vorbis 解碼器與這兩個檔的問題，不是邊播邊讀造成的；之後正常出聲、不斷音。未修。
-- **UTF-8 檔名（修正）**：Nano 的 `sdkconfig.defaults` 少了 JukeDial 的 `CONFIG_FATFS_API_ENCODING_UTF_8=y`，FatFs 以 CP437 回傳檔名，所有中日文檔名與資料夾名都是 `?`（無法開啟）；**v0.2.0 以前的發布版都有此問題**。補上後板上實測：中文資料夾列出、整個資料夾播放、`next`、標籤都正常。
+## 2026-12-03 Card contents consolidated, scenes now read library.muk, UTF-8 file names
+- **Card layout (owner 2026-12-03)**: follow JukeDial: ordinary music goes at the top level of the card; the box's own files are all under `_player/` (`config/`, `logs/`, `sleep/library.muk`, `roms/`); test data goes in `_player/test/` (`chiplib/`, `fm/`, `vgm_cases/`). Scenes use the complete sleepmixer scene pack and are no longer unpacked into loose files (`tools/make_scenes.py` has been deleted).
+- **Scenes**: `scene.c` reads `_player/sleep/library.muk` directly (stored zip; `default_scenes.json` is parsed with cJSON, the allocation is redirected to PSRAM). For each scene it takes the first 3 ogg / mp3 / flac layers present in the pack; layers ≤6 MB are loaded into PSRAM, larger layers are read from the pack while playing with their own FILE. `scene` lists `N English name|Traditional Chinese name`. Tested on the board: 765 entries, 99 scenes (5 of 104 have no playable layer); scenes 1, 3 (two layers read while playing, CPU core 1 about 41%), 98 (including flac), 11 and 24 all `und 0`, loop seams normal, free internal RAM 126–139 KB.
+  - Known: layers with a different sample rate inside the same scene are still skipped (example: scene 11, layer 2, 48 kHz).
+  - Known: two 6+ MB ogg files (`06390944…`, `fca62feb…`) produce 10–15 `ESP_VORBIS_DEC … error:-135` lines in the first ~0.3 seconds, **the same when the whole file is loaded into PSRAM**, and ffmpeg decodes the same file without errors: it is a problem between esp_audio_codec's vorbis decoder and these two files, not caused by read-while-playing; after that the sound is normal and there are no underruns. Not fixed.
+- **UTF-8 file names (fix)**: the Nano's `sdkconfig.defaults` lacked JukeDial's `CONFIG_FATFS_API_ENCODING_UTF_8=y`, so FatFs returned file names in CP437, and all Chinese and Japanese file and folder names were `?` (could not be opened); **every release before v0.2.0 has this problem**. After adding it, tested on the board: Chinese folders are listed, whole-folder playback, `next` and tags all work.
 
-## 2026-12-03 開機卡片內容檢查與 LED（主人：照建議方向做）
-- 原則：擋住使用的問題用紅燈閃次；不影響播放的內容問題不另佔顏色，只在掛卡後黃色脈動約 8 秒提示「看控制頁」，原因用文字列出。
-- 紅燈新增 **5 下＝有卡但讀不到**（`NSN_CARD_BAD`；原本和「沒有卡」同為 2 下，但處理方式不同：前者要格式化）。未在板上製造讀不到的卡實測 5 下（邏輯只換了一個分支）。
-- `cardcheck.c`：每次掛卡（開機、5 秒重試掛上、格式化後）在核心 0 背景跑，這張卡約 15–30 ms。補建缺少的 `_player/`、`config/`、`logs/`、`sleep/`（建不了＝卡可能防寫）；檢查 `wifi.txt`（沿用 `pc_kv` 與 `wifi set` 的長度規則）、`radio.txt`（逐行用 `pc_radio_parse`，且必須是 http(s)；超過 40 台、超過 16383 位元組）、場景包（`pc_zip_lookup` 只讀 zip 目錄，找 `default_scenes.json`；沒有場景包不算問題）、YM2608 ROM 大小。結果進 `events`（`card: …`）、`st` 的 `cc`、`cardcheck` 指令；控制頁的頁首橫幅、「設定 › 記憶卡」的「卡片內容檢查」與「再檢查一次」、設定列表、事件記錄都以三種語言顯示。
-- 板上實測：正常卡 0 個問題；放入壞的 `wifi.txt`（空 ssid、3 字元密碼）、`radio.txt`（一行沒有 `|`、一行 `ftp://`）、100 位元組的 ROM → 3 個問題、`cc:3`、事件各一條；刪掉後 `cardcheck run` → 0。場景包損壞的分支沒在板上製造（不想覆蓋 695 MB 的真檔），只有網頁端的文字測試。
-- 順手：卡上的 `.stfolder/`（Syncthing 標記）已刪除。
+## 2026-12-03 Boot-time card content check and LED (owner: do it in the suggested direction)
+- Principle: a problem that blocks use is shown by red blink counts; a content problem that does not affect playback gets no color of its own, and after the card mounts there is only a yellow pulse of about 8 seconds meaning "look at the control page", with the reason listed in text.
+- The red LED gains **5 blinks = card present but unreadable** (`NSN_CARD_BAD`; before, it was the same 2 blinks as "no card", but the handling is different: the former needs formatting). 5 blinks were not tested on the board with an unreadable card (the logic only swapped one branch).
+- `cardcheck.c`: runs in the background on core 0 every time a card is mounted (boot, the 5-second retry mount, after formatting), about 15–30 ms for this card. It creates the missing `_player/`, `config/`, `logs/`, `sleep/` (if they cannot be created = the card may be write-protected); checks `wifi.txt` (reusing `pc_kv` and the length rules of `wifi set`), `radio.txt` (line by line with `pc_radio_parse`, and it must be http(s); more than 40 stations, more than 16383 bytes), the scene pack (`pc_zip_lookup` reads only the zip directory, looking for `default_scenes.json`; having no scene pack is not a problem), and the YM2608 ROM size. The result goes to `events` (`card: …`), `cc` in `st`, and the `cardcheck` command; the control page's header banner, the "Card content check" and "Check again" in "Settings › Memory card", the settings list and the event log all display it in three languages.
+- Board tests: a normal card has 0 problems; with a bad `wifi.txt` (empty ssid, 3-character password), `radio.txt` (one line without `|`, one line `ftp://`) and a 100-byte ROM → 3 problems, `cc:3`, one event each; after deleting them `cardcheck run` → 0. The broken-scene-pack branch was not produced on the board (not wanting to overwrite the real 695 MB file), only the text on the web side was tested.
+- Incidentally: the `.stfolder/` (Syncthing marker) on the card was deleted.
 
-## 2026-12-03 診斷頁「主機狀態」（主人：放在診斷頁）
-- 韌體 `sys`（唯讀，BLE 可用）：一行 JSON，補上 `st` 沒有的：韌體版本、開機時間、上次重新啟動原因（`esp_reset_reason`）、安全模式、內部 RAM 可用／最低／最大區塊、PSRAM、韌體映像與分割區大小（`esp_image_get_metadata`，只讀一次）、NVS 用量、DAC 名稱與取樣率範圍、藍牙模式／耳機位址／編碼／速率、手機、Auracast。板上實測：`imem 165879 imin 100836 ibig 65536`、`app 5116368 / apart 15728640`、`nvs 113/756`、CX31993 `8000–384000 Hz 16 bit`。
-- 控制頁「設定 › 診斷」最上面一張「主機狀態」卡片（`web/src/js/lib/health.js`，純函式、有測試）：只在該頁開著、已連線、頁面可見時每 5 秒以安靜指令查一次；結合 `st` 與記憶卡頁的資料。標色：上次重新啟動是當機／看門狗／電壓不足 → 注意；安全模式 → 異常；耳機模式下沒有任何輸出 → 注意（喇叭模式不提示）；記憶體最低曾低於 32 KB 或最大區塊低於 16 KB → 注意，低於 16 KB → 異常；韌體空間 > 90%、NVS > 85% → 注意；卡片內容問題 → 注意。`?demo&nodac=1&reset=brownout&cc=1` 可預覽有問題的樣子。以無頭 Chrome 截圖檢查過繁中與英文版面。**真手機 Web Bluetooth 上沒看過**。
+## 2026-12-03 Diagnostics page "Host status" (owner: put it on the diagnostics page)
+- Firmware `sys` (read-only, available over BLE): one line of JSON adding what `st` lacks: firmware version, uptime, last restart reason (`esp_reset_reason`), safe mode, internal RAM free / minimum / largest block, PSRAM, firmware image and partition sizes (`esp_image_get_metadata`, read only once), NVS usage, DAC name and sample-rate range, Bluetooth mode / headphone address / codec / rate, phone, Auracast. Tested on the board: `imem 165879 imin 100836 ibig 65536`, `app 5116368 / apart 15728640`, `nvs 113/756`, CX31993 `8000–384000 Hz 16 bit`.
+- The "Host status" card at the top of the control page's "Settings › Diagnostics" (`web/src/js/lib/health.js`, pure functions, with tests): queried with a quiet command every 5 seconds only while that page is open, connected and the page is visible; it combines `st` with the data from the memory card page. Color coding: last restart was a crash / watchdog / brownout → caution; safe mode → fault; no output at all in headphone mode → caution (not flagged in speaker mode); minimum memory ever below 32 KB or largest block below 16 KB → caution, below 16 KB → fault; firmware space > 90%, NVS > 85% → caution; card content problems → caution. `?demo&nodac=1&reset=brownout&cc=1` previews the problem appearance. The Traditional Chinese and English layouts were checked with headless Chrome screenshots. **Not seen on a real phone's Web Bluetooth**.
 
-## 2026-12-03 文件三語化（主人：README 拆檔、英文為主、支援繁中與簡中；發布說明三語；程式碼註解英文）
-- `README.md`（英文）、`README.zh-TW.md`、`README.zh-CN.md` 只放簡介、快速開始、文件目錄與狀態；內容拆到 `docs/{en,zh-TW,zh-CN}/` 的 `setup.md`、`features.md`、`limits.md`、`security.md`、`building.md`，每頁頂端有語言切換。
-  簡中由繁中以 OpenCC（tw2sp）轉換後人工修正用詞（存儲卡、默認、串口、燒錄、構建、許可證、文件…）。順手更正：測過的卡加上 256 GB exFAT、DAC 是選用（可只用藍牙耳機或 Auracast）、移除已刪的場景產生器、場景的已知限制、版本不再寫死。
-- 發布說明（`tools/release.py`）：英文主體，加上繁中與簡中的簡介與燒錄步驟；「What's new · 更新內容」取自 `docs/changes/<版本>.md`（三語寫在同一檔，沒有該檔就省略這節）；第三方清單補上 `espressif/cjson`。
-- 程式碼註解裡的中文詞改成英文（約 40 處，多是 JukeDial 介面名稱）；剩下的中文是資料（音效名稱與說明、雜訊名稱、`TZ()` 字面值、自動產生的 `pc_i18n_data.c`、網頁示範資料），不是註解。
-- 控制頁與燒錄頁原本就是英文／繁中／簡中，`npm run check` 會檢查每個字串三語都有。
+## 2026-12-03 Documentation in three languages (owner: split the README, English first, support Traditional and Simplified Chinese; release notes in three languages; code comments in English)
+- `README.md` (English), `README.zh-TW.md`, `README.zh-CN.md` contain only the introduction, quick start, document index and status; the content is split into `setup.md`, `features.md`, `limits.md`, `security.md`, `building.md` under `docs/{en,zh-TW,zh-CN}/`, with a language switch at the top of each page.
+  Simplified Chinese was converted from Traditional Chinese with OpenCC (tw2sp), then terminology was corrected by hand (存儲卡, 默認, 串口, 燒錄, 構建, 許可證, 文件…). Incidentally corrected: tested cards now include the 256 GB exFAT, the DAC is optional (can use only Bluetooth headphones or Auracast), the deleted scene generator was removed, the known limits of scenes, the version is no longer hard-coded.
+- Release notes (`tools/release.py`): English body, plus Traditional and Simplified Chinese introductions and flashing steps; "What's new · 更新內容" comes from `docs/changes/<version>.md` (the three languages are in the same file; if the file does not exist this section is omitted); the third-party list gained `espressif/cjson`.
+- Chinese words in code comments were changed to English (about 40 places, mostly JukeDial interface names); the Chinese that remains is data (effect names and descriptions, noise names, `TZ()` literals, the auto-generated `pc_i18n_data.c`, web demo data), not comments.
+- The control page and flashing page were already English / Traditional Chinese / Simplified Chinese, and `npm run check` verifies that every string exists in all three languages.
 
-## 2026-12-06 網路電台實測與兩個修正（主人：Wi-Fi 經 UART `wifi set` 存進 NVS，兩個問題都修）
-- 板上實測（DAC 輸出，每台 15–20 秒，都無斷音，CPU 約 10–18%）：SomaFM MP3（http）、AAC（https）、`.pls`；法國 FIP HLS 總清單（AAC 48 kHz）、香港電台 RTHK HLS（32 kHz）、FIP ADTS AAC；Ogg Vorbis 兩台（metacast、dancewave http）；Opus（WALM）。BBC World Service 的舊 HLS 網址伺服器回 410，非盒子問題。
-- 修正一：網址失效時不再無限重試。404／410 → `station not found`，400／401／403／451 → `access denied`；收藏裡每個備用網址都這樣才停，狀態留在 `st` 的 `rstate`（控制頁有三語翻譯）。實測 1.5 秒內停止。連不上、5xx 等照舊重試。
-- 修正二：走 Cloudflare 的 https 電台。兩層：（1）憑證鏈結尾是被 GlobalSign Root CA 交叉簽署的 GTS Root R4，憑證包對不上 → 開 `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY`；（2）該台再從 https 轉址到 http，IDF 的 `esp_http_client_set_redirection` 拒絕降級 → 自己讀 `Location`，用新的 client 開 http 網址（同一個 handle 換協定會連不上）。理由：電台本來就接受使用者直接輸入的 http 網址，跟過去不比直接輸入更危險；log 記 `redirect from https to http`。實測 `https://dancewave.online/dance.ogg` 可播。HLS 清單與分段遇到這種降級仍當失敗。
-- 未測：長時間播放、Wi-Fi 斷線後恢復、播放中切換 Wi-Fi。
+## 2026-12-06 Internet radio tests and two fixes (owner: Wi-Fi saved into NVS through UART `wifi set`, fix both problems)
+- Board tests (DAC output, 15–20 seconds per station, no underruns, CPU about 10–18%): SomaFM MP3 (http), AAC (https), `.pls`; France FIP HLS master playlist (AAC 48 kHz), Radio Television Hong Kong RTHK HLS (32 kHz), FIP ADTS AAC; two Ogg Vorbis stations (metacast, dancewave http); Opus (WALM). BBC World Service's old HLS URL returns 410 from the server, not a problem of the box.
+- Fix one: a dead URL is no longer retried forever. 404 / 410 → `station not found`, 400 / 401 / 403 / 451 → `access denied`; stops only when every fallback URL in the favorite does this, and the state is left in `rstate` of `st` (the control page has three-language translations). Measured stop within 1.5 seconds. Unreachable, 5xx and so on are still retried as before.
+- Fix two: https radio stations behind Cloudflare. Two layers: (1) the certificate chain ends in GTS Root R4 cross-signed by GlobalSign Root CA, which does not match the certificate bundle → turn on `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY`; (2) that station then redirects from https to http, and the IDF's `esp_http_client_set_redirection` refuses a downgrade → read `Location` ourselves and open the http URL with a new client (changing protocol on the same handle fails to connect). Reason: the radio already accepts http URLs typed in directly by the user, so following it is no more dangerous than typing it in directly; the log records `redirect from https to http`. Tested: `https://dancewave.online/dance.ogg` plays. HLS playlists and segments that hit such a downgrade are still treated as failures.
+- Not tested: long playback, recovery after Wi-Fi drops, switching Wi-Fi during playback.
 
-## 2026-12-06 Nano 版場景包 library_nano.muk（主人：全部轉 MP3 44.1 kHz、位元率不變、已符合的不轉第二次、保留全部檔案，其他專案也會用）
-- 原包統計（`library.muk` 695 MB）：761 個音檔，Vorbis 530、MP3 204、FLAC 25、M4A 2，取樣率 8–192 kHz 共 11 種。場景只用到 128 個（Vorbis 48k 68、44.1k 59、FLAC 1）；盒子取前 3 層時 60 個場景混了 44.1k 與 48k，共 84 層被跳過。
-- `tools/make_nano_pack.py`：全部 761 個音檔與 4 個 JSON 都保留；MP3 44.1k 的 73 個原樣複製，其餘 688 個以 LAME CBR 轉一次（位元率取不低於原檔的標準 MP3 位元率，無損來源 320 kbps，單聲道維持單聲道），快取在 `.local/scenes/cache/`。音檔仍以原始 sha256 命名、副檔名改 `.mp3`；`default_scenes.json` 不動；`seed.json` 每筆 `ext` 改 `.mp3`、加 `orig_ext`；`sleepmixer.json` 加 `"variant": "mp3-44100"`。輸出 809 MB（Vorbis 的名目位元率高於實際平均，CBR 後變大約 25%）。電腦上 761 個全數解碼零錯誤，長度變化中位數 0.035 秒。
-- 盒子：`_player/sleep/` 有 `library_nano.muk` 就用它，否則 `library.muk`；卡片自檢與控制頁訊息顯示是哪一個檔。板上 99 個場景逐一載入：全部 44.1 kHz、0 層被跳過（1 層 4 個、2 層 24 個、3 層 71 個，與清單相符）。
-- 板上量測（DAC 輸出）：3 層場景（5–8）CPU 核心 0／1 約 8%／34%，20 秒 0 斷音。迴圈接點：`dbg looplen 2000`（每層每 2 秒一圈，約 30 個接點）＋`dbg oc`：交叉淡化 50 ms 時 0 跳變、0 靜音、maxerr 3.0；硬切（`dbg xfade 0`）maxerr 18.2。人耳聽感未驗。
-- 發現：韌體有一個和記憶體配置有關的開機當機（Core 1「Cache error」，發生在 Core 0 讀 flash 時）。`scene.c` 多一個有初始值的靜態指標（`.data` +4 位元組）就每次開機都當；改成 0 初始化即正常。不是場景程式的錯，原因未查明，任何改動都可能再觸發，列為待查。
+## 2026-12-06 Nano scene pack library_nano.muk (owner: convert everything to MP3 44.1 kHz, same bit rate, do not convert a second time what already conforms, keep all files, other projects will use it too)
+- Statistics of the original pack (`library.muk`, 695 MB): 761 audio files, Vorbis 530, MP3 204, FLAC 25, M4A 2, sample rates 8–192 kHz in 11 kinds. Scenes use only 128 of them (Vorbis 48k 68, 44.1k 59, FLAC 1); when the box takes the first 3 layers, 60 scenes mix 44.1k and 48k, and 84 layers in total are skipped.
+- `tools/make_nano_pack.py`: all 761 audio files and 4 JSON files are kept; the 73 MP3 44.1k files are copied as is, and the other 688 are converted once with LAME CBR (bit rate taken as the standard MP3 bit rate not lower than the original file, 320 kbps for lossless sources, mono stays mono), cached in `.local/scenes/cache/`. Audio files are still named by the original sha256 with the extension changed to `.mp3`; `default_scenes.json` is untouched; each entry of `seed.json` has `ext` changed to `.mp3` and an added `orig_ext`; `sleepmixer.json` gets `"variant": "mp3-44100"`. The output is 809 MB (the nominal Vorbis bit rate is higher than the actual average, so it grows about 25% after CBR). On the computer all 761 decode with zero errors, median length change 0.035 seconds.
+- Box: if `_player/sleep/` has `library_nano.muk` it is used, otherwise `library.muk`; the card self-check and the control page message show which file it is. All 99 scenes loaded one by one on the board: all 44.1 kHz, 0 layers skipped (1 layer: 4, 2 layers: 24, 3 layers: 71, matching the list).
+- Board measurements (DAC output): 3-layer scenes (5–8) CPU core 0 / 1 about 8% / 34%, 0 underruns in 20 seconds. Loop seams: `dbg looplen 2000` (each layer loops every 2 seconds, about 30 seams) + `dbg oc`: with a 50 ms crossfade 0 jumps, 0 silences, maxerr 3.0; hard cut (`dbg xfade 0`) maxerr 18.2. Listening by ear not verified.
+- Finding: the firmware has a boot crash related to memory layout (Core 1 "Cache error", occurring while Core 0 reads flash). Adding one statically initialized pointer in `scene.c` (`.data` +4 bytes) crashes on every boot; changing it to zero initialization makes it normal. It is not a fault of the scene code, the cause is not found, any change may trigger it again, and it is listed as to be investigated.
 
-## 2026-12-06 手機實測的藍牙問題（主人回報：音樂頁最上面的資料夾名稱是 JSON、電台按星號沒反應、按電台名稱一直在連線、資料夾可以連點且路徑一直疊加）
-- 根因（電腦用 bleak 照網頁節奏重現，`st` 等滿 3 秒都沒有回覆）：`bt_ctl.c` 的 `ble_out()` 先把每一行複製到 220 位元組的緩衝區，`st`（約 420 位元組）被截斷，**行尾的 `\n` 一起被截掉**；網頁等不到換行，就把它和下一個指令回覆的第一行黏成一行：`ls` 的第一個項目變成「JSON…_player/」（結尾是 `/`，被當成資料夾）、`radio add: 1` 黏在 JSON 後面認不出來（星號沒反應）、網頁從未收到完整狀態（電台頁一直顯示連線中）。UART 不經過這個緩衝區，所以 UART 測試一直正常。
-- 修正：`ble_out` 直接從原字串分段送出，`\n` 一定是最後一個位元組。指令接收改為最長 400 位元組，並支援分段寫入（prepared write + execute，原本不支援，超過 MTU−3 的指令會失敗）；指令佇列與緩衝區放 PSRAM。實測：`st` 2–47 ms 送達、`ls` 第一行為 `_player/`、`radio add` 回覆正確、約 330 位元組的 `radio add` 經分段寫入成功。
-- 網頁：資料夾清單的每一列以「該清單的資料夾」為基準開啟（原本用點擊當下的 `app.cwd`，清單還沒更新時再點一次就變成 `X/X/X`），只畫最新一次的清單；`ls` 回覆中的 JSON 行不當成項目。
+## 2026-12-06 Bluetooth problems found in phone testing (owner reported: the folder name at the top of the music page is JSON, tapping the star on a radio station does nothing, tapping a radio station name keeps connecting, folders can be tapped repeatedly and the path keeps stacking)
+- Root cause (reproduced on a computer with bleak at the web page's pace, `st` got no reply even after waiting a full 3 seconds): `ble_out()` in `bt_ctl.c` first copied each line into a 220-byte buffer, `st` (about 420 bytes) was truncated, **and the trailing `\n` was cut off with it**; the web page, never seeing a newline, glued it to the first line of the next command's reply: the first item of `ls` became "JSON…_player/" (ending in `/`, treated as a folder), `radio add: 1` glued after the JSON was not recognized (the star did nothing), and the web page never received a complete state (the radio page kept showing connecting). UART does not go through this buffer, so UART tests were always normal.
+- Fix: `ble_out` sends in pieces directly from the original string, and `\n` is always the last byte. Command reception is now up to 400 bytes and supports chunked writes (prepared write + execute, which was not supported before, so a command longer than MTU−3 failed); the command queue and buffers are placed in PSRAM. Measured: `st` delivered in 2–47 ms, the first line of `ls` is `_player/`, the `radio add` reply is correct, a `radio add` of about 330 bytes succeeds through chunked writes.
+- Web page: each row of the folder list opens relative to "the folder of that list" (it used `app.cwd` at the time of the tap, so tapping again before the list had updated turned into `X/X/X`), and only the latest list is drawn; JSON lines in an `ls` reply are not treated as items.
 
-## 2026-12-06 回覆邊界與自動化測試（主人：不用相容舊韌體，要徹底改好，卡上的檔案和網路廣播都要測）
-- 回覆加框：`@<編號> <指令>` → `\x02<編號>`、回覆各行、`\x03<編號> <行數>`（`cmd.c` exec、網頁 `lib/frame.js`、`?demo` 的假盒子同一格式）。網頁改成看到結束行才算收完，不再用 250 ms 安靜判斷；逾時 8 秒（`wifi scan` 10 秒）。
-- `play` 先檢查檔案：不存在回 `ESP_ERR_NOT_FOUND`、沒有解碼器回 `ESP_ERR_NOT_SUPPORTED`，而且不會先停掉正在播的（原本一律 `ESP_OK`，之後在解碼工作裡才失敗）。
-- `tools/boxtest.py`：同一份檢查走 UART 與 BLE 各一次並比對回覆。首次結果 136 項全過：AAC M4A Ogg Opus FLAC WAV AIFF TTA MP3（44.1／48 kHz）、FM（vgm／s98）、OPL、HVL、MOD／XM／S3M／IT、YM、SID、AY、GBS、HES、KSS、NSF、VGZ、SAP 都出聲；`vgm_cases` 的 bad_／refuse_ 都不會當機；99 個場景取首、中、尾；四種噪音；電台 1 號 4 秒內出聲；404 網址 1.3 秒停下。
-- 卡上的 chiplib 全掃：adlib 96 個有 9 個打不開（8 個 A2M v9–11，已知；`jamulations.rad` 原因未查），atari-sap 77 個有 10 個是 TYPE D（已知）。
-- 網頁點擊測試（`web/test-ui/ui.mjs`，無頭 Chrome）：`?demo` 27 項全過；接真盒子（`tools/boxbridge.py`，UART 與 BLE MTU 23）27 項全過。過程中找到並修好：
-  (1) `st` 的 `title` 在電台停掉後一直是電台最後一首歌名，之後播卡上的檔案也顯示它（改為只有來源是電台時才用 ICY 標題）；
-  (2) 網頁把每個 BLE 通知各自解成 UTF-8，中文字被切在兩個通知之間時會變成亂碼（改為整條串流解碼）。
+## 2026-12-06 Reply boundaries and automated tests (owner: no need for compatibility with old firmware, fix it thoroughly, files on the card and network broadcasts must both be tested)
+- Reply framing: `@<id> <command>` → `\x02<id>`, the reply lines, `\x03<id> <line count>` (`cmd.c` exec, the web page's `lib/frame.js`, and the `?demo` fake box use the same format). The web page now considers a reply complete only on seeing the end line, no longer judging by 250 ms of quiet; timeout 8 seconds (`wifi scan` 10 seconds).
+- `play` checks the file first: missing returns `ESP_ERR_NOT_FOUND`, no decoder returns `ESP_ERR_NOT_SUPPORTED`, and the track that is playing is not stopped first (before, it always returned `ESP_OK` and failed later inside the decode task).
+- `tools/boxtest.py`: the same checks go through UART and BLE once each and the replies are compared. First result: all 136 items passed: AAC M4A Ogg Opus FLAC WAV AIFF TTA MP3 (44.1 / 48 kHz), FM (vgm / s98), OPL, HVL, MOD / XM / S3M / IT, YM, SID, AY, GBS, HES, KSS, NSF, VGZ, SAP all produce sound; the bad_ / refuse_ files of `vgm_cases` never crash; 99 scenes taking the first, middle and last; four noises; radio No. 1 produces sound within 4 seconds; a 404 URL stops in 1.3 seconds.
+- Full scan of the chiplib on the card: of 96 adlib files 9 cannot be opened (8 are A2M v9–11, known; the cause of `jamulations.rad` is not investigated), of 77 atari-sap files 10 are TYPE D (known).
+- Web click test (`web/test-ui/ui.mjs`, headless Chrome): `?demo` 27 items all pass; against a real box (`tools/boxbridge.py`, UART and BLE MTU 23) 27 items all pass. Found and fixed along the way:
+  (1) the `title` in `st` stayed as the radio's last song title after the radio stopped, and was then also shown when playing a file from the card (changed so the ICY title is used only when the source is radio);
+  (2) the web page decoded each BLE notification to UTF-8 separately, so a Chinese character split across two notifications became garbled (changed to decoding the whole stream).
 
-## 2026-12-06 USB DAC：MOONDROP DAWN PRO2（async UAC2，主人接上小尾巴後沒有聲音／控制命令逾時）
-- 症狀依序：`dac: null` → 認到但 `playback alt=0 ... 0ch`（改 `cur_neps >= 1`：async DAC 的串流 alt 有 2 個端點，資料 OUT + 回授 IN）→ `EP MPS (776) exceeds supported limit (512)`（預設週期性 FIFO 太小，`nsn_uac_start` 改用 `fifo_settings_custom` nptx 128／ptx 256／rx 130 行）→ 播完第一首後所有 EP0 控制命令都不會完成，只有拔電才恢復。
-- 根因（Fable 看 usb 1.6.0 原始碼找到）：`usb_host_interface_claim()` 只配置管道，**不送 SET_INTERFACE**；我們一直把 ISO 資料送到 DAC 沒啟用的端點，DAC 之後不回應 EP0。修正：claim 後送 `SET_INTERFACE(alt)`，停止時再切回 alt 0。FIFO、停止順序、分線器都不是原因（都試過）。
-- `ctl()` 逾時時不能釋放傳輸（它還排在 EP0 管道裡）；`usb_host_endpoint_flush(dev, 0)` 在這個函式庫會被拒絕。
-- 播放器的 `dac_rate_ok`：DAC 宣告了取樣率範圍就以它為準（不在範圍內的重取樣到範圍內最近的；16 kHz 檔案在這顆上走 48 kHz）。
-- 這顆的端點 MPS 一律 776（照 384 kHz 宣告）；`MPS_MAX` 放寬到 1024，放不放得下由 FIFO 設定決定。
-- 測試：`tools/boxtest.py --uart` 在這顆上 94 項全過；`tools/usbprobe/`：只列出 USB 裝置與描述表的小韌體（燒在 0x10000，燒完要把播放器燒回去）。
-- 待確認：實際有沒有聲音（log 只看得到資料送出去，要耳朵確認）；async 回授端點沒有讀（長時間播放可能漂移）；熱插拔偶有 `panic` 重開原因（其實是整板斷電後的 `pwr_glitch`，未再重現）。
+## 2026-12-06 USB DAC: MOONDROP DAWN PRO2 (async UAC2, the owner plugged it into the dongle and got no sound / control command timeouts)
+- Symptoms in order: `dac: null` → recognized but `playback alt=0 ... 0ch` (changed to `cur_neps >= 1`: the streaming alt of an async DAC has 2 endpoints, data OUT + feedback IN) → `EP MPS (776) exceeds supported limit (512)` (the default periodic FIFO is too small, `nsn_uac_start` now uses the `fifo_settings_custom` lines nptx 128 / ptx 256 / rx 130) → after the first track finished, no EP0 control command would complete, and only a power-cycle recovered it.
+- Root cause (found by Fable reading the usb 1.6.0 source): `usb_host_interface_claim()` only allocates the pipes and **does not send SET_INTERFACE**; we had been sending ISO data to an endpoint the DAC had not enabled, and the DAC later stopped responding on EP0. Fix: send `SET_INTERFACE(alt)` after the claim, and switch back to alt 0 when stopping. The FIFO, the stop order and the hub were not the cause (all tried).
+- When `ctl()` times out, the transfer must not be freed (it is still queued in the EP0 pipe); `usb_host_endpoint_flush(dev, 0)` is rejected in this library.
+- The player's `dac_rate_ok`: when the DAC declares a sample-rate range, that is authoritative (rates outside the range are resampled to the nearest one inside; a 16 kHz file goes at 48 kHz on this one).
+- The endpoint MPS of this one is always 776 (declared for 384 kHz); `MPS_MAX` was relaxed to 1024, and whether it fits is decided by the FIFO configuration.
+- Tests: `tools/boxtest.py --uart` passes all 94 items on this one; `tools/usbprobe/`: a small firmware that only lists USB devices and descriptor tables (flashed at 0x10000, the player must be flashed back afterwards).
+- To confirm: whether there is actually sound (the log only shows that data is sent out, ears are needed to confirm); the async feedback endpoint is not read (may drift during long playback); hot-plugging occasionally gives a `panic` reset reason (actually a `pwr_glitch` after the whole board lost power, not reproduced again).
 
-## 2026-12-06 位元深度：環形緩衝改成靠左對齊 int32（照 JukeDial；主人：整個專案要支援 16／24／32，小尾巴的支援之後由他反向修回 JukeDial）
-- 解碼、音效、取樣率轉換本來就是 float；只有最後一步截成 16 位元。現在 `nsn_f32_to_s24l`（×2^23、四捨五入、夾住、左移 8）進環形緩衝（`RING_BYTES` 192 KB，一個 frame 8 位元組，仍約 0.5 秒）；16 位元來源左移 16，從 16 位元輸出出來原值不變（`tools/hosttest/pcm_test.c` 逐值驗證）。32 位元來源只能保留 24 位元（float 尾數）。
-- USB DAC：`pull32` 直接給 int32；alt 優先順序 立體聲 24 位元（3／4 位元組槽）> 32 位元 > 16 位元 > 其他；16 位元 alt 用 `nsn_s32_to_s16`（低位元非零才加 TPDF 抖動，靜音和 16 位元來源不加）。
-- 藍牙、Auracast、I2S 範本仍收 S16：`pull` 從同一個環取前 16 位元（同一個轉換）。**這三條路徑還沒在板上試過**（沒有耳機）。
-- 板上（DAWN PRO2，`sys` 的 `dac.bits` = 24）：16 位元 MP3、24 位元 FLAC 96 kHz／WAV、32 位元整數與浮點 WAV、192 kHz FLAC 都能播，掉幀 0；`boxtest --uart` 94 項全過。實際位元是否完整到 DAC 只能靠耳朵或擷取。
-- `boxtest.py --setup` 多了 `d24.flac d24.wav d32.wav d32f.wav`。
+## 2026-12-06 Bit depth: the ring buffer becomes left-aligned int32 (like JukeDial; owner: the whole project must support 16 / 24 / 32, and he will later port the dongle DAC support back into JukeDial)
+- Decoding, effects and sample-rate conversion were already float; only the last step truncated to 16 bits. Now `nsn_f32_to_s24l` (×2^23, rounded, clamped, shifted left 8) goes into the ring buffer (`RING_BYTES` 192 KB, 8 bytes per frame, still about 0.5 seconds); a 16-bit source is shifted left 16 and comes out unchanged from 16-bit output (verified value by value in `tools/hosttest/pcm_test.c`). A 32-bit source can keep only 24 bits (the float mantissa).
+- USB DAC: `pull32` gives int32 directly; alt priority is stereo 24-bit (3 / 4-byte slot) > 32-bit > 16-bit > others; the 16-bit alt uses `nsn_s32_to_s16` (TPDF dither is added only when the low bits are non-zero; silence and 16-bit sources get none).
+- Bluetooth, Auracast and the I2S template still take S16: `pull` takes the top 16 bits from the same ring (the same conversion). **These three paths have not been tried on the board yet** (no headphones).
+- On the board (DAWN PRO2, `dac.bits` = 24 in `sys`): 16-bit MP3, 24-bit FLAC 96 kHz / WAV, 32-bit integer and float WAV, and 192 kHz FLAC all play, 0 dropped frames; `boxtest --uart` passes all 94 items. Whether the bits arrive intact at the DAC can only be checked by ear or by capture.
+- `boxtest.py --setup` gained `d24.flac d24.wav d32.wav d32f.wav`.
 
-## 2026-12-06 第二顆小尾巴：CX31993+97220 hifi audio（06cb:1594，UAC2，單端點，非 async）
-- `usbprobe` 式列表（player 開機 log）：alt 16 位元 mps 192／24 位元 mps 288／32 位元 mps 384；取樣率離散 8／16／32／44.1／48／96／192／384 kHz（沒有 88.2、176.4）。自動選 24 位元 alt。
-- 實測（`dac.bits` = 24，掉幀 0）：44.1／48／16 kHz 原樣；96 kHz 24 位元 FLAC、192 kHz 原樣；88.2 kHz → 44.1、176.4 kHz → 44.1（整數倍減半，小尾巴沒宣告這兩個）。sync／adaptive 與 async 兩種都已驗證能播。
-- 未解：352.8／384 kHz 的 FLAC（ffmpeg 預設 32768 取樣一個 frame；192 kHz 是 16384）有時在串流開始 1–2 ms 後就被播放器停掉，沒有錯誤訊息；DAWN 上 352.8 kHz 必現、384 kHz 偶發，這顆 384 kHz 必現。懷疑是 FLAC 後端對大 frame 的處理（`pc_backend_flac.c`），還沒查。
+## 2026-12-06 Second dongle DAC: CX31993+97220 hifi audio (06cb:1594, UAC2, single endpoint, not async)
+- `usbprobe`-style listing (the player's boot log): alt 16-bit mps 192 / 24-bit mps 288 / 32-bit mps 384; discrete sample rates 8 / 16 / 32 / 44.1 / 48 / 96 / 192 / 384 kHz (no 88.2, 176.4). The 24-bit alt is selected automatically.
+- Measured (`dac.bits` = 24, 0 dropped frames): 44.1 / 48 / 16 kHz as is; 96 kHz 24-bit FLAC and 192 kHz as is; 88.2 kHz → 44.1, 176.4 kHz → 44.1 (integer halving, the dongle does not declare these two). Both sync / adaptive and async have been verified to play.
+- Unresolved: 352.8 / 384 kHz FLAC (ffmpeg defaults to 32768 samples per frame; 192 kHz is 16384) is sometimes stopped by the player 1–2 ms after the stream starts, with no error message; on the DAWN 352.8 kHz always reproduces and 384 kHz occasionally, on this one 384 kHz always reproduces. Suspected to be the FLAC backend's handling of large frames (`pc_backend_flac.c`), not yet investigated.
