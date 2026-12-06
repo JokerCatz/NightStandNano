@@ -248,3 +248,4 @@ div.warnbox{border-radius:10px;padding:.5rem .7rem}
 .evlist li:first-child{border-top:0}
 .evlist time{color:var(--mut);font-variant-numeric:tabular-nums;margin-right:.6rem}
 .ctl[hidden],#otaAsk[hidden],#otaProg[hidden]{display:none}
+.ent.caution{box-shadow:inset 3px 0 0 var(--amb)}.ent.caution .ent-ic{color:var(--amb)}.ent.caution .ent-t b{color:var(--amb)}

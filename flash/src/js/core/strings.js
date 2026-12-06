@@ -53,9 +53,9 @@ export const STRINGS = {
 
   // ---- flash tab ----
   "fl.intro": {
-    en: "Download the release file(s) from the Releases page, pick them here, then connect and write. An update keeps your settings (Wi-Fi, Bluetooth pairings, volume, pins) unless you tick the erase box. You only need this page (and the cable) for the first flash: after that the box updates itself from the control page (Settings, then Firmware update).",
-    "zh-TW": "到 Releases 頁面下載發佈檔，在這裡選取，再連線並寫入。更新會保留你的設定（Wi-Fi、藍牙配對、音量、腳位），除非你勾選清除設定。只有第一次需要這個頁面和傳輸線：之後可以在控制頁（設定，再選韌體更新）讓機器自己更新。",
-    "zh-CN": "到 Releases 页面下载发布文件，在这里选择，再连接并写入。更新会保留你的设置（Wi-Fi、蓝牙配对、音量、引脚），除非你勾选清除设置。只有第一次需要这个页面和数据线：之后可以在控制页（设置，再选固件更新）让机器自己更新。",
+    en: "Download the release file(s) from the Releases page, pick them here, then connect and write. An update keeps your settings (Wi-Fi, Bluetooth pairings, volume, pins) unless you pick Full flash. You only need this page (and the cable) for the first flash: after that the box updates itself from the control page (Settings, then Firmware update).",
+    "zh-TW": "到 Releases 頁面下載發佈檔，在這裡選取，再連線並寫入。更新會保留你的設定（Wi-Fi、藍牙配對、音量、腳位），除非你選「全刷」。只有第一次需要這個頁面和傳輸線：之後可以在控制頁（設定，再選韌體更新）讓機器自己更新。",
+    "zh-CN": "到 Releases 页面下载发布文件，在这里选择，再连接并写入。更新会保留你的设置（Wi-Fi、蓝牙配对、音量、引脚），除非你选“全刷”。只有第一次需要这个页面和数据线：之后可以在控制页（设置，再选固件更新）让机器自己更新。",
   },
   "fl.files.title": { en: "Which files?", "zh-TW": "要選哪些檔案？", "zh-CN": "要选哪些文件？" },
   "fl.files.body": {
@@ -80,6 +80,9 @@ export const STRINGS = {
   "fl.flashparams.diff": { en: "This board is flashed with dio, 80 MHz and 16 MB. A different header may not boot: use the files from the Releases page.", "zh-TW": "這塊板子的設定是 dio、80 MHz、16 MB。標頭不同可能無法開機：請用 Releases 頁面的檔案。", "zh-CN": "这块板子的设置是 dio、80 MHz、16 MB。头部不同可能无法启动：请用 Releases 页面的文件。" },
   "fl.project.diff": { en: "The image is called “{name}”, not nightstand_nano: it may be another firmware.", "zh-TW": "這個映像叫「{name}」，不是 nightstand_nano：可能是別的韌體。", "zh-CN": "这个映像叫“{name}”，不是 nightstand_nano：可能是别的固件。" },
   "fl.ok": { en: "The files look right.", "zh-TW": "檔案看起來正確。", "zh-CN": "文件看起来正确。" },
+  "fl.mode.title": { en: "What to do", "zh-TW": "要做什麼", "zh-CN": "要做什么" },
+  "fl.mode.update": { en: "Update: write the firmware and keep the settings (Wi-Fi, pairings, volume, pins)", "zh-TW": "更新：寫入韌體，保留設定（Wi-Fi、配對、音量、腳位）", "zh-CN": "更新：写入固件，保留设置（Wi-Fi、配对、音量、引脚）" },
+  "fl.mode.full": { en: "Full flash: write the firmware and erase the settings; the box starts like a new one", "zh-TW": "全刷：寫入韌體並清除設定，機器會像全新的一樣開機", "zh-CN": "全刷：写入固件并清除设置，机器会像全新的一样启动" },
   "fl.erase.label": { en: "Also erase the settings (NVS)", "zh-TW": "同時清除設定（NVS）", "zh-CN": "同时清除设置（NVS）" },
   "fl.erase.warn": {
     en: "Erases the settings area ({off}, {size}). Wi-Fi settings, Bluetooth pairings, the volume and the hardware pin settings are lost and the box starts like a new one. Leave this off for an ordinary update.",

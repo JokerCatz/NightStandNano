@@ -70,7 +70,11 @@
     </div>
     <div id="fl-info" aria-live="polite"></div>
     <div id="fl-opts" hidden>
-      <label class="check"><input type="checkbox" id="fl-erase"> <span data-i18n="fl.erase.label">erase</span></label>
+      <fieldset class="modes" id="fl-modes"><legend class="small" data-i18n="fl.mode.title">模式</legend>
+        <label class="check"><input type="radio" name="fl-mode" id="fl-mode-update" checked> <span data-i18n="fl.mode.update">更新</span></label>
+        <label class="check"><input type="radio" name="fl-mode" id="fl-mode-full"> <span class="warn" data-i18n="fl.mode.full">全刷</span></label>
+      </fieldset>
+      <input type="checkbox" id="fl-erase" hidden>
       <p class="warn small" id="fl-erase-warn" hidden></p>
       <div id="fl-plan" class="plan small"></div>
     </div>

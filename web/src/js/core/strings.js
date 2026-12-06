@@ -784,6 +784,7 @@ export const STRINGS = {
   "hw.pending": { en: "Hardware settings are waiting to be applied; they take effect after a restart.", "zh-TW": "有尚未套用的硬體設定，重新啟動後生效。", "zh-CN": "有尚未应用的硬件设置，重启后生效。" },
   "hw.flasher": { en: "These pins can only be changed in the flasher page over USB; over Bluetooth they are read-only.", "zh-TW": "這些接腳要在燒錄頁透過 USB 才能修改；藍牙連線下只能查看。", "zh-CN": "这些引脚需要在烧录页通过 USB 修改；蓝牙连接下只能查看。" },
   "hw.none": { en: "This firmware reports no hardware information.", "zh-TW": "這個韌體沒有提供硬體資訊。", "zh-CN": "这个固件没有提供硬件信息。" },
+  "set.group.fw": { en: "Firmware", "zh-TW": "韌體", "zh-CN": "固件" },
   "set.group.about": { en: "About", "zh-TW": "關於", "zh-CN": "关于" },
   "about.flash": { en: "Flash & hardware settings", "zh-TW": "燒錄與硬體設定", "zh-CN": "烧录与硬件设置" },
   "about.flash.d": { en: "Install or reflash the firmware over USB, set pins", "zh-TW": "用 USB 安裝或重刷韌體、設定接腳", "zh-CN": "用 USB 安装或重刷固件、设置引脚" },

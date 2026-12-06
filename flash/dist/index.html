@@ -17,7 +17,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>NightStand Nano – 燒錄與硬體設定</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="app.css?v=b0fbb125">
+<link rel="stylesheet" href="app.css?v=e1aceeea">
 </head>
 <body>
 <header class="top">
@@ -61,7 +61,7 @@
 
   <!-- ===== flash ===== -->
   <section class="card" id="tab-flash" role="tabpanel" aria-labelledby="tab-btn-flash">
-    <p data-i18n="fl.intro">到 Releases 頁面下載發佈檔，在這裡選取，再連線並寫入。更新會保留你的設定（Wi-Fi、藍牙配對、音量、腳位），除非你勾選清除設定。只有第一次需要這個頁面和傳輸線：之後可以在控制頁（設定，再選韌體更新）讓機器自己更新。</p>
+    <p data-i18n="fl.intro">到 Releases 頁面下載發佈檔，在這裡選取，再連線並寫入。更新會保留你的設定（Wi-Fi、藍牙配對、音量、腳位），除非你選「全刷」。只有第一次需要這個頁面和傳輸線：之後可以在控制頁（設定，再選韌體更新）讓機器自己更新。</p>
     <details class="help"><summary data-i18n="fl.files.title">要選哪些檔案？</summary><p class="mut" data-i18n="fl.files.body">選一個合併映像 NightStandNano-&lt;版本&gt;-full.bin，或三個檔案：NightStandNano-&lt;版本&gt;-bootloader.bin、NightStandNano-&lt;版本&gt;-partition-table.bin、NightStandNano-&lt;版本&gt;-app.bin（建置原名 bootloader.bin、partition-table.bin、nightstand_nano.bin 也可以）。頁面檢查的是內容，不是檔名。</p></details>
     <div class="drop" id="fl-drop">
       <button class="primary" id="fl-pick" data-i18n="fl.pick">選擇韌體檔…</button>
@@ -70,7 +70,11 @@
     </div>
     <div id="fl-info" aria-live="polite"></div>
     <div id="fl-opts" hidden>
-      <label class="check"><input type="checkbox" id="fl-erase"> <span data-i18n="fl.erase.label">同時清除設定（NVS）</span></label>
+      <fieldset class="modes" id="fl-modes"><legend class="small" data-i18n="fl.mode.title">要做什麼</legend>
+        <label class="check"><input type="radio" name="fl-mode" id="fl-mode-update" checked> <span data-i18n="fl.mode.update">更新：寫入韌體，保留設定（Wi-Fi、配對、音量、腳位）</span></label>
+        <label class="check"><input type="radio" name="fl-mode" id="fl-mode-full"> <span class="warn" data-i18n="fl.mode.full">全刷：寫入韌體並清除設定，機器會像全新的一樣開機</span></label>
+      </fieldset>
+      <input type="checkbox" id="fl-erase" hidden>
       <p class="warn small" id="fl-erase-warn" hidden></p>
       <div id="fl-plan" class="plan small"></div>
     </div>
@@ -201,6 +205,6 @@
 <footer class="wrap foot mut small">
   <span id="build-stamp"></span> · <span data-i18n="foot.legal">頁面：LGPL-2.1-or-later。燒錄使用 esptool-js（Apache-2.0）。</span>
 </footer>
-<script src="app.js?v=b0fbb125"></script>
+<script src="app.js?v=e1aceeea"></script>
 </body>
 </html>

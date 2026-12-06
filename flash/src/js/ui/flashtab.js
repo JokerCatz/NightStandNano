@@ -75,7 +75,7 @@ export function initFlashTab({ conn, esp, t, lang }) {
     show($("#fl-check"), phase === "idle" || phase === "checking" || phase === "done"); $("#fl-check").disabled = !ok || busy;
     show($("#fl-write"), phase === "ready" || phase === "confirm"); $("#fl-write").disabled = phase !== "ready";
     show($("#fl-cancel"), phase === "ready" || phase === "confirm" || phase === "blocked");
-    $("#fl-erase").disabled = busy || phase === "confirm"; $("#fl-baud").disabled = busy || phase === "ready" || phase === "confirm" || phase === "blocked";
+    $("#fl-erase").disabled = busy || phase === "confirm"; $("#fl-mode-update").disabled = $("#fl-mode-full").disabled = busy || phase === "confirm"; $("#fl-baud").disabled = busy || phase === "ready" || phase === "confirm" || phase === "blocked";
     show($("#fl-speed-note"), !!speedNote); $("#fl-speed-note").textContent = speedNote ? t("fl.speed.fb." + speedNote.stage, { from: speedNote.from, to: speedNote.to }) : "";
     show($("#fl-confirm"), phase === "confirm");
     show($("#fl-found"), !!found && (phase === "ready" || phase === "confirm" || phase === "blocked"));
@@ -168,6 +168,8 @@ export function initFlashTab({ conn, esp, t, lang }) {
   $("#fl-cancel").addEventListener("click", cancel);
   $("#fl-confirm-yes").addEventListener("click", write);
   $("#fl-confirm-no").addEventListener("click", () => { phase = "ready"; render(); });
+  const mode = () => { $("#fl-erase").checked = $("#fl-mode-full").checked; render(); };   // "full flash" = the existing erase-settings path
+  $("#fl-mode-update").addEventListener("change", mode); $("#fl-mode-full").addEventListener("change", mode);
   $("#fl-erase").addEventListener("change", render);
   conn.on("state", (s) => { if (s === "console" && phase === "done") lostPort = false; render(); });
   lang.onChange(render);
