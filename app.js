@@ -7991,7 +7991,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "f4361a9b" : "dev";
+      BUILD = true ? "24bc688d" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
@@ -10440,6 +10440,12 @@
     if (!h || segs.length !== SEGS || segs.some((s) => !s)) return null;
     return { ...h, segs, ex };
   }
+  function normTime(s) {
+    const m = /^\s*(\d{1,2})(?::?(\d{1,2}))?\s*$/.exec(String(s)) || /^\s*(\d{2})(\d{2})\s*$/.exec(String(s));
+    if (!m) return "";
+    const h = +m[1], mi = m[2] === void 0 ? 0 : +m[2];
+    return h > 23 || mi > 59 ? "" : String(h).padStart(2, "0") + ":" + String(mi).padStart(2, "0");
+  }
   var hm = (s) => {
     const m = /^(\d\d):(\d\d)$/.exec(s);
     return m ? +m[1] * 60 + +m[2] : -1;
@@ -10514,6 +10520,19 @@
     for (const s of scenes) sel.append(el4("option", { value: "scene:" + s.n }, sceneName2(s)));
     sel.value = [...sel.options].some((o) => o.value === value2) ? value2 : "last";
   }
+  function t24(cls, fn) {
+    const e = el4("input", { type: "text", className: cls, placeholder: "HH:MM", maxLength: 5, size: 5, inputMode: "numeric", value: "00:00" });
+    e.dataset.last = e.value;
+    e.addEventListener("change", () => {
+      const v = normTime(e.value);
+      e.value = v || e.dataset.last;
+      if (v) {
+        e.dataset.last = v;
+        fn();
+      }
+    });
+    return e;
+  }
   var cards = [];
   function build2() {
     const box = $("schSegs");
@@ -10526,8 +10545,8 @@
         c.days[k2].setAttribute("aria-pressed", c.days[k2].getAttribute("aria-pressed") === "true" ? "false" : "true");
         changed(c);
       } } }, t2("sch.dd." + d4)));
-      c.start = el4("input", { type: "time", className: "tStart", on: { change: () => changed(c) } });
-      c.end = el4("input", { type: "time", className: "tEnd", on: { change: () => changed(c) } });
+      c.start = t24("tStart", () => changed(c));
+      c.end = t24("tEnd", () => changed(c));
       c.src = el4("select", { className: "viz-select", on: { change: () => changed(c) } });
       c.keep = el4("input", { type: "checkbox", id: "schKeep" + i, on: { change: () => changed(c) } });
       c.vol = el4("input", { type: "range", min: 0, max: 100, step: 1, className: "ctl", on: { input: () => {
@@ -10590,8 +10609,8 @@
     if (edited.has(c.i)) return;
     c.on.checked = s.on;
     s.days.forEach((d4, k2) => c.days[k2].setAttribute("aria-pressed", d4 ? "true" : "false"));
-    c.start.value = s.start;
-    c.end.value = s.end;
+    c.start.value = c.start.dataset.last = s.start;
+    c.end.value = c.end.dataset.last = s.end;
     srcSelect(c.src, s.src);
     c.keep.checked = s.vol < 0;
     c.vol.value = s.vol < 0 ? 40 : s.vol;
@@ -10676,8 +10695,8 @@
       if (ok) {
         $("schD1").value = "";
         $("schD2").value = "";
-        $("schT1").value = "00:00";
-        $("schT2").value = "23:59";
+        $("schT1").value = $("schT1").dataset.last = "00:00";
+        $("schT2").value = $("schT2").dataset.last = "23:59";
       }
       poll2();
     };
@@ -10686,6 +10705,15 @@
       $("schExMsg").textContent = r.some((l) => /^sched: ok/.test(l)) ? "" : t2("sch.ex.refused");
       poll2();
     };
+    for (const id of ["schT1", "schT2"]) {
+      const e = $(id);
+      e.dataset.last = e.value;
+      e.addEventListener("change", () => {
+        const v = normTime(e.value);
+        e.value = v || e.dataset.last;
+        if (v) e.dataset.last = v;
+      });
+    }
     on("route", async (key) => {
       if (key === "settings/schedule") {
         edited.clear();

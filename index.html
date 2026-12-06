@@ -44,8 +44,8 @@
 <meta name="color-scheme" content="light dark">
 <title>NightStand Nano – 控制頁</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%2711%27 fill=%27%230b6fd1%27/%3E%3Cpath d=%27M10 7.5l6 4.5-6 4.5z%27 fill=%27white%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="app.css?v=f4361a9b">
-<script src="app.js?v=f4361a9b" defer></script>
+<link rel="stylesheet" href="app.css?v=24bc688d">
+<script src="app.js?v=24bc688d" defer></script>
 </head>
 <body data-route="now">
 <div class="app">
@@ -336,8 +336,8 @@
     <p class="mut" data-i18n="sch.ex.about">這些範圍內不會播放。時間預設從 00:00 到 23:59，也就是整天。</p>
     <ul class="list" id="schEx"></ul>
     <div class="schex">
-      <label><span data-i18n="sch.ex.from">從</span> <input type="date" id="schD1"> <input type="time" id="schT1" value="00:00"></label>
-      <label><span data-i18n="sch.ex.to">到</span> <input type="date" id="schD2"> <input type="time" id="schT2" value="23:59"></label>
+      <label><span data-i18n="sch.ex.from">從</span> <input type="date" id="schD1"> <input type="text" id="schT1" value="00:00" size="5" maxlength="5" inputmode="numeric" placeholder="HH:MM"></label>
+      <label><span data-i18n="sch.ex.to">到</span> <input type="date" id="schD2"> <input type="text" id="schT2" value="23:59" size="5" maxlength="5" inputmode="numeric" placeholder="HH:MM"></label>
     </div>
     <div class="row"><button class="ctl" type="button" id="schExAdd" data-i18n="sch.ex.add">加入排除</button><button class="ctl" type="button" id="schSkip" data-i18n="sch.skip">跳過今天</button></div>
     <div class="mut" id="schExMsg" role="status"></div>
