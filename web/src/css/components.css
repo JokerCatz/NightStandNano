@@ -247,3 +247,4 @@ div.warnbox{border-radius:10px;padding:.5rem .7rem}
 .evlist li{padding:.25rem 0;border-top:1px solid var(--line);font-size:.9rem;overflow-wrap:anywhere}
 .evlist li:first-child{border-top:0}
 .evlist time{color:var(--mut);font-variant-numeric:tabular-nums;margin-right:.6rem}
+.ctl[hidden],#otaAsk[hidden],#otaProg[hidden]{display:none}

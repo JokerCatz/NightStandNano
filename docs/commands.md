@@ -61,6 +61,7 @@ BLE 沒有加密，範圍內的任何人都能連線與控制播放，這是設�
 | `radio add <名稱>\|<網址>`、`radio del <N>` | 改收藏。**這是 BLE 唯一能改卡上檔案的路徑**：固定檔案 `radio.txt`、只收 http(s) 網址、長度與數量有限 |
 | `noise [顏色]` | 白噪音：white pink brown blue violet grey green velvet |
 | `sys` | 主機狀態，一行 JSON（唯讀，BLE 可用；控制頁「診斷」頁開著時每 5 秒查一次）：`ver` `up`（秒）`reset`（上次重新啟動原因：poweron sw panic int_wdt task_wdt wdt brownout …）`safe`、`imem` `imin` `ibig`（內部 RAM 可用／開機後最低／最大區塊）、`pfree` `ptot`（PSRAM）、`app` `apart`（韌體映像／分割區位元組）、`nvs:[已用,總數]`、`dac`（`{name,vid,pid,rmin,rmax,bits,ch}` 或 null）、`btmode`、`bt`（`{addr,codec,rate,stream}` 或 null）、`phone`、`cast` |
+| `ota` | 韌體更新（網頁：設定 > 韌體更新）。`ota` → `ota slot=<ota_0\|ota_1> state=<valid\|pending\|new\|invalid\|aborted\|undefined> other=<另一槽> other_ver=<版本或_> latest=<最新版或_> avail=<0\|1> job=<idle\|check\|download\|write\|verify\|reboot\|done\|fail> done= total= pct= kbps= err=<原因或_>`；`ota check`（問 GitHub 最新發行版本，不改任何東西）、`ota get yes [force]`（下載、核對 SHA-256、寫入另一個分區、重新啟動；同版本永遠不刷，`force` 只允許降版）、`ota card yes [檔名] [force]`（從 `/sdcard/_player/update/` 更新，要有 `SHA256SUMS`）、`ota cancel`。沒有 `yes` 不會開始。新映像開機後 30 秒內沒有被標記為正常就會退回舊版。 |
 | `cardcheck`、`cardcheck run` | 卡片內容檢查（每次掛卡後自動在背景跑）：`cardcheck state running\|done\|none problems=N`，接著每個問題一行 `cardcheck problem <種類> <說明>`（種類：dir wifi radio scenes rom）；`run` 再檢查一次。唯讀，BLE 可用。`st` 的 `cc` = 問題數（-1 = 還沒檢查） |
 | `scene`、`scene <N>` | 列出／播放場景（最多 3 層環境音循環混音），來自卡上 `/sdcard/_player/sleep/` 的場景包（有 `library_nano.muk` 就用它，否則 `library.muk`）；列出時每行 `N 英文名\|繁中名`（沒有中文名時只有英文） |
 

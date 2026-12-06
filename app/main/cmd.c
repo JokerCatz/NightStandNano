@@ -42,6 +42,7 @@
 #include "sink.h"
 #include "esp_app_desc.h"
 #include "esp_ota_ops.h"
+#include "ota.h"
 #include "esp_image_format.h"
 #include "esp_system.h"
 #include "nvs.h"
@@ -869,7 +870,7 @@ static void h_cardtest(o_t *o, char *args)
 /* sys: the box's health in one JSON line, for the diagnostics page (read only; what `st` does not carry). Fields:
  *   ver up(s) reset(poweron|sw|panic|int_wdt|task_wdt|wdt|brownout|deepsleep|ext|sdio|usb|jtag|efuse|pwr_glitch|cpu_lockup|unknown) safe(0|1)
  *   imem imin ibig (internal RAM free / lowest since boot / largest block)  pfree ptot (PSRAM free / total)
- *   app apart (bytes of the running app image / its partition)  nvs:[used,total] (entries)
+ *   app apart (bytes of the running app image / its partition)  slot (ota_0|ota_1) ota (valid|pending|new|invalid|aborted|undefined)  nvs:[used,total] (entries)
  *   dac:{name,vid,pid,rmin,rmax,bits,ch} or null   btmode(headphones|speaker)  bt:{addr,codec,rate,stream} or null  phone(0|1)  cast(0|1) */
 static const char *reset_word(esp_reset_reason_t r)
 {
@@ -881,6 +882,42 @@ static const char *reset_word(esp_reset_reason_t r)
     case ESP_RST_EFUSE: return "efuse";       case ESP_RST_PWR_GLITCH: return "pwr_glitch"; case ESP_RST_CPU_LOCKUP: return "cpu_lockup";
     default: return "unknown";
     }
+}
+/* ota: the update state and the job (ota.h)
+ *   ota                       "ota slot=<running slot> state=<valid|pending|..> other=<slot> other_ver=<version or empty> job=<..> done= total= pct= kbps= err="
+ *   ota card yes [file] [force]   update from /sdcard/_player/update (the `yes` is the page's confirm: a stray line cannot start it)
+ *   ota check                 ask the latest GitHub release which version it is (changes nothing)  ->  latest=<ver> avail=<0|1>
+ *   ota get yes [force]       download it, check the hash, write it, restart (force: an older version too; the same version never)
+ *   ota cancel                stop a running write (nothing is switched before the hash matched) */
+static void h_ota(o_t *o, char *args)
+{
+    char *tok[4] = { 0 }; int nt = 0;
+    for (char *p = args ? strtok(args, " ") : NULL; p && nt < 4; p = strtok(NULL, " ")) tok[nt++] = p;
+    if (nt && !strcmp(tok[0], "cancel")) { nsn_ota_cancel(); say(o, "ota: cancel asked"); return; }
+    if (nt && !strcmp(tok[0], "card")) {
+        if (nt < 2 || strcmp(tok[1], "yes")) { say(o, "ota: needs `ota card yes [file] [force]`"); return; }
+        bool force = false; const char *file = "";
+        for (int i = 2; i < nt; i++) { if (!strcmp(tok[i], "force")) force = true; else file = tok[i]; }
+        esp_err_t e = nsn_ota_card(file, force);
+        say(o, e == ESP_OK ? "ota: started" : e == ESP_ERR_INVALID_STATE ? "ota: busy" : "ota: no memory");
+        return;
+    }
+    if (nt && !strcmp(tok[0], "check")) {
+        esp_err_t e = nsn_ota_net(false, false);
+        say(o, e == ESP_OK ? "ota: started" : e == ESP_ERR_INVALID_STATE ? "ota: busy" : "ota: no memory");
+        return;
+    }
+    if (nt && !strcmp(tok[0], "get")) {
+        if (nt < 2 || strcmp(tok[1], "yes")) { say(o, "ota: needs `ota get yes [force]`"); return; }
+        esp_err_t e = nsn_ota_net(true, nt > 2 && !strcmp(tok[2], "force"));
+        say(o, e == ESP_OK ? "ota: started" : e == ESP_ERR_INVALID_STATE ? "ota: busy" : "ota: no memory");
+        return;
+    }
+    char other[16], ov[40], job[160], lat[64];
+    nsn_ota_other(other, sizeof other, ov, sizeof ov);
+    nsn_ota_job(job, sizeof job);
+    nsn_ota_latest(lat, sizeof lat);
+    say(o, "ota slot=%s state=%s other=%s other_ver=%s %s %s", nsn_ota_slot(), nsn_ota_state(), other, ov[0] ? ov : "_", lat, job);
 }
 static void h_sys(o_t *o, char *args)
 {
@@ -911,12 +948,12 @@ static void h_sys(o_t *o, char *args)
     }
     char ver[40]; json_esc(ver, sizeof ver, esp_app_get_description()->version);
     say(o, "{\"sys\":1,\"ver\":\"%s\",\"up\":%lld,\"reset\":\"%s\",\"safe\":%d,\"imem\":%u,\"imin\":%u,\"ibig\":%u,\"pfree\":%u,\"ptot\":%u,"
-           "\"app\":%lu,\"apart\":%lu,\"nvs\":[%u,%u],\"dac\":%s,\"btmode\":\"%s\",\"bt\":%s,\"phone\":%d,\"cast\":%d}",
+           "\"app\":%lu,\"apart\":%lu,\"slot\":\"%s\",\"ota\":\"%s\",\"nvs\":[%u,%u],\"dac\":%s,\"btmode\":\"%s\",\"bt\":%s,\"phone\":%d,\"cast\":%d}",
         ver, (long long)(esp_timer_get_time() / 1000000), reset_word(esp_reset_reason()), nsn_crash_safe_mode() ? 1 : 0,
         (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
         (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
         (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM), (unsigned)heap_caps_get_total_size(MALLOC_CAP_SPIRAM),
-        (unsigned long)app_len, (unsigned long)app_part, (unsigned)ns.used_entries, (unsigned)ns.total_entries,
+        (unsigned long)app_len, (unsigned long)app_part, nsn_ota_slot(), nsn_ota_state(), (unsigned)ns.used_entries, (unsigned)ns.total_entries,
         dac, nsn_bt_mode() == NSN_BT_HEADPHONES ? "headphones" : "speaker", bt, nsn_bt_in_connected() ? 1 : 0, nsn_cast_on() ? 1 : 0);
 }
 
@@ -1041,6 +1078,7 @@ static const cmd_t k_cmds[] = {
     { "sdpins",  h_sdpins,  false },     /* read: everyone; setters checked inside the handler */
     { "hw",      h_hw,      false },     /* the same */
     { "ver",     h_ver,     false },
+    { "ota",     h_ota,     false },
 };
 
 /* Framed commands (the control page, tools/boxtest.py): "@<id> <command>" is answered as

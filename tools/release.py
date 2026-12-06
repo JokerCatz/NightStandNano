@@ -24,7 +24,7 @@ REPO_URL = "https://github.com/JokerCatz/NightStandNano"
 # (role, name suffix, file inside the build directory, flash offset): flash/README.md, "Release files"
 PARTS = [("bootloader", "bootloader.bin", "bootloader/bootloader.bin", 0x2000),
          ("partition-table", "partition-table.bin", "partition_table/partition-table.bin", 0x8000),
-         ("app", "app.bin", "nightstand_nano.bin", 0x10000)]
+         ("app", "app.bin", "nightstand_nano.bin", 0x20000)]
 
 
 def run(cmd, cwd=ROOT, env=None, shell=False, capture=False):
@@ -72,18 +72,18 @@ def verify_images(full, parts, ver):
     app_end = max(o + len(open(f, "rb").read()) for o, f in parts)
     if len(m) != app_end: err.append(f"merged size {len(m)} != end of app {app_end}")
     if m[:0x2000] != b"\xff" * 0x2000: err.append("0x0..0x2000 is not all 0xFF")
-    for name, off in (("bootloader", 0x2000), ("app", 0x10000)):
+    for name, off in (("bootloader", 0x2000), ("app", 0x20000)):
         if m[off] != 0xE9: err.append(f"no image magic 0xE9 at {off:#x} ({name})")
         if int.from_bytes(m[off + 12:off + 14], "little") != 32: err.append(f"{name}: chip id is not 32 (ESP32-S31)")
     if m[0x8000:0x8002] != b"\xaa\x50": err.append("no partition table (AA 50) at 0x8000")
-    if m[0x10000 + 0x20:0x10000 + 0x24] != bytes.fromhex("3254cdab"): err.append("no esp_app_desc magic at app+0x20")
+    if m[0x20000 + 0x20:0x20000 + 0x24] != bytes.fromhex("3254cdab"): err.append("no esp_app_desc magic at app+0x20")
     prev_end = 0x2000
     for off, f in sorted(parts):
         b = open(f, "rb").read()
         if m[off:off + len(b)] != b: err.append(f"{os.path.basename(f)} differs from merged[{off:#x}:+{len(b):#x}]")
         if m[prev_end:off] != b"\xff" * (off - prev_end): err.append(f"gap {prev_end:#x}..{off:#x} is not 0xFF")
         prev_end = off + len(b)
-    ver_in_app = m[0x10000 + 0x30:0x10000 + 0x50].split(b"\0")[0].decode()
+    ver_in_app = m[0x20000 + 0x30:0x20000 + 0x50].split(b"\0")[0].decode()
     if ver_in_app != ver: err.append(f"app version string is '{ver_in_app}', expected '{ver}'")
     print("image checks:", "FAILED" if err else "ok (magic, table, 0xFF gaps, nothing after the app, three files = ranges of the merged file, version string)")
     for e in err: print("  -", e)
@@ -176,7 +176,7 @@ def write_notes(path, ver, commit, files, flash_args):
     ea = flash_args["extra_esptool_args"]; wa = " ".join(flash_args["write_flash_args"])
     base = f"python -m esptool --chip {ea['chip']} -b 460800 --before {ea['before']} --after {ea['after']}" + (" --no-stub" if not ea.get("stub", True) else "")
     n = lambda s: f"NightStandNano-{ver}-{s}"
-    sep = "".join(f" 0x{o:x} {n(s)}" for s, o in (("bootloader.bin", 0x2000), ("partition-table.bin", 0x8000), ("app.bin", 0x10000)))
+    sep = "".join(f" 0x{o:x} {n(s)}" for s, o in (("bootloader.bin", 0x2000), ("partition-table.bin", 0x8000), ("app.bin", 0x20000)))
     text = f"""# NightStand Nano {ver}
 
 Released {datetime.date.today().isoformat()} from commit `{commit}`. Source: {REPO_URL}

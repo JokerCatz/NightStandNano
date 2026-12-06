@@ -56,3 +56,7 @@
 - A TF card speed test. A card that answers but whose file system cannot be read can be formatted (three steps, two confirmation codes; a readable card can never be formatted, from any interface).
 - Not supported for radio: HLS fMP4 / CMAF segments, AC-3 / E-AC-3, encrypted streams, raw TS streams (status texts `HLS: fMP4 not supported`, `HLS: encrypted`, `HLS: unsupported audio`, …).
 - Decided against: alarms, OTA (reflash instead), waveform and phase visuals, phone → box → headphones relay, Auracast listening (broadcast only), video, instrument modes, games.
+
+## Firmware update
+
+The box updates itself from the latest GitHub release: **Settings > Firmware update** shows the running version, the slot and its state, the flash use and the card's free space. *Check for update* asks GitHub; if there is a newer version, *Update to …* asks you to agree first (about 5 MB, playback stops, the box restarts), then shows the download progress and a Stop button. The download is checked against its SHA-256 before anything is switched; the same version is never written. A new version that does not run properly for 30 seconds is dropped and the old one comes back. Flash holds two slots of 7.9 MB each. The first time (a box with the older single-slot layout) the new layout has to be flashed over USB once (the three files, not `full.bin`, so Wi-Fi and settings stay); after that, updates are over the air. Offline: put `…-app.bin` and its `SHA256SUMS` line in `_player/update/` on the card and run `ota card yes`.

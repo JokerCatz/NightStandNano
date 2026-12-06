@@ -287,7 +287,8 @@ export function startDemo() {
     fake.st = "playing"; fake.bm = 0; return ["play: ESP_OK"];
   };
   const reply = cmd => {
-    if (cmd === "ver") return ["ver 0.1.0-ee14d98-dirty idf=v6.1 chip=esp32s31 built=874f52d83"];
+    if (cmd === "ver") return ["ver 0.2.6 idf=v6.1 chip=esp32s31 built=874f52d83"];
+    if (cmd === "ota" || cmd.startsWith("ota ")) return otaReply(cmd);
     if (cmd === "hw") return hwReply();
     if (cmd === "ratetest" || cmd.startsWith("ratetest ")) return rtReply(cmd);
     if (cmd === "dacmax" || cmd.startsWith("dacmax ")) { const a = cmd.slice(7); if (a === "auto") fake.dacmax = 0; else if ([48000, 96000, 192000, 384000].includes(+a)) fake.dacmax = +a; return [fake.dacmax ? "dacmax " + fake.dacmax : "dacmax auto"]; }
@@ -311,7 +312,7 @@ export function startDemo() {
     }
     if (cmd === "card") return cardReply();
     if (cmd === "sys") return [JSON.stringify({ sys: 1, ver: "0.2.1-demo", up: Math.floor((Date.now() - BOOT) / 1000) + 3 * 3600 + 720, reset: q.get("reset") || "poweron", safe: 0,
-      imem: 158000, imin: 101000, ibig: 65536, pfree: 16400000, ptot: 16662608, app: 5116368, apart: 15728640, nvs: [113, 756],
+      imem: 158000, imin: 101000, ibig: 65536, pfree: 16400000, ptot: 16662608, app: 5124896, apart: 8323072, slot: "ota_0", ota: "valid", nvs: [113, 756],
       dac: q.get("nodac") ? null : { name: "CX31993+97220 hifi audio", vid: 1739, pid: 5524, rmin: 8000, rmax: 384000, bits: 16, ch: 2 },
       btmode: "headphones", bt: null, phone: 0, cast: 0 })];
     if (cmd === "cardtest" || cmd.startsWith("cardtest ")) return ctReply(cmd);
@@ -388,3 +389,36 @@ export function startDemo() {
   }, 33);
   connect();
 }
+
+// ---- the fake updater: ?demo&ota=same (latest = running) | fail (the download ends in a hash mismatch) | nowifi ----
+const otaF = { t0: 0, kind: "", latest: "", cancel: false };
+function otaJob() {
+  const q = new URLSearchParams(location.search);
+  const el = (Date.now() - otaF.t0) / 1000, total = 5119360;
+  if (!otaF.kind) return { phase: "idle", done: 0, total: 0, err: "_" };
+  if (otaF.cancel) return { phase: "fail", done: 0, total, err: "cancelled" };
+  if (otaF.kind === "check") return el < 1.5 ? { phase: "check", done: 0, total: 0, err: "_" } : { phase: "idle", done: 0, total: 0, err: "_" };
+  if (el < 1) return { phase: "check", done: 0, total: 0, err: "_" };
+  if (el < 9) return { phase: "download", done: Math.round(total * (el - 1) / 8), total, err: "_" };
+  if (el < 10) return { phase: "verify", done: total, total, err: "_" };
+  return q.get("ota") === "fail" ? { phase: "fail", done: total, total, err: "hash_mismatch" } : { phase: "reboot", done: total, total, err: "_" };
+}
+function otaReply(cmd) {
+  const q = new URLSearchParams(location.search);
+  const wifiOff = q.get("ota") === "nowifi";
+  if (cmd === "ota cancel") { otaF.cancel = true; return ["ota: cancel asked"]; }
+  if (cmd === "ota check" || cmd === "ota get yes") {
+    const j = otaJob(); if (["check", "download", "verify"].includes(j.phase)) return ["ota: busy"];
+    otaF.t0 = Date.now(); otaF.cancel = false; otaF.kind = cmd === "ota check" ? "check" : "get";
+    if (cmd === "ota check" || otaF.kind === "get") otaF.latest = q.get("ota") === "same" ? "0.2.6" : "0.2.7";
+    return ["ota: started"];
+  }
+  if (cmd.startsWith("ota ")) return ["ota: needs `ota get yes [force]`"];
+  let j = otaJob();
+  if (wifiOff && otaF.kind) j = { phase: "fail", done: 0, total: 0, err: "no_wifi" };
+  const known = otaF.kind && !wifiOff && Date.now() - otaF.t0 > 1500;
+  const pct = j.total ? Math.floor(j.done * 100 / j.total) : 0;
+  return [`ota slot=ota_0 state=valid other=ota_1 other_ver=_ latest=${known ? otaF.latest : "_"} avail=${known && otaF.latest !== "0.2.6" ? 1 : 0} job=${j.phase} done=${j.done} total=${j.total} pct=${pct} kbps=${j.phase === "download" ? 640 : 0} err=${j.err}`];
+}
+
+

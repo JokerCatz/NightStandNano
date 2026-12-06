@@ -226,7 +226,7 @@ await check("ambient: noise plays", async () => {
   return BOX ? `${st().st}` : "";
 });
 
-for (const r of ["settings", "settings/output", "settings/card", "settings/wifi", "settings/time", "settings/night", "settings/fx", "settings/keys", "settings/led", "settings/viz", "settings/lang", "settings/diag", "now/lyrics"]) {
+for (const r of ["settings", "settings/output", "settings/card", "settings/wifi", "settings/time", "settings/night", "settings/fx", "settings/keys", "settings/led", "settings/viz", "settings/lang", "settings/diag", "settings/update", "now/lyrics"]) {
   await check("page " + r, async () => {
     await go(r); await sleep(1200);
     const vis = await page.$eval(`[data-page="${r}"]`, e => !e.hidden);
@@ -236,6 +236,30 @@ for (const r of ["settings", "settings/output", "settings/card", "settings/wifi"
     return "";
   });
 }
+
+await check("update: check shows the latest version; the update waits for the agreement, shows progress", async () => {
+  await go("settings/update"); await sleep(1500);
+  need(!(await page.$eval("#otaCheck", e => e.disabled)), "check button disabled");
+  need(/\d+\.\d+/.test(await page.$eval("#otaInfo", e => e.textContent)), "no version in the info");
+  await page.click("#otaCheck");
+  await page.waitForFunction(() => /已是最新版|有新版本|查詢|沒有更新/.test(document.getElementById("otaState").textContent), null, { timeout: 15000 });
+  await page.waitForFunction(() => /已是最新版|有新版本|沒有更新/.test(document.getElementById("otaState").textContent), null, { timeout: 20000 });
+  const line = await page.$eval("#otaState", e => e.textContent);
+  if (BOX) return line;                                      // a real box is never updated by the test
+  need(/有新版本/.test(line), "no new version offered: " + line);
+  need(await page.$eval("#otaAsk", e => e.hidden), "the agreement is shown before the click");
+  await page.click("#otaGo");
+  need(!(await page.$eval("#otaAsk", e => e.hidden)), "no agreement asked");
+  await page.click("#otaNo");
+  need(await page.$eval("#otaAsk", e => e.hidden) && !(await page.$eval("#otaGo", e => e.hidden)), "cancel did not go back");
+  await page.click("#otaGo"); await page.click("#otaYes");
+  await page.waitForFunction(() => !document.getElementById("otaProg").hidden, null, { timeout: 8000 });
+  await page.waitForFunction(() => document.getElementById("otaBar").value > 10, null, { timeout: 10000 });
+  const txt = await page.$eval("#otaBarText", e => e.textContent);
+  need(/MB/.test(txt) && /%/.test(txt), "progress text: " + txt);
+  await page.waitForFunction(() => !document.getElementById("otaRestart").hidden, null, { timeout: 15000 });
+  return line + " | " + txt;
+});
 
 await check("log: no lost or late replies", async () => {
   const l = await logText();

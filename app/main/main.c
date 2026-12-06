@@ -28,6 +28,7 @@
 #include "settings.h"
 #include "player.h"
 #include "hw.h"
+#include "ota.h"
 #include "board/board.h"
 #include "esp_app_desc.h"
 
@@ -57,6 +58,7 @@ void app_main(void)
 {
     ESP_LOGI(TAG, "NightStand Nano %s (IDF %s)", esp_app_get_description()->version, esp_app_get_description()->idf_ver);
     nsn_crash_boot();
+    nsn_ota_boot();
     nsn_settings_load();
     nsn_hw_load();                                    /* TF card wiring and LED pin / order from NVS: before storage and led use them */
     nsn_clock_boot();
