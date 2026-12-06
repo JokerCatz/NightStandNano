@@ -85,9 +85,9 @@ export const STRINGS = {
   "fl.mode.full": { en: "Full flash: write the firmware and erase the settings; the box starts like a new one", "zh-TW": "全刷：寫入韌體並清除設定，機器會像全新的一樣開機", "zh-CN": "全刷：写入固件并清除设置，机器会像全新的一样启动" },
   "fl.erase.label": { en: "Also erase the settings (NVS)", "zh-TW": "同時清除設定（NVS）", "zh-CN": "同时清除设置（NVS）" },
   "fl.erase.warn": {
-    en: "Erases the settings area ({off}, {size}). Wi-Fi settings, Bluetooth pairings, the volume and the hardware pin settings are lost and the box starts like a new one. Leave this off for an ordinary update.",
-    "zh-TW": "會清除設定區（{off}，{size}）。Wi-Fi 設定、藍牙配對、音量和硬體腳位設定都會消失，機器會像全新的一樣開機。一般更新請不要勾選。",
-    "zh-CN": "会清除设置区（{off}，{size}）。Wi-Fi 设置、蓝牙配对、音量和硬件引脚设置都会消失，机器会像全新的一样启动。一般更新请不要勾选。",
+    en: "Erases the settings area ({off}, {size}). Wi-Fi settings, Bluetooth pairings, the volume and the hardware pin settings are lost and the box starts like a new one. For an ordinary update choose Update instead.",
+    "zh-TW": "會清除設定區（{off}，{size}）。Wi-Fi 設定、藍牙配對、音量和硬體腳位設定都會消失，機器會像全新的一樣開機。一般更新請改選「更新」。",
+    "zh-CN": "会清除设置区（{off}，{size}）。Wi-Fi 设置、蓝牙配对、音量和硬件引脚设置都会消失，机器会像全新的一样启动。一般更新请改选“更新”。",
   },
   "fl.plan.title": { en: "What will be written", "zh-TW": "將要寫入的內容", "zh-CN": "将要写入的内容" },
   "fl.plan.kept": { en: "Left alone (settings survive): {list}", "zh-TW": "不會動（設定保留）：{list}", "zh-CN": "不会动（设置保留）：{list}" },
