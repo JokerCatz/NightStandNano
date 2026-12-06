@@ -80,9 +80,9 @@
     "fl.mode.full": { en: "Full flash: write the firmware and erase the settings; the box starts like a new one", "zh-TW": "\u5168\u5237\uFF1A\u5BEB\u5165\u97CC\u9AD4\u4E26\u6E05\u9664\u8A2D\u5B9A\uFF0C\u6A5F\u5668\u6703\u50CF\u5168\u65B0\u7684\u4E00\u6A23\u958B\u6A5F", "zh-CN": "\u5168\u5237\uFF1A\u5199\u5165\u56FA\u4EF6\u5E76\u6E05\u9664\u8BBE\u7F6E\uFF0C\u673A\u5668\u4F1A\u50CF\u5168\u65B0\u7684\u4E00\u6837\u542F\u52A8" },
     "fl.erase.label": { en: "Also erase the settings (NVS)", "zh-TW": "\u540C\u6642\u6E05\u9664\u8A2D\u5B9A\uFF08NVS\uFF09", "zh-CN": "\u540C\u65F6\u6E05\u9664\u8BBE\u7F6E\uFF08NVS\uFF09" },
     "fl.erase.warn": {
-      en: "Erases the settings area ({off}, {size}). Wi-Fi settings, Bluetooth pairings, the volume and the hardware pin settings are lost and the box starts like a new one. Leave this off for an ordinary update.",
-      "zh-TW": "\u6703\u6E05\u9664\u8A2D\u5B9A\u5340\uFF08{off}\uFF0C{size}\uFF09\u3002Wi-Fi \u8A2D\u5B9A\u3001\u85CD\u7259\u914D\u5C0D\u3001\u97F3\u91CF\u548C\u786C\u9AD4\u8173\u4F4D\u8A2D\u5B9A\u90FD\u6703\u6D88\u5931\uFF0C\u6A5F\u5668\u6703\u50CF\u5168\u65B0\u7684\u4E00\u6A23\u958B\u6A5F\u3002\u4E00\u822C\u66F4\u65B0\u8ACB\u4E0D\u8981\u52FE\u9078\u3002",
-      "zh-CN": "\u4F1A\u6E05\u9664\u8BBE\u7F6E\u533A\uFF08{off}\uFF0C{size}\uFF09\u3002Wi-Fi \u8BBE\u7F6E\u3001\u84DD\u7259\u914D\u5BF9\u3001\u97F3\u91CF\u548C\u786C\u4EF6\u5F15\u811A\u8BBE\u7F6E\u90FD\u4F1A\u6D88\u5931\uFF0C\u673A\u5668\u4F1A\u50CF\u5168\u65B0\u7684\u4E00\u6837\u542F\u52A8\u3002\u4E00\u822C\u66F4\u65B0\u8BF7\u4E0D\u8981\u52FE\u9009\u3002"
+      en: "Erases the settings area ({off}, {size}). Wi-Fi settings, Bluetooth pairings, the volume and the hardware pin settings are lost and the box starts like a new one. For an ordinary update choose Update instead.",
+      "zh-TW": "\u6703\u6E05\u9664\u8A2D\u5B9A\u5340\uFF08{off}\uFF0C{size}\uFF09\u3002Wi-Fi \u8A2D\u5B9A\u3001\u85CD\u7259\u914D\u5C0D\u3001\u97F3\u91CF\u548C\u786C\u9AD4\u8173\u4F4D\u8A2D\u5B9A\u90FD\u6703\u6D88\u5931\uFF0C\u6A5F\u5668\u6703\u50CF\u5168\u65B0\u7684\u4E00\u6A23\u958B\u6A5F\u3002\u4E00\u822C\u66F4\u65B0\u8ACB\u6539\u9078\u300C\u66F4\u65B0\u300D\u3002",
+      "zh-CN": "\u4F1A\u6E05\u9664\u8BBE\u7F6E\u533A\uFF08{off}\uFF0C{size}\uFF09\u3002Wi-Fi \u8BBE\u7F6E\u3001\u84DD\u7259\u914D\u5BF9\u3001\u97F3\u91CF\u548C\u786C\u4EF6\u5F15\u811A\u8BBE\u7F6E\u90FD\u4F1A\u6D88\u5931\uFF0C\u673A\u5668\u4F1A\u50CF\u5168\u65B0\u7684\u4E00\u6837\u542F\u52A8\u3002\u4E00\u822C\u66F4\u65B0\u8BF7\u6539\u9009\u201C\u66F4\u65B0\u201D\u3002"
     },
     "fl.plan.title": { en: "What will be written", "zh-TW": "\u5C07\u8981\u5BEB\u5165\u7684\u5167\u5BB9", "zh-CN": "\u5C06\u8981\u5199\u5165\u7684\u5185\u5BB9" },
     "fl.plan.kept": { en: "Left alone (settings survive): {list}", "zh-TW": "\u4E0D\u6703\u52D5\uFF08\u8A2D\u5B9A\u4FDD\u7559\uFF09\uFF1A{list}", "zh-CN": "\u4E0D\u4F1A\u52A8\uFF08\u8BBE\u7F6E\u4FDD\u7559\uFF09\uFF1A{list}" },
@@ -2571,5 +2571,5 @@
     setEsptool(esp);
     globalThis.__nsnDemo = { serial, esp, conn };
   } else conn = createConn();
-  startApp({ conn, esp, I18N, stamp: true ? "e1aceeea" : "dev", demo, tab: q.get("tab") });
+  startApp({ conn, esp, I18N, stamp: true ? "31488b3d" : "dev", demo, tab: q.get("tab") });
 })();
