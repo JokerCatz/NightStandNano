@@ -190,14 +190,15 @@ static bool legacy_rate(uint32_t r)
     return r == 44100 || r == 48000 || r == 96000 || r == 192000 || r == 32000 || r == 16000 || r == 8000 || r == 384000;
 }
 
-/* May the DAC be run at r? Untested DAC: today's list. Tested DAC (ratetest): the rate must be advertised, not known bad, and either measured good or on
- * today's list (a rate the test measured good is allowed even when it is not on the list: 88.2 / 176.4 kHz). */
+/* May the DAC be run at r? A DAC that lists its rates: exactly those (minus any the rate test measured as bad). Otherwise: today's list, widened by what the rate test measured good. */
 static bool dac_rate_ok(uint32_t r)
 {
-    if (nsn_uac_rates_known() && !nsn_uac_rate_advertised(r)) return false;      /* the DAC's own list is the limit (a DAC that lists 44.1 kHz and up must not be given 16 kHz) */
+    /* The DAC's own list (UAC2 clock GET_RANGE) is the limit; a rate it lists is used unless the rate test measured it as bad.
+     * Only a DAC that did not answer GET_RANGE falls back to the fixed list of rates generic DACs take. */
+    if (nsn_uac_rates_known()) return nsn_uac_rate_advertised(r) && !(nsn_ratetest_any() && nsn_ratetest_verdict(r) == NSN_RT_BAD);
     if (!nsn_ratetest_any()) return legacy_rate(r);
     int v = nsn_ratetest_verdict(r);
-    if (v == NSN_RT_BAD || !nsn_uac_rate_advertised(r)) return false;
+    if (v == NSN_RT_BAD) return false;
     return v == NSN_RT_OK || legacy_rate(r);
 }
 
@@ -208,7 +209,7 @@ static uint32_t dac_link_rate(uint32_t src)
 {
     uint32_t ceil = s_dacmax ? s_dacmax : 384000;
     if (src <= ceil && dac_rate_ok(src)) return src;
-    if (src <= ceil && !legacy_rate(src)) return 48000;
+    if (src <= ceil && !nsn_uac_rates_known() && !legacy_rate(src)) return 48000;
     uint32_t lim = src <= ceil ? src - 1 : ceil;                   /* the ceiling, or just below a source the DAC may not run at */
     for (int k = 0; k < 2; k++) {                                  /* the exact halving (at most 4:1, the resampler's ratio) */
         pc_pipe_t p = pc_pipe_plan(src, lim, 0, PC_PIPE_CAP);
