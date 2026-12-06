@@ -11,6 +11,7 @@ import { BUILD } from "./diag.js";
 import { helpAll } from "../core/help.js";
 import { ledDisabled, fwVersion } from "./fw.js";
 import { otaInfo } from "./ota.js";
+import { schedInfo } from "./schedule.js";
 import { khz } from "../lib/fw.js";
 
 const LANG_NAMES = { en: "English", "zh-TW": "繁體中文", "zh-CN": "简体中文" };
@@ -58,6 +59,7 @@ function render() {
   const mode = app.viz && app.viz.host.modes().find(m => m.id === app.viz.host.mode());
   ent("viz", mode ? [mode.labelKey] : null);
   ent("lang", [helpAll() ? "ent.lang.on" : "ent.lang.off", { l: LANG_NAMES[I18N.lang()] }]);
+  { const sc = schedInfo(); ent("schedule", !on_ ? off : !sc ? null : !sc.on ? ["sch.ent.off"] : !sc.clock ? ["sch.ent.noclock"] : sc.next ? ["sch.ent.next", { t: sc.nextText }] : ["sch.ent.none"], on_ && sc && sc.on && !sc.clock ? "warn" : ""); }
   { const o = otaInfo(), v = fwVersion(); ent("update", !on_ ? off : o.avail ? ["ent.update.avail", { v: o.latest }] : v ? ["ent.update", { v: v.version }] : null, o.avail ? "warn" : ""); }
   ent("diag", on_ ? ["ent.diag", { kb: Math.round(st.mem / 1024), n: st.und }] : t("diag.build") + " " + BUILD);
 }

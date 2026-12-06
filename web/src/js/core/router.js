@@ -13,7 +13,7 @@ export const ROUTES = {
   "radio": { page: "p-radio", nav: "radio" },
   "ambient": { page: "p-ambient", nav: "ambient" },
   "settings": { page: "p-settings", nav: "settings" },
-  ...Object.fromEntries(["output", "fx", "night", "viz", "wifi", "time", "card", "keys", "led", "lang", "diag", "update"]
+  ...Object.fromEntries(["output", "fx", "night", "viz", "wifi", "time", "card", "keys", "led", "lang", "diag", "update", "schedule"]
     .map(id => ["settings/" + id, { page: "p-" + id, nav: "settings", parent: "settings" }])),
 };
 // ?demo=<name>: the old tab names of the previous layout open the page that now holds their content

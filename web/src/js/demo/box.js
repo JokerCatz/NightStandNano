@@ -289,6 +289,7 @@ export function startDemo() {
   const reply = cmd => {
     if (cmd === "ver") return ["ver 0.2.6 idf=v6.1 chip=esp32s31 built=874f52d83"];
     if (cmd === "ota" || cmd.startsWith("ota ")) return otaReply(cmd);
+    if (cmd === "sched" || cmd.startsWith("sched ")) return schedReply(cmd);
     if (cmd === "hw") return hwReply();
     if (cmd === "ratetest" || cmd.startsWith("ratetest ")) return rtReply(cmd);
     if (cmd === "dacmax" || cmd.startsWith("dacmax ")) { const a = cmd.slice(7); if (a === "auto") fake.dacmax = 0; else if ([48000, 96000, 192000, 384000].includes(+a)) fake.dacmax = +a; return [fake.dacmax ? "dacmax " + fake.dacmax : "dacmax auto"]; }
@@ -388,6 +389,44 @@ export function startDemo() {
     }
   }, 33);
   connect();
+}
+
+// ---- the fake schedule: ?demo&sched=noclock (the clock is not set) ----
+const schedF = { on: false, segs: Array.from({ length: 5 }, () => ({ on: 0, days: "0000000", start: "00:00", end: "00:00", src: "last", vol: "keep" })), ex: [] };
+function schedReply(cmd) {
+  const q = new URLSearchParams(location.search), p2 = n => String(n).padStart(2, "0");
+  const t = cmd.split(/\s+/).slice(1), hm = x => /^([01]\d|2[0-3]):[0-5]\d$/.test(x), dt = x => /^\d{4}-\d\d-\d\d$/.test(x);
+  const len = (a, b) => { const A = +a.slice(0, 2) * 60 + +a.slice(3), B = +b.slice(0, 2) * 60 + +b.slice(3); return B > A ? B - A : B < A ? B + 1440 - A : 0; };
+  const now = new Date(), nowS = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+  const empty = { on: 0, days: "0000000", start: "00:00", end: "00:00", src: "last", vol: "keep" };
+  if (t[0] === "on" || t[0] === "off") { schedF.on = t[0] === "on"; return ["sched: " + t[0]]; }
+  if (t[0] === "set") {
+    const i = +t[1] - 1;
+    if (!(i >= 0 && i < 5) || !/^[01]{7}$/.test(t[2] || "") || !hm(t[3] || "") || !hm(t[4] || "") || !/^(last|noise:\w+|scene:\d+)$/.test(t[5] || "")) return ["sched: refused bad value"];
+    if (!t[2].includes("1") || len(t[3], t[4]) < 5) return ["sched: refused a segment needs a day and at least 5 minutes"];
+    schedF.segs[i] = { on: t[7] === "off" ? 0 : 1, days: t[2], start: t[3], end: t[4], src: t[5], vol: t[6] }; return ["sched: ok"];
+  }
+  if (t[0] === "del") { const i = +t[1] - 1; if (!(i >= 0 && i < 5)) return ["sched: refused no such segment"]; schedF.segs[i] = { ...empty }; return ["sched: ok"]; }
+  if (t[0] === "skip") { const d = nowS.slice(0, 10); if (schedF.ex.length >= 10) return ["sched: refused the excluded list is full"]; schedF.ex.push({ from: d + " 00:00", to: d + " 23:59" }); return ["sched: ok"]; }
+  if (t[0] === "ex" && t[1] === "add") {
+    let k = 2; const d1 = t[k++]; let t1 = "00:00"; if (t[k] && t[k].includes(":")) t1 = t[k++]; const d2 = t[k++]; let t2 = "23:59"; if (t[k] && t[k].includes(":")) t2 = t[k++];
+    if (!dt(d1 || "") || !dt(d2 || "") || !hm(t1) || !hm(t2) || d1 + t1 > d2 + t2 || schedF.ex.length >= 10) return ["sched: refused"];
+    schedF.ex.push({ from: d1 + " " + t1, to: d2 + " " + t2 }); schedF.ex.sort((a, b) => (a.from < b.from ? -1 : 1)); return ["sched: ok"];
+  }
+  if (t[0] === "ex" && t[1] === "del") { const n = schedF.ex.length; schedF.ex = schedF.ex.filter(r => r.from !== t[2] + " " + (t[3] || "00:00")); return [n === schedF.ex.length ? "sched: refused no such range" : "sched: ok"]; }
+  if (t.length) return ["sched: refused"];
+  const clock = q.get("sched") !== "noclock";
+  let next = "-";
+  if (clock && schedF.on) {
+    for (let d = 0; d < 8 && next === "-"; d++) for (const g of schedF.segs) {
+      if (!g.on) continue; const day = new Date(now.getTime() + d * 86400000), wd = (day.getDay() + 6) % 7;
+      if (g.days[wd] === "1") { const c = `${day.getFullYear()}-${p2(day.getMonth() + 1)}-${p2(day.getDate())} ${g.start}`; if (c > nowS && (next === "-" || c < next)) next = c; }
+    }
+  }
+  const out = [`sched on=${schedF.on ? 1 : 0} clock=${clock ? "ok" : "none"} tz=CST-8 now=${clock ? nowS : "-"} active=0 owner=0 next=${next}`];
+  schedF.segs.forEach((g, i) => out.push(`sched seg ${i + 1} on=${g.on} days=${g.days} start=${g.start} end=${g.end} src=${g.src} vol=${g.vol}`));
+  for (const r of schedF.ex) out.push(`sched ex ${r.from} ${r.to}`);
+  return out;
 }
 
 // ---- the fake updater: ?demo&ota=same (latest = running) | fail (the download ends in a hash mismatch) | nowifi ----

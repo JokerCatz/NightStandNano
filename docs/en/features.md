@@ -57,6 +57,10 @@
 - Not supported for radio: HLS fMP4 / CMAF segments, AC-3 / E-AC-3, encrypted streams, raw TS streams (status texts `HLS: fMP4 not supported`, `HLS: encrypted`, `HLS: unsupported audio`, …).
 - Decided against: alarms, OTA (reflash instead), waveform and phase visuals, phone → box → headphones relay, Auracast listening (broadcast only), video, instrument modes, games.
 
+## Scheduled sleep sound
+
+Settings > Sound > Scheduled sound. Like a repeating alarm, but it only starts white noise or a scene: up to 5 segments (days of the week, start, end, sound, volume) and up to 10 excluded ranges (date and time to date and time; the default 00:00 to 23:59 means whole days). It needs the clock to be set (Wi-Fi time or the page) and uses the box's time zone. Fade in and out take 30 s. What you play yourself always wins: the scheduled sound stops at once and comes back 5 seconds after you stop, for the rest of the window. If you stop the scheduled sound itself, it stays off until the next window. A run needs at least 5 minutes. Over UART or Bluetooth: `sched` (see the command list).
+
 ## Firmware update
 
 The box updates itself from the latest GitHub release: **Settings > Firmware update** shows the running version, the slot and its state, the flash use and the card's free space. *Check for update* asks GitHub; if there is a newer version, *Update to …* asks you to agree first (about 5 MB, playback stops, the box restarts), then shows the download progress and a Stop button. The download is checked against its SHA-256 before anything is switched; only a newer version is ever written. A new version that does not run properly for 30 seconds is dropped and the old one comes back. Flash holds two slots of 7.9 MB each. The first time (a box with the older single-slot layout) the new layout has to be flashed over USB once (with the flasher page; Wi-Fi and settings stay); after that, updates are over the air. Offline: put `…-app.bin` and its `SHA256SUMS` line in `_player/update/` on the card and run `ota card yes`.

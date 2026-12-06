@@ -180,6 +180,7 @@
     <a class="ent" href="#/settings/output" id="ent-output"><span class="ent-ic"><svg class="ic" data-ic="output"></svg></span><span class="ent-t"><b data-i18n="set.output">輸出與音量</b><small></small></span><span class="badge" hidden aria-label="需要注意" data-i18n-aria="set.problem">!</span><svg class="ic chev" data-ic="chev"></svg></a>
     <a class="ent" href="#/settings/fx" id="ent-fx"><span class="ent-ic"><svg class="ic" data-ic="fx"></svg></span><span class="ent-t"><b data-i18n="set.fx">音效與等化器</b><small></small></span><span class="badge" hidden aria-label="需要注意" data-i18n-aria="set.problem">!</span><svg class="ic chev" data-ic="chev"></svg></a>
     <a class="ent" href="#/settings/night" id="ent-night"><span class="ent-ic"><svg class="ic" data-ic="night"></svg></span><span class="ent-t"><b data-i18n="set.night">夜間模式</b><small></small></span><span class="badge" hidden aria-label="需要注意" data-i18n-aria="set.problem">!</span><svg class="ic chev" data-ic="chev"></svg></a>
+    <a class="ent" href="#/settings/schedule" id="ent-schedule"><span class="ent-ic"><svg class="ic" data-ic="clock"></svg></span><span class="ent-t"><b data-i18n="sch.title">定時播放</b><small></small></span><span class="badge" hidden aria-label="需要注意" data-i18n-aria="set.problem">!</span><svg class="ic chev" data-ic="chev"></svg></a>
   </div>
   <h3 class="gh" data-i18n="set.group.device">裝置</h3>
   <div class="entries">
@@ -318,6 +319,28 @@
   <div class="card">
     <label class="sw"><input type="checkbox" role="switch" id="helpSw"><span data-i18n="help.switch">顯示說明</span></label>
     <div class="mut" data-i18n="help.switch.note">說明會顯示在各項設定的下方；會造成後果的警告一律會顯示。</div>
+  </div>
+</section>
+
+<!-- ============ #/settings/schedule ============ -->
+<section class="page" id="p-schedule" data-page="settings/schedule" aria-labelledby="t-schedule" hidden>
+  <div class="ph"><a class="back" href="#/settings" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-schedule" data-i18n="sch.title">定時播放</h2></div>
+  <div class="card">
+    <label class="check"><input type="checkbox" id="schOn" disabled> <b data-i18n="sch.master">啟用定時播放</b></label>
+    <p class="mut" data-i18n="sch.about">只會播放白雜訊或場景，要先校好時間才會動作。你自己播放的東西永遠優先：停止後 5 秒，排程的聲音會回來播完剩下的時段。每段至少 5 分鐘。</p>
+    <div id="schStatus" role="status" class="mut"></div>
+  </div>
+  <div id="schSegs"></div>
+  <div class="card">
+    <h3 data-i18n="sch.ex.title">排除的日期與時間</h3>
+    <p class="mut" data-i18n="sch.ex.about">這些範圍內不會播放。時間預設從 00:00 到 23:59，也就是整天。</p>
+    <ul class="list" id="schEx"></ul>
+    <div class="schex">
+      <label><span data-i18n="sch.ex.from">從</span> <input type="date" id="schD1"> <input type="time" id="schT1" value="00:00"></label>
+      <label><span data-i18n="sch.ex.to">到</span> <input type="date" id="schD2"> <input type="time" id="schT2" value="23:59"></label>
+    </div>
+    <div class="row"><button class="ctl" type="button" id="schExAdd" data-i18n="sch.ex.add">加入排除</button><button class="ctl" type="button" id="schSkip" data-i18n="sch.skip">跳過今天</button></div>
+    <div class="mut" id="schExMsg" role="status"></div>
   </div>
 </section>
 

@@ -226,7 +226,7 @@ await check("ambient: noise plays", async () => {
   return BOX ? `${st().st}` : "";
 });
 
-for (const r of ["settings", "settings/output", "settings/card", "settings/wifi", "settings/time", "settings/night", "settings/fx", "settings/keys", "settings/led", "settings/viz", "settings/lang", "settings/diag", "settings/update", "now/lyrics"]) {
+for (const r of ["settings", "settings/output", "settings/card", "settings/wifi", "settings/time", "settings/night", "settings/fx", "settings/keys", "settings/led", "settings/viz", "settings/lang", "settings/diag", "settings/update", "settings/schedule", "now/lyrics"]) {
   await check("page " + r, async () => {
     await go(r); await sleep(1200);
     const vis = await page.$eval(`[data-page="${r}"]`, e => !e.hidden);
@@ -236,6 +236,33 @@ for (const r of ["settings", "settings/output", "settings/card", "settings/wifi"
     return "";
   });
 }
+
+await check("schedule: turn on, set a segment, exclude a range, skip today, delete", async () => {
+  await go("settings/schedule"); await sleep(1500);
+  need((await page.$$("#schSegs .seg")).length === 5, "five segments");
+  need(!(await page.$eval("#schOn", e => e.disabled)), "master switch disabled");
+  const wasOn = await page.$eval("#schOn", e => e.checked);
+  if (BOX) { await page.click("#schOn"); await sleep(1500); need((await page.$eval("#schOn", e => e.checked)) !== wasOn, "the switch did not change"); await page.click("#schOn"); await sleep(1500); return "switch toggled and put back"; }
+  await page.click("#schOn"); await sleep(1500);
+  need(await page.$eval("#schOn", e => e.checked), "master did not stay on");
+  const seg1 = "#schSegs .seg:nth-child(1)";
+  await page.click(seg1 + " input[type=checkbox]"); await sleep(1500);
+  need((await page.$eval(seg1 + " .tStart", e => e.value)) === "22:30", "defaults not filled");
+  await page.click(seg1 + " .days button:nth-child(6)"); await page.click(seg1 + " .days button:nth-child(7)"); await sleep(1500);
+  need(/下一次/.test(await page.$eval("#schStatus", e => e.textContent)), "no next start in the status");
+  await page.fill(seg1 + " .tEnd", "22:32"); await sleep(800);
+  need(/至少/.test(await page.$eval(seg1 + " [role=status]", e => e.textContent)), "a 2-minute segment is not refused");
+  await page.fill(seg1 + " .tEnd", "06:30"); await sleep(1200);
+  await page.fill("#schD1", "2026-12-02"); await page.fill("#schD2", "2026-12-06"); await page.click("#schExAdd"); await sleep(1500);
+  need(/12\/2 ~ 12\/6/.test(await page.$eval("#schEx", e => e.textContent)), "range not listed: " + await page.$eval("#schEx", e => e.textContent));
+  await page.fill("#schD1", "2026-12-20"); await page.fill("#schT1", "18:00"); await page.fill("#schD2", "2026-12-21"); await page.fill("#schT2", "09:00"); await page.click("#schExAdd"); await sleep(1500);
+  need(/12\/20 18:00 ~ 12\/21 09:00/.test(await page.$eval("#schEx", e => e.textContent)), "range with times not listed");
+  await page.click("#schSkip"); await sleep(1500);
+  const n = (await page.$$("#schEx li button")).length; need(n === 3, "three ranges expected, " + n);
+  await page.click("#schEx li button >> nth=0"); await sleep(1500);
+  need((await page.$$("#schEx li button")).length === 2, "delete did not remove one");
+  return "ok";
+});
 
 await check("update: check shows the latest version; the update waits for the agreement, shows progress", async () => {
   await go("settings/update"); await sleep(1500);

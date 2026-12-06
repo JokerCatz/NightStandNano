@@ -1,6 +1,6 @@
-# Scheduled sleep sound: plan (not built yet)
+# Scheduled sleep sound: plan (built in 0.3.1)
 
-Status: plan, 2026-12-07. Nothing in the firmware or the page has changed.
+Status: built in 0.3.1 (firmware, `sched` command, page). Board tests with short windows are still to be done.
 The box is a sleep aid, so a schedule can only start **white noise or a scene** (never music, a radio station or Bluetooth).
 
 ## 1. What the user sets
