@@ -885,9 +885,9 @@ static const char *reset_word(esp_reset_reason_t r)
 }
 /* ota: the update state and the job (ota.h)
  *   ota                       "ota slot=<running slot> state=<valid|pending|..> other=<slot> other_ver=<version or empty> job=<..> done= total= pct= kbps= err="
- *   ota card yes [file] [force]   update from /sdcard/_player/update (the `yes` is the page's confirm: a stray line cannot start it)
+ *   ota card yes [file]       update from /sdcard/_player/update (the `yes` is the page's confirm: a stray line cannot start it)
  *   ota check                 ask the latest GitHub release which version it is (changes nothing)  ->  latest=<ver> avail=<0|1>
- *   ota get yes [force]       download it, check the hash, write it, restart (force: an older version too; the same version never)
+ *   ota get yes               download it, check the hash, write it, restart (only a newer version than the running one)
  *   ota cancel                stop a running write (nothing is switched before the hash matched) */
 static void h_ota(o_t *o, char *args)
 {
@@ -895,21 +895,19 @@ static void h_ota(o_t *o, char *args)
     for (char *p = args ? strtok(args, " ") : NULL; p && nt < 4; p = strtok(NULL, " ")) tok[nt++] = p;
     if (nt && !strcmp(tok[0], "cancel")) { nsn_ota_cancel(); say(o, "ota: cancel asked"); return; }
     if (nt && !strcmp(tok[0], "card")) {
-        if (nt < 2 || strcmp(tok[1], "yes")) { say(o, "ota: needs `ota card yes [file] [force]`"); return; }
-        bool force = false; const char *file = "";
-        for (int i = 2; i < nt; i++) { if (!strcmp(tok[i], "force")) force = true; else file = tok[i]; }
-        esp_err_t e = nsn_ota_card(file, force);
+        if (nt < 2 || strcmp(tok[1], "yes")) { say(o, "ota: needs `ota card yes [file]`"); return; }
+        esp_err_t e = nsn_ota_card(nt > 2 ? tok[2] : "");
         say(o, e == ESP_OK ? "ota: started" : e == ESP_ERR_INVALID_STATE ? "ota: busy" : "ota: no memory");
         return;
     }
     if (nt && !strcmp(tok[0], "check")) {
-        esp_err_t e = nsn_ota_net(false, false);
+        esp_err_t e = nsn_ota_net(false);
         say(o, e == ESP_OK ? "ota: started" : e == ESP_ERR_INVALID_STATE ? "ota: busy" : "ota: no memory");
         return;
     }
     if (nt && !strcmp(tok[0], "get")) {
-        if (nt < 2 || strcmp(tok[1], "yes")) { say(o, "ota: needs `ota get yes [force]`"); return; }
-        esp_err_t e = nsn_ota_net(true, nt > 2 && !strcmp(tok[2], "force"));
+        if (nt < 2 || strcmp(tok[1], "yes")) { say(o, "ota: needs `ota get yes`"); return; }
+        esp_err_t e = nsn_ota_net(true);
         say(o, e == ESP_OK ? "ota: started" : e == ESP_ERR_INVALID_STATE ? "ota: busy" : "ota: no memory");
         return;
     }

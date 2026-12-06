@@ -78,7 +78,7 @@ void nsn_ota_other(char *other, size_t on, char *ver, size_t vn)
 #define CHUNK 8192
 
 static struct { char phase[10]; uint32_t done, total; int64_t t0; char err[56]; volatile bool cancel, busy; } J = { .phase = "idle" };
-static char s_file[96]; static bool s_force;
+static char s_file[96];
 
 static void fail(const char *why) { snprintf(J.err, sizeof J.err, "%s", why); strcpy(J.phase, "fail"); ESP_LOGE(TAG, "update failed: %s", why); nsn_event("ota failed: %s", why); }
 
@@ -118,7 +118,7 @@ static bool sums_find(const char *sums_path, const char *name, uint8_t *digest)
 }
 
 /* the checks on the first bytes of an image; returns an error word or NULL */
-static const char *check_header(const uint8_t *b, size_t n, const esp_partition_t *slot, bool force)
+static const char *check_header(const uint8_t *b, size_t n)
 {
     if (n < 96 || b[0] != 0xE9) return "not_an_image";
     if ((b[12] | (b[13] << 8)) != CHIP_ID_S31) return "image_for_another_chip";
@@ -127,9 +127,8 @@ static const char *check_header(const uint8_t *b, size_t n, const esp_partition_
     if (strncmp(d->project_name, me->project_name, sizeof d->project_name)) return "other_project";
     long nv = ver_num(d->version), cv = ver_num(me->version);
     if (nv < 0) return "bad_version";
-    if (cv >= 0 && nv == cv) return "same_version";                    /* the same version is never written, not even with force */
-    if (!force && cv >= 0 && nv < cv) return "older_version";
-    (void)slot;
+    if (cv >= 0 && nv == cv) return "same_version";                    /* only a newer version is ever written: not the same one, not an older one */
+    if (cv >= 0 && nv < cv) return "older_version";
     return NULL;
 }
 
@@ -164,7 +163,7 @@ static void job_task(void *arg)
     J.total = (uint32_t)st.st_size; J.done = 0; J.t0 = esp_timer_get_time(); J.err[0] = 0; strcpy(J.phase, "write");
 
     size_t n = fread(buf, 1, CHUNK, f);
-    const char *bad = check_header(buf, n, slot, s_force);
+    const char *bad = check_header(buf, n);
     if (bad) { fail(bad); goto out; }
     nsn_player_stop();                                         /* flash writes stall the cache: nothing may be decoding or feeding the DAC */
     ESP_LOGI(TAG, "updating %s -> %s (%lu bytes)", s_file, slot->label, (unsigned long)J.total);
@@ -202,11 +201,11 @@ out:
     vTaskDelete(NULL);
 }
 
-esp_err_t nsn_ota_card(const char *file, bool force)
+esp_err_t nsn_ota_card(const char *file)
 {
     if (J.busy) return ESP_ERR_INVALID_STATE;
     J.busy = true; J.cancel = false; J.done = J.total = 0; J.err[0] = 0; strcpy(J.phase, "check");
-    strlcpy(s_file, file ? file : "", sizeof s_file); s_force = force;
+    strlcpy(s_file, file ? file : "", sizeof s_file);
     if (xTaskCreate(job_task, "ota", 6144, NULL, 5, NULL) != pdPASS) { J.busy = false; strcpy(J.phase, "idle"); return ESP_ERR_NO_MEM; }
     return ESP_OK;
 }
@@ -293,8 +292,7 @@ static void net_task(void *arg)
     ESP_LOGI(TAG, "latest release %s (%s), running %s: %s", L.ver, L.name, esp_app_get_description()->version, L.newer ? "newer" : "not newer");
     if (!get) { strcpy(J.phase, "idle"); goto out; }
     if (L.size == 0 || L.size > 0x7F0000) { fail("larger_than_the_slot"); goto out; }
-    if (!L.newer && !s_force) { fail(ver_num(L.ver) == ver_num(esp_app_get_description()->version) ? "same_version" : "older_version"); goto out; }
-    if (ver_num(L.ver) == ver_num(esp_app_get_description()->version)) { fail("same_version"); goto out; }
+    if (!L.newer) { fail(ver_num(L.ver) == ver_num(esp_app_get_description()->version) ? "same_version" : "older_version"); goto out; }
     snprintf(url, sizeof url, RELEASE_URL "%s", L.name);
     sink_t none = { 0 };
     esp_http_client_config_t hc = http_cfg(url, &none);
@@ -344,11 +342,11 @@ out:
     vTaskDelete(NULL);
 }
 
-/* check: only asks the release what is the latest; get: and downloads it. force allows an older version (never the same one) */
-esp_err_t nsn_ota_net(bool get, bool force)
+/* check: only asks the release what is the latest; get: and downloads it (only when it is newer) */
+esp_err_t nsn_ota_net(bool get)
 {
     if (J.busy) return ESP_ERR_INVALID_STATE;
-    J.busy = true; J.cancel = false; J.done = J.total = 0; J.t0 = 0; J.err[0] = 0; strcpy(J.phase, "check"); s_force = force;
+    J.busy = true; J.cancel = false; J.done = J.total = 0; J.t0 = 0; J.err[0] = 0; strcpy(J.phase, "check");
     if (xTaskCreate(net_task, "ota_net", 8192, (void *)get, 5, NULL) != pdPASS) { J.busy = false; strcpy(J.phase, "idle"); return ESP_ERR_NO_MEM; }
     return ESP_OK;
 }

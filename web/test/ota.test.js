@@ -21,5 +21,5 @@ test("parseOta: a failure carries its word; an older firmware gives null", () =>
 });
 test("parseStart", () => {
   assert.equal(parseStart(["ota: started"]), "started"); assert.equal(parseStart(["ota: busy"]), "busy");
-  assert.equal(parseStart(["ota: needs `ota get yes [force]`"]), "refused"); assert.equal(parseStart([]), "");
+  assert.equal(parseStart(["ota: needs `ota get yes`"]), "refused"); assert.equal(parseStart([]), "");
 });

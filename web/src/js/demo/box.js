@@ -413,7 +413,7 @@ function otaReply(cmd) {
     if (cmd === "ota check" || otaF.kind === "get") otaF.latest = q.get("ota") === "same" ? "0.2.6" : "0.2.7";
     return ["ota: started"];
   }
-  if (cmd.startsWith("ota ")) return ["ota: needs `ota get yes [force]`"];
+  if (cmd.startsWith("ota ")) return ["ota: needs `ota get yes`"];
   let j = otaJob();
   if (wifiOff && otaF.kind) j = { phase: "fail", done: 0, total: 0, err: "no_wifi" };
   const known = otaF.kind && !wifiOff && Date.now() - otaF.t0 > 1500;
