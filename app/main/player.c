@@ -72,8 +72,8 @@ static char (*s_list)[NAME_MAX_];
 static int s_n, s_idx;
 static bool s_repeat;
 static volatile int s_mode;                  /* g_set.play_mode copy */
-#define HIST_N 4
-static int s_hist[HIST_N], s_hn;             /* shuffle history (the last four indices), for "previous" */
+#define HIST_N 20
+static int s_hist[HIST_N], s_hn;             /* shuffle history (the last 20 indices), for "previous" */
 static volatile int s_sub, s_subn;           /* tune N of M inside a multi-tune file (NSF, SID, ...) */
 static volatile int s_skip;                  /* +1 next, -1 previous, 0 none */
 static volatile int64_t s_sleep_deadline_us; /* 0 = no timer */
