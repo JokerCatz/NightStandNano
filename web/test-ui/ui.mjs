@@ -470,6 +470,25 @@ if (!BOX) {
   const hb = p => p.evaluate(() => window.NSN_DEMO_HB || 0);
   const linkOn = p => p.$eval("#dConn", e => e.classList.contains("on"));
 
+  await check("old firmware: the page offers the update once, 'Later' is remembered, the button leads to the update page", async () => {
+    const p = await open("fw=old", "now");
+    try {
+      await p.waitForSelector("#fwOldSheet:not([hidden])", { timeout: 8000 });
+      need(/0\.2\.6/.test(await p.textContent("#fwOldText")), "no version in the text: " + await p.textContent("#fwOldText"));
+      await p.click("#fwOldSheet [data-close].sheet-x"); await sleep(400);
+      need(await p.$eval("#fwOldSheet", e => e.hidden), "the sheet did not close");
+      await p.reload(); await p.waitForSelector("#dConn.on", { timeout: 10000 }); await sleep(1500);
+      need(await p.$eval("#fwOldSheet", e => e.hidden), "asked again after 'Later' in the same tab");
+      await p.evaluate(() => sessionStorage.clear()); await p.reload(); await p.waitForSelector("#fwOldSheet:not([hidden])", { timeout: 8000 });
+      await p.click("#fwOldGo"); await sleep(600);
+      need(await p.evaluate(() => location.hash) === "#/settings/update", "not on the update page: " + await p.evaluate(() => location.hash));
+      need(await p.$eval("#fwOldSheet", e => e.hidden) && await p.$eval("#app", e => !e.inert), "the sheet or inert state stayed");
+    } finally { await p.context().close(); }
+    const q = await open("", "now");
+    try { await sleep(1500); need(await q.$eval("#fwOldSheet", e => e.hidden), "the current firmware was told to update"); } finally { await q.context().close(); }
+    return "ok";
+  });
+
   await check("presence: polling alone does not keep the link; notice with Connect; no reconnect by itself", async () => {
     const p = await open("idle=3", "settings");          // no user action from here on; the page polls `st` every second
     try {

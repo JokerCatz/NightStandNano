@@ -288,7 +288,7 @@ export function startDemo() {
   };
   const reply = cmd => {
     if (cmd === "hb") { globalThis.NSN_DEMO_HB = (globalThis.NSN_DEMO_HB || 0) + 1; return ["hb ok"]; }   // the heartbeat (core/idle.js); the count is for the UI test
-    if (cmd === "ver") return ["ver 0.2.6 idf=v6.1 chip=esp32s31 built=874f52d83"];
+    if (cmd === "ver") return [`ver ${new URLSearchParams(location.search).get("fw") === "old" ? "0.2.6" : (typeof __WEB_VERSION__ === "string" && __WEB_VERSION__) || "0.2.6"} idf=v6.1 chip=esp32s31 built=874f52d83`];
     if (cmd === "ota" || cmd.startsWith("ota ")) return otaReply(cmd);
     if (cmd === "sched" || cmd.startsWith("sched ")) return schedReply(cmd);
     if (cmd === "hw") return hwReply();

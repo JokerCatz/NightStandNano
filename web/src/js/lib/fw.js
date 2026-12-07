@@ -113,3 +113,12 @@ export const khz = hz => String(+(hz / 1000).toFixed(1));
 // is this path inside (or at) a zip archive? "/sdcard/packs/nes.zip" and "/sdcard/packs/nes.zip/sub" -> true
 export const inZip = p => /\.zip(\/|$)/i.test(p);
 export const isZipEntry = name => /\.zip\/$/i.test(name);
+
+// "0.3.1", "v0.3.1-ee14d98-dirty" -> [0, 3, 1] | null
+export function semver(v) { const m = /^v?(\d+)\.(\d+)\.(\d+)/.exec(v || ""); return m ? [+m[1], +m[2], +m[3]] : null; }
+// is the firmware older than the version this page belongs to? (false when either is unknown or looks odd: then nothing is said)
+export function fwOlder(fw, web) {
+  const a = semver(fw), b = semver(web); if (!a || !b) return false;
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i];
+  return false;
+}

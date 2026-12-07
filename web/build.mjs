@@ -22,11 +22,14 @@ export function stamp() {   // 8 hex digits over every file in src/ (path + cont
   return h.digest("hex").slice(0, 8);
 }
 
+// the firmware version this page is released with (../version.txt; empty when the file is missing: then the page does not compare)
+function webVersion() { const f = join(ROOT, "..", "version.txt"); return existsSync(f) ? readFileSync(f, "utf8").trim() : ""; }
+
 // -> Map(file name -> Buffer | string) for the output directory
 export async function bundle({ dev = false } = {}) {
   const s = stamp(), out = new Map();
   const common = { bundle: true, write: false, logLevel: "warning", legalComments: "none", sourcemap: dev ? "external" : false, outdir: "out", absWorkingDir: ROOT };
-  const js = await build({ ...common, entryPoints: { app: "src/js/main.js" }, format: "iife", target: "es2020", define: { __BUILD__: JSON.stringify(dev ? s + "-dev" : s) } });
+  const js = await build({ ...common, entryPoints: { app: "src/js/main.js" }, format: "iife", target: "es2020", define: { __BUILD__: JSON.stringify(dev ? s + "-dev" : s), __WEB_VERSION__: JSON.stringify(webVersion()) } });
   const css = await build({ ...common, entryPoints: { app: "src/css/app.css" } });
   for (const r of [...js.outputFiles, ...css.outputFiles]) out.set(r.path.slice((ROOT + "/out/").length), Buffer.from(r.contents));
   out.set("index.html", readFileSync(join(SRC, "index.html"), "utf8")

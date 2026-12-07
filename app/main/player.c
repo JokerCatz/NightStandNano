@@ -72,7 +72,8 @@ static char (*s_list)[NAME_MAX_];
 static int s_n, s_idx;
 static bool s_repeat;
 static volatile int s_mode;                  /* g_set.play_mode copy */
-static int s_hist[20], s_hn;                 /* shuffle history (indices), for "previous" */
+#define HIST_N 4
+static int s_hist[HIST_N], s_hn;             /* shuffle history (the last four indices), for "previous" */
 static volatile int s_sub, s_subn;           /* tune N of M inside a multi-tune file (NSF, SID, ...) */
 static volatile int s_skip;                  /* +1 next, -1 previous, 0 none */
 static volatile int64_t s_sleep_deadline_us; /* 0 = no timer */
@@ -654,7 +655,7 @@ static bool advance(bool manual, int dir)
     if (s_n > 1 && s_mode == 1) {                                  /* shuffle: a random other track; previous walks the history back */
         if (dir < 0 && s_hn > 0) next = s_hist[--s_hn];
         else {
-            if (s_hn == 20) { memmove(s_hist, s_hist + 1, sizeof s_hist - sizeof s_hist[0]); s_hn--; }
+            if (s_hn == HIST_N) { memmove(s_hist, s_hist + 1, sizeof s_hist - sizeof s_hist[0]); s_hn--; }
             s_hist[s_hn++] = s_idx;
             do next = (int)(esp_random() % (uint32_t)s_n); while (next == s_idx);
         }
@@ -1048,6 +1049,7 @@ static esp_err_t start_u(const char *path, const char *pick, uint32_t off)
     }
     if (s_n == 0) return ESP_ERR_NOT_FOUND;
     s_start_off = 0;
+    if (!pick && s_n > 1 && s_mode == 1) s_idx = (int)(esp_random() % (uint32_t)s_n);     /* shuffle: the first track is random too, not the first of the list */
     if (pick) {
         int k = -1;
         for (int i = 0; i < s_n; i++) if (!strcmp(s_list[i], pick)) k = i;

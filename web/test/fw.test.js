@@ -91,3 +91,16 @@ test('play: error detail (chips, too heavy, unknown) in three languages', async 
   e = F.playError(['play: ESP_ERR_NOT_SUPPORTED unsupported chip ']); assert.strictEqual(e.detail, 'unsupported chip');   // no chip names: shown as received
   I18N.setLang('en');
 });
+
+import { fwOlder, semver } from "../src/js/lib/fw.js";
+test("fwOlder: only a plainly older firmware is reported", () => {
+  assert.deepEqual(semver("v0.3.1-ee14d98-dirty"), [0, 3, 1]);
+  assert.equal(fwOlder("0.3.1", "0.3.2"), true);
+  assert.equal(fwOlder("0.2.9", "0.3.0"), true);
+  assert.equal(fwOlder("0.3.2", "0.3.2"), false);
+  assert.equal(fwOlder("v0.3.2-abc-dirty", "0.3.2"), false);
+  assert.equal(fwOlder("0.4.0", "0.3.2"), false);
+  assert.equal(fwOlder("", "0.3.2"), false);
+  assert.equal(fwOlder("0.3.1", ""), false);
+  assert.equal(fwOlder("weird", "0.3.2"), false);
+});

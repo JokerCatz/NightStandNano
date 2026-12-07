@@ -4,7 +4,8 @@
 // on the not-connected screens that points to the flasher page (flash/, relative to this page).
 import { app, $, on, emit, setT, setRaw } from "../core/app.js";
 import { send } from "../core/link.js";
-import { parseVer, parseHw } from "../lib/fw.js";
+import { parseVer, parseHw, fwOlder } from "../lib/fw.js";
+import { openSheet } from "../core/sheet.js";
 
 let ver = null, hw = null, loaded = false;   // loaded: the answers of this connection have arrived (null then means "the firmware did not say")
 export const fwVersion = () => ver;
@@ -20,6 +21,19 @@ export async function loadFw() {
   if (app.link !== "on" && !h.length) return;
   ver = parseVer(v); hw = parseHw(h); loaded = true;
   render(); emit("fw");
+  oldFirmware();
+}
+
+// The box runs an older firmware than this page belongs to: say so once per connection (and once per version in this tab, "Later" is
+// remembered), and lead to the update page, because the other pages may not fit that firmware.
+const WEB = typeof __WEB_VERSION__ === "string" ? __WEB_VERSION__ : "";
+function oldFirmware() {
+  if (!ver || !fwOlder(ver.version, WEB)) return;
+  const key = "nsn.fwold." + ver.version;
+  try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) { /* no storage: ask every time */ }
+  setT($("fwOldText"), "fwold.text", { fw: ver.version.replace(/^v/, ""), web: WEB });
+  $("fwOldGo").onclick = () => { location.hash = "#/settings/update"; };   // a change of route closes the sheet
+  openSheet("fwOldSheet");
 }
 
 // a part is { key, p } (translated, follows the language) or { raw } (as is); a line is parts joined by " · "
