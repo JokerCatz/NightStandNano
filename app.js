@@ -817,6 +817,11 @@
         "sch.ex.d2": { en: "Last day", "zh-TW": "\u7D50\u675F\u65E5\u671F", "zh-CN": "\u7ED3\u675F\u65E5\u671F" },
         "sch.ex.t2": { en: "Time on the last day", "zh-TW": "\u7D50\u675F\u6642\u9593", "zh-CN": "\u7ED3\u675F\u65F6\u95F4" },
         "sch.ex.addgo": { en: "Add", "zh-TW": "\u52A0\u5165", "zh-CN": "\u52A0\u5165" },
+        "fwold.title": { en: "Firmware update needed", "zh-TW": "\u97CC\u9AD4\u9700\u8981\u66F4\u65B0", "zh-CN": "\u56FA\u4EF6\u9700\u8981\u66F4\u65B0" },
+        "fwold.text": { en: "The box runs firmware {fw}, but this page is made for {web}. Some pages may not work or may look different until the box is updated.", "zh-TW": "\u76D2\u5B50\u7684\u97CC\u9AD4\u662F {fw}\uFF0C\u4F46\u9019\u500B\u7DB2\u9801\u662F\u70BA {web} \u505A\u7684\u3002\u66F4\u65B0\u4E4B\u524D\uFF0C\u6709\u4E9B\u9801\u9762\u53EF\u80FD\u7121\u6CD5\u4F7F\u7528\u6216\u986F\u793A\u4E0D\u540C\u3002", "zh-CN": "\u76D2\u5B50\u7684\u56FA\u4EF6\u662F {fw}\uFF0C\u4F46\u8FD9\u4E2A\u7F51\u9875\u662F\u4E3A {web} \u505A\u7684\u3002\u66F4\u65B0\u4E4B\u524D\uFF0C\u6709\u4E9B\u9875\u9762\u53EF\u80FD\u65E0\u6CD5\u4F7F\u7528\u6216\u663E\u793A\u4E0D\u540C\u3002" },
+        "fwold.about": { en: "The box downloads the update from GitHub itself, so it must be connected to Wi-Fi. A failed update goes back to the current version by itself.", "zh-TW": "\u66F4\u65B0\u7531\u76D2\u5B50\u81EA\u5DF1\u5F9E GitHub \u4E0B\u8F09\uFF0C\u9700\u8981\u76D2\u5B50\u5DF2\u9023\u4E0A Wi-Fi\u3002\u66F4\u65B0\u5931\u6557\u6703\u81EA\u52D5\u9000\u56DE\u73FE\u5728\u7684\u7248\u672C\u3002", "zh-CN": "\u66F4\u65B0\u7531\u76D2\u5B50\u81EA\u5DF1\u4ECE GitHub \u4E0B\u8F7D\uFF0C\u9700\u8981\u76D2\u5B50\u5DF2\u8FDE\u4E0A Wi-Fi\u3002\u66F4\u65B0\u5931\u8D25\u4F1A\u81EA\u52A8\u9000\u56DE\u73B0\u5728\u7684\u7248\u672C\u3002" },
+        "fwold.later": { en: "Later", "zh-TW": "\u7A0D\u5F8C", "zh-CN": "\u7A0D\u540E" },
+        "fwold.go": { en: "Go to update", "zh-TW": "\u524D\u5F80\u66F4\u65B0", "zh-CN": "\u524D\u5F80\u66F4\u65B0" },
         "idle.notice": { en: "Disconnected after {m} minutes without use, so that other devices can connect. Tap Connect to continue.", "zh-TW": "{m} \u5206\u9418\u6C92\u6709\u64CD\u4F5C\uFF0C\u5DF2\u81EA\u52D5\u4E2D\u65B7\u9023\u7DDA\uFF0C\u8B93\u5176\u4ED6\u88DD\u7F6E\u53EF\u4EE5\u9023\u7DDA\u3002\u6309\u300C\u9023\u7DDA\u300D\u7E7C\u7E8C\u4F7F\u7528\u3002", "zh-CN": "{m} \u5206\u949F\u6CA1\u6709\u64CD\u4F5C\uFF0C\u5DF2\u81EA\u52A8\u65AD\u5F00\u8FDE\u63A5\uFF0C\u8BA9\u5176\u4ED6\u8BBE\u5907\u53EF\u4EE5\u8FDE\u63A5\u3002\u6309\u201C\u8FDE\u63A5\u201D\u7EE7\u7EED\u4F7F\u7528\u3002" },
         "cb.aria": { en: "Playback controls", "zh-TW": "\u64AD\u653E\u63A7\u5236", "zh-CN": "\u64AD\u653E\u63A7\u5236" },
         "tr.playOnly": { en: "Play", "zh-TW": "\u64AD\u653E", "zh-CN": "\u64AD\u653E" },
@@ -1827,6 +1832,16 @@
     }
     if (e.detail) p.x = e.detail;
     return { key: e.key, p };
+  }
+  function semver(v) {
+    const m = /^v?(\d+)\.(\d+)\.(\d+)/.exec(v || "");
+    return m ? [+m[1], +m[2], +m[3]] : null;
+  }
+  function fwOlder(fw, web) {
+    const a = semver(fw), b = semver(web);
+    if (!a || !b) return false;
+    for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i];
+    return false;
   }
   var numify, VERDICTS, PLAY_ERR, OUT_KEYS, outParam, chipDetail, heavyDetail, khz, inZip, isZipEntry;
   var init_fw = __esm({
@@ -8237,7 +8252,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "5b65e7fd" : "dev";
+      BUILD = true ? "267f39f2" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
@@ -8428,6 +8443,21 @@
     loaded = true;
     render();
     emit("fw");
+    oldFirmware();
+  }
+  function oldFirmware() {
+    if (!ver || !fwOlder(ver.version, WEB)) return;
+    const key = "nsn.fwold." + ver.version;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch (e) {
+    }
+    setT2($("fwOldText"), "fwold.text", { fw: ver.version.replace(/^v/, ""), web: WEB });
+    $("fwOldGo").onclick = () => {
+      location.hash = "#/settings/update";
+    };
+    openSheet("fwOldSheet");
   }
   function line(parts, cls) {
     const d4 = document.createElement("div");
@@ -8507,17 +8537,19 @@
     render();
     renderFlashHint();
   }
-  var ver, hw, loaded, fwVersion, ledDisabled, word, renderFlashHint;
+  var ver, hw, loaded, fwVersion, ledDisabled, WEB, word, renderFlashHint;
   var init_fw2 = __esm({
     "src/js/pages/fw.js"() {
       init_app();
       init_link();
       init_fw();
+      init_sheet();
       ver = null;
       hw = null;
       loaded = false;
       fwVersion = () => ver;
       ledDisabled = () => hw && hw.led ? hw.led.on === 0 : null;
+      WEB = true ? "0.3.3" : "";
       word = (prefix, v, fallbackOnly) => new RegExp("^(" + fallbackOnly + ")$").test(v) ? { key: prefix + v } : { raw: v || "" };
       renderFlashHint = () => {
         $("flashHint").hidden = !(app.link === "off" && (app.route === "now" || app.route === "settings"));
@@ -9331,7 +9363,7 @@
         globalThis.NSN_DEMO_HB = (globalThis.NSN_DEMO_HB || 0) + 1;
         return ["hb ok"];
       }
-      if (cmd === "ver") return ["ver 0.2.6 idf=v6.1 chip=esp32s31 built=874f52d83"];
+      if (cmd === "ver") return [`ver ${new URLSearchParams(location.search).get("fw") === "old" ? "0.2.6" : "0.3.3"} idf=v6.1 chip=esp32s31 built=874f52d83`];
       if (cmd === "ota" || cmd.startsWith("ota ")) return otaReply(cmd);
       if (cmd === "sched" || cmd.startsWith("sched ")) return schedReply(cmd);
       if (cmd === "hw") return hwReply();
