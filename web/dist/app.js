@@ -8252,7 +8252,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "267f39f2" : "dev";
+      BUILD = true ? "98aa6a0c" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
@@ -8432,6 +8432,818 @@
     }
   });
 
+  // src/js/lib/ota.js
+  function parseOta(lines) {
+    for (const l of lines || []) {
+      if (!/^ota slot=/.test(l)) continue;
+      const o = {};
+      for (const m of l.matchAll(/(\w+)=(\S*)/g)) o[m[1]] = m[2];
+      const us = (v) => v === void 0 || v === "_" ? "" : v;
+      return {
+        slot: us(o.slot),
+        state: us(o.state),
+        other: us(o.other),
+        otherVer: us(o.other_ver),
+        latest: us(o.latest),
+        avail: o.avail === "1",
+        job: { phase: us(o.job) || "idle", done: +o.done || 0, total: +o.total || 0, pct: +o.pct || 0, kbps: +o.kbps || 0, err: us(o.err) }
+      };
+    }
+    return null;
+  }
+  function parseStart(lines) {
+    for (const l of lines || []) {
+      if (/^ota: started/.test(l)) return "started";
+      if (/^ota: busy/.test(l)) return "busy";
+      if (/^ota: /.test(l)) return "refused";
+    }
+    return "";
+  }
+  var jobBusy;
+  var init_ota = __esm({
+    "src/js/lib/ota.js"() {
+      jobBusy = (j) => !!j && ["check", "download", "write", "verify", "reboot"].includes(j.phase);
+    }
+  });
+
+  // src/js/lib/card.js
+  function kv2(s) {
+    const o = {}, re = /(\w+)=(?:"([^"]*)"|(\S+))/g;
+    let m;
+    while (m = re.exec(s)) o[m[1]] = m[2] !== void 0 ? m[2] : m[3];
+    return o;
+  }
+  function parseCard(lines) {
+    const l = lines.find((x) => /^card state=/.test(x));
+    if (!l) return null;
+    const o = kv2(l);
+    return { state: o.state, size: num2(o.size), free: num2(o.free), fs: o.fs && o.fs !== "?" ? o.fs : "", name: o.name || "", fmt: o.fmt || "idle" };
+  }
+  function parseTest(lines) {
+    const r = { seen: false, running: false, kind: "", pct: 0, fail: null, raw: null, file: null, basis: null, rows: [] };
+    for (const l of lines) {
+      let m;
+      if (m = /^cardtest state (\w+)(?: (raw|file) (\d+)%)?/.exec(l)) {
+        r.seen = true;
+        r.running = m[1] === "running";
+        if (m[2]) {
+          r.kind = m[2];
+          r.pct = +m[3];
+        }
+      } else if (m = /^cardtest fail (raw|file) (.+)$/.exec(l)) r.fail = { kind: m[1], why: m[2].trim() };
+      else if (m = /^cardtest (raw|file) (\S.*)$/.exec(l)) r[m[1]] = kv2(m[2]);
+      else if (m = /^cardtest basis (raw|file) speed=([\d.]+)/.exec(l)) r.basis = { kind: m[1], speed: +m[2] };
+      else if (m = /^cardtest mark (raw|file) speed=([\d.]+)/.exec(l)) r.rows.push({ mark: m[1], speed: +m[2] });
+      else if (m = /^cardtest fmt "([^"]*)"\s*(.*)$/.exec(l)) {
+        const o = kv2(m[2]);
+        r.rows.push({ name: m[1], need: o.need, grade: o.grade || "unknown" });
+      }
+    }
+    return r;
+  }
+  function parseCheck(lines) {
+    const h = lines.find((x) => /^cardcheck state /.test(x));
+    if (!h) return null;
+    const m = /^cardcheck state (\w+)/.exec(h);
+    return { state: m[1], problems: lines.filter((x) => /^cardcheck problem /.test(x)).map((x) => x.replace(/^cardcheck problem /, "").trim()) };
+  }
+  function fmtBytes(n) {
+    if (n === null) return null;
+    if (n >= 1e12) return (n / 1e12).toFixed(2) + " TB";
+    if (n >= 1e9) return (n / 1e9).toFixed(2) + " GB";
+    if (n >= 1e6) return Math.round(n / 1e6) + " MB";
+    return Math.round(n / 1e3) + " KB";
+  }
+  function fmtWhy(r) {
+    if (/readable/i.test(r)) return { t: "card.fmt.why.readable" };
+    if (/wrong|mismatch|invalid|bad code|incorrect/i.test(r)) return { t: "card.fmt.why.wrong" };
+    if (/late|expire|time/i.test(r)) return { t: "card.fmt.why.late" };
+    return reasonP(r);
+  }
+  function mount2(o) {
+    const { box, banner, send: send2, getState, isOn, tabOpen } = o;
+    const S2 = { card: null, test: null, testMsg: null, check: null, checkBusy: false, fmt: { phase: "idle", plan: null, code: "", deadline: 0, msg: null, result: null } };
+    let loading = null, lastCard = null, lastCc = null, testTimer = 0, fmtTimer = 0, cdTimer = 0, polling = false, fmtPolling = false, fmtBusy = false, fmtSig = "";
+    const factsEl = el3("div", "cfacts"), checkEl = el3("div"), testEl = el3("div"), fmtEl = el3("div");
+    box.textContent = "";
+    box.append(factsEl, checkEl, testEl, fmtEl);
+    const bn = { text: el3("span", "grow"), btn: elT("button", "", "card.warn.open") };
+    banner.textContent = "";
+    banner.append(bn.text, bn.btn);
+    bn.btn.onclick = () => o.openTab();
+    function kind() {
+      const st2 = getState();
+      if (st2 && st2.card) return st2.card;
+      if (!st2 && !isOn()) return "";
+      return S2.card ? { mounted: "ok", unreadable: "bad", none: "none" }[S2.card.state] || "" : "";
+    }
+    function renderBanner() {
+      const st2 = getState(), k2 = st2 && st2.card;
+      const cc = !!st2 && k2 === "ok" && st2.cc > 0;
+      const show = !!st2 && (k2 === "none" || k2 === "bad" || cc);
+      banner.hidden = !show;
+      if (show) setT3(bn.text, k2 === "none" ? "card.warn.none" : k2 === "bad" ? "card.warn.bad" : "card.warn.content", cc ? { n: st2.cc } : void 0);
+    }
+    function renderCheck() {
+      checkEl.textContent = "";
+      if (kind() !== "ok" || !S2.check) return;
+      const C = S2.check;
+      checkEl.append(elT("h4", "", "card.cc.title"));
+      if (C.state === "running") checkEl.append(elT("div", "mut", "card.cc.running"));
+      else if (C.state === "none") checkEl.append(elT("div", "mut", "card.checking"));
+      else if (!C.problems.length) checkEl.append(elT("div", "mut", "card.cc.ok"));
+      else {
+        const ul = el3("ul", "cclist");
+        for (const p of C.problems) {
+          const li = el3("li"), d4 = cardProblem(p);
+          if (d4) setT3(li, d4.key, d4.p);
+          else li.textContent = p;
+          ul.append(li);
+        }
+        checkEl.append(ul);
+      }
+      const b = elT("button", "", "card.cc.run");
+      b.type = "button";
+      b.disabled = S2.checkBusy || !isOn() || C.state === "running";
+      b.onclick = async () => {
+        S2.checkBusy = true;
+        renderCheck();
+        try {
+          await send2("cardcheck run");
+          await new Promise((r) => setTimeout(r, 1500));
+          const c = parseCheck(await send2("cardcheck"));
+          if (c) S2.check = c;
+        } finally {
+          S2.checkBusy = false;
+          renderAll();
+        }
+      };
+      const row2 = el3("div", "row");
+      row2.append(b);
+      checkEl.append(row2);
+    }
+    function renderFacts() {
+      const k2 = kind(), c = S2.card;
+      factsEl.textContent = "";
+      if (!isOn() && !getState()) {
+        factsEl.append(elT("div", "mut", "card.wait"));
+        return;
+      }
+      if (k2 === "none") {
+        factsEl.append(elT("div", "cstate", "card.state.none"));
+        return;
+      }
+      if (k2 === "bad") {
+        factsEl.append(elT("div", "cstate bad", "card.state.bad"));
+        if (c && c.state === "unreadable" && (c.size !== null || c.name)) {
+          const d4 = el3("div", "mut"), size = c.size !== null ? fmtBytes(c.size) : { t: "card.unknown" };
+          if (c.name) setT3(d4, "card.facts.bad", { size, name: c.name });
+          else if (c.size !== null) setRaw3(d4, size);
+          factsEl.append(d4);
+        }
+        return;
+      }
+      if (k2 === "ok" && c && c.state === "mounted") {
+        const d4 = el3("div", "cstate");
+        setT3(d4, "card.facts.ok", {
+          size: c.size !== null ? fmtBytes(c.size) : { t: "card.checking" },
+          free: c.free !== null ? fmtBytes(c.free) : { t: "card.checking" },
+          fs: c.fs || { t: "card.checking" },
+          name: c.name || { t: "card.noname" }
+        });
+        factsEl.append(d4);
+        return;
+      }
+      factsEl.append(elT("div", "mut", k2 === "ok" ? "card.checking" : "card.na"));
+    }
+    const KINDS = { raw: "card.test.raw", file: "card.test.file" };
+    function renderTest() {
+      testEl.textContent = "";
+      if (kind() !== "ok") return;
+      const T2 = S2.test, running = !!(T2 && T2.running);
+      testEl.append(elT("div", "csub", "card.test.title"));
+      const row2 = el3("div", "row");
+      for (const kd of ["raw", "file"]) {
+        const b = elT("button", "ctl", KINDS[kd]);
+        b.dataset.kind = kd;
+        b.disabled = !isOn() || running;
+        b.onclick = () => startTest(kd);
+        row2.append(b);
+      }
+      testEl.append(row2, elT("div", "mut cnote", "card.test.note"));
+      if (running) {
+        const p = el3("div", "cprogwrap");
+        p.append(elT("div", "cprogtxt", T2.kind === "file" ? "card.test.running.file" : "card.test.running.raw", { pct: T2.pct }));
+        const bar = el3("div", "cprog");
+        bar.setAttribute("role", "progressbar");
+        bar.setAttribute("aria-valuemin", "0");
+        bar.setAttribute("aria-valuemax", "100");
+        bar.setAttribute("aria-valuenow", T2.pct);
+        const i = el3("i");
+        i.style.width = T2.pct + "%";
+        bar.append(i);
+        const cb = elT("button", "ctl", "btn.cancel");
+        cb.disabled = !isOn();
+        cb.onclick = cancelTest;
+        const r2 = el3("div", "row");
+        bar.style.flex = "1 1 8rem";
+        r2.append(bar, cb);
+        p.append(r2);
+        testEl.append(p);
+      }
+      if (S2.testMsg) {
+        const m = elT("div", "cmsg" + (S2.testMsg.bad ? " bad" : ""), S2.testMsg.key, S2.testMsg.params);
+        m.setAttribute("role", "status");
+        testEl.append(m);
+      }
+      if (T2 && T2.fail && !running) {
+        const m = elT("div", "cmsg bad", "card.test.fail", { kind: { t: KINDS[T2.fail.kind] }, why: reasonP(T2.fail.why) });
+        testEl.append(m);
+      }
+      if (T2 && !running) renderResults(T2);
+    }
+    function group(titleKey, time2) {
+      const gp = el3("div", "cgrp"), h = el3("div", "cgh");
+      h.append(elT("strong", "", titleKey));
+      if (time2) h.append(el3("span", "mut", when(time2)));
+      gp.append(h);
+      return gp;
+    }
+    function kvRows(gp, rows) {
+      const d4 = el3("div", "ckv");
+      for (const [k2, v] of rows) {
+        d4.append(elT("span", "", k2));
+        const s = el3("span");
+        if (typeof v === "string") s.textContent = v;
+        else setT3(s, v.t);
+        d4.append(s);
+      }
+      gp.append(d4);
+    }
+    function renderResults(T2) {
+      const res = el3("div", "cres");
+      if (T2.raw) {
+        const gp = group("card.test.raw", T2.raw.time), r = T2.raw;
+        kvRows(gp, [
+          ["card.res.read3", `${mbs(r.avg16)} / ${mbs(r.slow16)} / ${mbs(r.max64)} MB/s`],
+          ["card.res.worst", num2(r.worst_us) !== null ? (num2(r.worst_us) / 1e3).toFixed(1) + " ms" : "?"]
+        ]);
+        res.append(gp);
+      }
+      if (T2.file) {
+        const gp = group("card.test.file", T2.file.time), f = T2.file;
+        kvRows(gp, [["card.res.write", mbs(f.write) + " MB/s"], ["card.res.read", mbs(f.read) + " MB/s"], ["card.res.verify", { t: f.verify === "1" ? "card.res.pass" : "card.res.nopass" }]]);
+        res.append(gp);
+      }
+      const fmts = T2.rows.filter((x) => x.name !== void 0);
+      if (fmts.length) {
+        const gp = el3("div", "cgrp");
+        gp.append(el3("div", "cgh"));
+        gp.firstChild.append(elT("strong", "", "card.ladder.title"));
+        if (T2.basis && T2.basis.speed > 0) gp.append(elT("div", "mut cnote", "card.ladder.basis", { what: { t: KINDS[T2.basis.kind] } }));
+        for (const r of T2.rows) {
+          if (r.mark) {
+            if (!(r.speed > 0)) continue;
+            const m = el3("div", "cmark" + (T2.basis && T2.basis.kind === r.mark ? " basis" : ""));
+            m.append(elT("span", "", r.mark === "raw" ? "card.ladder.markRaw" : "card.ladder.markFile", { v: r.speed.toFixed(2) }));
+            gp.append(m);
+          } else {
+            const l = el3("div", "cl");
+            l.append(el3("span", "cln", r.name));
+            const need = elT("span", "mut", "card.ladder.need", { v: mbs(r.need) });
+            const g2 = ["ok", "marginal", "slow"].includes(r.grade) ? r.grade : "unknown";
+            const b = elT("span", "gb " + g2, "card.grade." + g2);
+            l.append(need, b);
+            gp.append(l);
+          }
+        }
+        gp.append(elT("div", "mut cnote help", "card.ladder.hint"));
+        res.append(gp);
+      }
+      testEl.append(res);
+    }
+    async function startTest(kd) {
+      S2.testMsg = null;
+      const r = await send2("cardtest " + kd);
+      const line2 = r.find((l) => /^cardtest:/.test(l)) || "";
+      let m;
+      if (/^cardtest: started/.test(line2)) S2.test = Object.assign(S2.test || parseTest([]), { running: true, kind: kd, pct: 0, fail: null });
+      else if (m = /^cardtest: refused\s*(.*)$/.exec(line2)) S2.testMsg = { key: "card.test.refused", params: { why: reasonP(m[1].trim() || "?") }, bad: true };
+      else S2.testMsg = { key: "card.test.noreply", bad: true };
+      renderTest();
+      schedule2();
+      if (S2.test && S2.test.running) pollTest();
+    }
+    async function cancelTest() {
+      const r = await send2("cardtest cancel");
+      S2.testMsg = r.some((l) => /cancelled/.test(l)) ? { key: "card.test.cancelled" } : null;
+      await pollTest();
+    }
+    async function pollTest() {
+      if (polling) return;
+      polling = true;
+      try {
+        const p = parseTest(await send2("cardtest"));
+        if (p.seen) {
+          S2.test = p;
+        }
+      } finally {
+        polling = false;
+      }
+      renderTest();
+      schedule2();
+    }
+    function schedule2() {
+      const want = isOn() && !document.hidden && tabOpen() && S2.test && S2.test.running;
+      if (want && !testTimer) testTimer = setInterval(() => {
+        if (!isOn() || document.hidden || !tabOpen()) {
+          schedule2();
+          return;
+        }
+        pollTest();
+      }, 1e3);
+      else if (!want && testTimer) {
+        clearInterval(testTimer);
+        testTimer = 0;
+      }
+      const fwant = isOn() && S2.fmt.phase === "running";
+      if (fwant && !fmtTimer) fmtTimer = setInterval(pollFmt, 1e3);
+      else if (!fwant && fmtTimer) {
+        clearInterval(fmtTimer);
+        fmtTimer = 0;
+      }
+    }
+    const F10 = S2.fmt;
+    function fmtVisible() {
+      return kind() === "bad" || F10.phase === "running" || F10.phase === "result";
+    }
+    function setPhase(phase, extra) {
+      Object.assign(F10, { phase, plan: F10.plan, code: "", deadline: 0, msg: null, result: null }, extra || {});
+      clearInterval(cdTimer);
+      cdTimer = 0;
+      if (phase === "plan1" || phase === "plan2") {
+        F10.deadline = Date.now() + TTL * 1e3;
+        cdTimer = setInterval(tickCountdown, 250);
+      }
+      if (phase === "idle" && !extra) F10.plan = null;
+      renderFmt(true);
+      schedule2();
+    }
+    function tickCountdown() {
+      const s = Math.ceil((F10.deadline - Date.now()) / 1e3), sp = fmtEl.querySelector(".ccount");
+      if (s <= 0) {
+        send2("cardfmt cancel");
+        setPhase("idle", { msg: { key: "card.fmt.expired", bad: true } });
+        return;
+      }
+      if (sp) setT3(sp, "card.fmt.countdown", { s });
+    }
+    function renderFmt(force) {
+      const vis = fmtVisible();
+      const sig = JSON.stringify([vis, F10.phase, F10.plan, F10.code, F10.msg, F10.result, isOn()]);
+      if (!force && sig === fmtSig) return;
+      fmtSig = sig;
+      fmtEl.textContent = "";
+      if (!vis) return;
+      const wrap = el3("div", "cfmt" + (F10.phase === "plan2" ? " final" : ""));
+      wrap.setAttribute("role", "group");
+      fmtEl.append(wrap);
+      if (F10.phase === "idle") {
+        wrap.append(elT("div", "csub nomt", "card.fmt.title"), elT("div", "", "card.fmt.explain"));
+        if (F10.msg) {
+          const m = elT("div", "cmsg" + (F10.msg.bad ? " bad" : ""), F10.msg.key, F10.msg.params);
+          m.setAttribute("role", "status");
+          wrap.append(m);
+        }
+        const b = elT("button", "ctl danger", "card.fmt.start");
+        b.style.marginTop = ".7rem";
+        b.disabled = !isOn();
+        b.onclick = startFmt;
+        wrap.append(b);
+      } else if (F10.phase === "plan1" || F10.phase === "plan2") {
+        const second = F10.phase === "plan2";
+        wrap.append(elT("div", "csub nomt", second ? "card.fmt.s2.title" : "card.fmt.s1.title"));
+        if (F10.plan) wrap.append(elT("div", "", "card.fmt.plan", { fs: F10.plan.fs || "?", label: F10.plan.label || "?", size: F10.plan.size !== null ? fmtBytes(F10.plan.size) : "?" }));
+        wrap.append(elT("div", "cwarn", "card.fmt.warn"));
+        wrap.append(elT("div", "", second ? "card.fmt.s2.how" : "card.fmt.s1.how"));
+        const code = el3("div", "ccode", F10.code);
+        code.setAttribute("aria-label", t5("card.fmt.code.aria"));
+        code.setAttribute("data-i18n-aria", "card.fmt.code.aria");
+        wrap.append(code);
+        const inp = el3("input");
+        inp.type = "text";
+        inp.inputMode = "numeric";
+        inp.maxLength = 4;
+        inp.autocomplete = "off";
+        inp.spellcheck = false;
+        inp.className = "ccodein";
+        inp.setAttribute("data-i18n-aria", "card.fmt.input.aria");
+        inp.setAttribute("aria-label", t5("card.fmt.input.aria"));
+        inp.setAttribute("data-i18n-placeholder", "card.fmt.input.ph");
+        inp.setAttribute("placeholder", t5("card.fmt.input.ph"));
+        inp.oninput = () => {
+          const v = inp.value.replace(/\D/g, "").slice(0, 4);
+          if (v !== inp.value) inp.value = v;
+          ok2.disabled = !isOn() || fmtBusy || !v;
+        };
+        const ok2 = elT("button", "ctl " + (second ? "danger" : "primary"), second ? "card.fmt.s2.go" : "card.fmt.confirm");
+        ok2.disabled = true;
+        const go = () => {
+          const v = inp.value;
+          if (v && !fmtBusy && isOn()) confirmFmt(v);
+        };
+        ok2.onclick = go;
+        inp.onkeydown = (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            go();
+          }
+        };
+        const r1 = el3("div", "row");
+        inp.style.flex = "1 1 7rem";
+        r1.append(inp, ok2);
+        wrap.append(r1);
+        const r2 = el3("div", "row cfoot");
+        const cd = el3("span", "mut ccount grow");
+        setT3(cd, "card.fmt.countdown", { s: Math.max(0, Math.ceil((F10.deadline - Date.now()) / 1e3)) });
+        const cb = elT("button", "ctl", "btn.cancel");
+        cb.disabled = !isOn();
+        cb.onclick = cancelFmt;
+        r2.append(cd, cb);
+        wrap.append(r2);
+        if (!second) setTimeout(() => {
+          if (inp.isConnected && tabOpen()) {
+            try {
+              inp.focus({ preventScroll: true });
+            } catch {
+            }
+          }
+        }, 0);
+      } else if (F10.phase === "running") {
+        wrap.append(elT("div", "csub nomt", "card.fmt.title"), elT("div", "", "card.fmt.running"));
+        const bar = el3("div", "cprog ind");
+        bar.setAttribute("role", "progressbar");
+        bar.append(el3("i"));
+        wrap.append(bar);
+      } else if (F10.phase === "result") {
+        const okr = F10.result && F10.result.ok;
+        const m = F10.result && F10.result.why ? elT("div", "cmsg bad", "card.fmt.failed", { why: reasonP(F10.result.why) }) : elT("div", "cmsg" + (okr ? " good" : " bad"), okr ? "card.fmt.done" : "card.fmt.failed0");
+        m.setAttribute("role", "status");
+        const b = elT("button", "ctl", "card.fmt.dismiss");
+        b.style.marginTop = ".6rem";
+        b.onclick = () => {
+          setPhase("idle");
+          renderAll();
+        };
+        wrap.append(m, b);
+      }
+    }
+    const fmtLine = (r) => r.find((l) => /^cardfmt:/.test(l)) || "";
+    function fmtReply(r, fromStep) {
+      const l = fmtLine(r);
+      let m;
+      if (m = /^cardfmt: confirm again (\d+)/.exec(l)) return setPhase("plan2", { code: m[1] });
+      if (m = /^cardfmt: confirm (\d+)/.exec(l)) return setPhase("plan1", { code: m[1] });
+      if (/^cardfmt: started/.test(l)) return setPhase("running");
+      if (m = /^cardfmt: refused\s*(.*)$/.exec(l)) return setPhase("idle", { msg: { key: "card.fmt.refused", params: { why: fmtWhy(m[1].trim()) }, bad: true } });
+      setPhase("idle", { msg: { key: "card.fmt.noreply", bad: true } });
+    }
+    async function startFmt() {
+      if (fmtBusy) return;
+      fmtBusy = true;
+      try {
+        const r = await send2("cardfmt");
+        const pl = r.find((l) => /^cardfmt plan\b/.test(l));
+        if (pl) {
+          const k2 = kv2(pl);
+          F10.plan = { fs: k2.fs, label: k2.label, size: num2(k2.size) };
+        } else F10.plan = null;
+        fmtReply(r, 0);
+      } finally {
+        fmtBusy = false;
+      }
+    }
+    async function confirmFmt(v) {
+      fmtBusy = true;
+      const was = F10.phase;
+      for (const e of fmtEl.querySelectorAll("button,input")) e.disabled = true;
+      try {
+        const r = await send2("cardfmt " + v);
+        fmtReply(r, was === "plan1" ? 1 : 2);
+      } finally {
+        fmtBusy = false;
+      }
+    }
+    async function cancelFmt() {
+      fmtBusy = true;
+      clearInterval(cdTimer);
+      cdTimer = 0;
+      try {
+        await send2("cardfmt cancel");
+      } finally {
+        fmtBusy = false;
+      }
+      setPhase("idle", { msg: { key: "card.fmt.cancelled" } });
+    }
+    async function pollFmt() {
+      if (fmtPolling || !isOn()) return;
+      fmtPolling = true;
+      try {
+        const r = await send2("cardfmt status");
+        const m = /^cardfmt state (\w+)(?:\s+(.*))?$/.exec(r.find((l) => /^cardfmt state\b/.test(l)) || "");
+        if (m && F10.phase === "running") {
+          if (m[1] === "done") {
+            setPhase("result", { result: { ok: true } });
+            load();
+          } else if (m[1] === "failed") {
+            setPhase("result", { result: { ok: false, why: (m[2] || "").trim() } });
+            load();
+          } else if (m[1] === "idle") {
+            setPhase("idle");
+            load();
+          }
+        }
+      } finally {
+        fmtPolling = false;
+      }
+    }
+    function renderAll() {
+      renderBanner();
+      renderFacts();
+      renderCheck();
+      renderTest();
+      renderFmt();
+      schedule2();
+    }
+    function load() {
+      if (loading) return loading;
+      loading = (async () => {
+        try {
+          if (!isOn()) return;
+          const c = parseCard(await send2("card"));
+          if (c) S2.card = c;
+          lastCard = (getState() || {}).card || lastCard;
+          if (S2.card && S2.card.state === "mounted") {
+            const p = parseTest(await send2("cardtest"));
+            if (p.seen) S2.test = p;
+            const c2 = parseCheck(await send2("cardcheck"));
+            if (c2) S2.check = c2;
+          }
+          if (F10.phase === "running" || S2.card && (S2.card.state === "unreadable" || S2.card.fmt === "running")) {
+            const r = await send2("cardfmt status");
+            const m = /^cardfmt state (\w+)/.exec(r.find((l) => /^cardfmt state\b/.test(l)) || "");
+            if (m && m[1] === "running" && F10.phase !== "running") setPhase("running");
+          }
+        } finally {
+          loading = null;
+          renderAll();
+        }
+      })();
+      return loading;
+    }
+    function onState(st2) {
+      const k2 = st2 ? st2.card : null;
+      if (st2 && (k2 !== lastCard || st2.cc !== lastCc)) {
+        lastCard = k2;
+        lastCc = st2.cc;
+        if (isOn()) load();
+      }
+      if ((F10.phase === "plan1" || F10.phase === "plan2") && k2 !== "bad") {
+        clearInterval(cdTimer);
+        cdTimer = 0;
+        Object.assign(F10, { phase: "idle", plan: null, code: "", msg: null });
+      }
+      renderAll();
+    }
+    function reset() {
+      lastCard = null;
+      lastCc = null;
+      S2.card = null;
+      S2.test = null;
+      S2.testMsg = null;
+      S2.check = null;
+      clearInterval(cdTimer);
+      cdTimer = 0;
+      Object.assign(F10, { phase: "idle", plan: null, code: "", msg: null, result: null });
+      renderAll();
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && isOn() && tabOpen()) load();
+      else schedule2();
+    });
+    renderAll();
+    return { onState, load, reset, rerender: renderAll, info: () => S2.card };
+  }
+  var I, t5, setT3, setRaw3, TTL, el3, elT, num2, mbs, when, reasonKey, reasonP;
+  var init_card = __esm({
+    "src/js/lib/card.js"() {
+      init_i18n();
+      init_events();
+      I = I18N;
+      t5 = I.t;
+      setT3 = I.setT;
+      setRaw3 = I.setRaw;
+      TTL = 30;
+      el3 = (tag, cls, text) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== void 0) e.textContent = text;
+        return e;
+      };
+      elT = (tag, cls, key, params) => {
+        const e = el3(tag, cls);
+        setT3(e, key, params);
+        return e;
+      };
+      num2 = (v) => typeof v === "string" && /^\d+(\.\d+)?$/.test(v) ? +v : null;
+      mbs = (v) => v === void 0 || v === null || v === "" || isNaN(+v) ? "?" : (+v).toFixed(2);
+      when = (s) => s ? String(s).replace("T", " ") : "";
+      reasonKey = (r) => "card.reason." + String(r).toLowerCase().replace(/[^a-z]+/g, "_").replace(/^_|_$/g, "");
+      reasonP = (r) => I.has(reasonKey(r)) ? { t: reasonKey(r) } : String(r);
+    }
+  });
+
+  // src/js/pages/ota.js
+  function kv3(k2, v, cls) {
+    const d4 = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span");
+    d4.className = "kv";
+    a.className = "mut";
+    setT2(a, k2);
+    b.className = "kvv" + (cls ? " " + cls : "");
+    if (Array.isArray(v)) setT2(b, v[0], v[1]);
+    else b.textContent = v;
+    d4.append(a, b);
+    return d4;
+  }
+  function render() {
+    const on_ = app.link === "on";
+    const box = $("otaInfo");
+    box.textContent = "";
+    if (!on_) {
+      const s = document.createElement("span");
+      s.className = "mut";
+      setT2(s, "card.wait");
+      box.append(s);
+    } else if (!supported) {
+      const s = document.createElement("span");
+      s.className = "mut";
+      setT2(s, "ota.unsupported");
+      box.append(s);
+    } else if (O) {
+      const v = fwVersion();
+      box.append(kv3("ota.version", v ? v.version : "\u2014"));
+      box.append(kv3("ota.slot", O.slot || "\u2014"));
+      box.append(kv3("ota.state", O.state ? [I18N.has("ota.st." + O.state) ? "ota.st." + O.state : "ota.st.undefined"] : "\u2014", O.state === "pending" ? "warn" : O.state === "invalid" || O.state === "aborted" ? "bad" : ""));
+      if (O.otherVer) box.append(kv3("ota.other", O.otherVer + " (" + O.other + ")"));
+      if (SYS2 && SYS2.app && SYS2.apart) box.append(kv3("ota.flash", t2("ota.flash.v", { a: MB2(SYS2.app), b: MB2(SYS2.apart), p: Math.round(SYS2.app * 100 / SYS2.apart) })));
+      const c = app.ui.card && app.ui.card.info();
+      if (c && c.state === "mounted" && c.free !== null) box.append(kv3("ota.sd", t2("ota.sd.v", { free: fmtBytes(c.free), total: c.size !== null ? fmtBytes(c.size) : "?" })));
+    }
+    const j = O && O.job, running = jobBusy(j);
+    let line2 = "", cls = "mut";
+    if (j && j.phase === "check") line2 = t2("ota.checking");
+    else if (j && j.phase === "fail") {
+      line2 = t2("ota.failed", { why: errText(j.err) });
+      cls = "bad";
+    } else if (O && O.latest) line2 = O.avail ? t2("ota.avail", { v: O.latest }) : t2("ota.uptodate", { v: O.latest });
+    else if (checked && !running) line2 = t2("ota.nolatest");
+    const st2 = $("otaState");
+    st2.className = cls;
+    st2.textContent = line2;
+    const prog = $("otaProg");
+    prog.hidden = !(j && ["download", "write", "verify", "reboot"].includes(j.phase));
+    if (!prog.hidden) {
+      $("otaBar").value = j.phase === "reboot" ? 100 : j.pct;
+      $("otaBarText").textContent = t2("ota.phase." + j.phase) + (j.phase === "download" || j.phase === "write" ? " \xB7 " + MB2(j.done) + " / " + MB2(j.total) + " MB \xB7 " + j.pct + " %" + (j.kbps ? " \xB7 " + j.kbps + " KB/s" : "") : "");
+    }
+    $("otaRestart").hidden = !(j && j.phase === "reboot") && !wentDown;
+    $("otaCheck").disabled = !on_ || !supported || running || busy3;
+    const canUpdate = on_ && supported && O && O.avail && !running && !busy3;
+    $("otaGo").hidden = !canUpdate || asked;
+    $("otaGo").textContent = t2("ota.go", { v: O ? O.latest : "" });
+    $("otaAsk").hidden = !(canUpdate && asked);
+    $("otaCancel").hidden = !(j && ["download", "write"].includes(j.phase));
+  }
+  async function poll() {
+    if (app.route !== "settings/update" || app.link !== "on" || document.hidden || busy3) return;
+    busy3 = true;
+    try {
+      const o = parseOta(await sendQuiet("ota"));
+      if (!o) supported = false;
+      else {
+        supported = true;
+        O = o;
+      }
+      if (O && O.job.phase !== lastPhase) {
+        if (lastPhase === "check" && O.job.phase === "idle") checked = true;
+        lastPhase = O.job.phase;
+      }
+      if (!SYS2 || !jobBusy(O && O.job)) {
+        const s = parseSys(await sendQuiet("sys"));
+        if (s) SYS2 = s;
+      }
+    } finally {
+      busy3 = false;
+      render();
+    }
+    if (autoCheck && supported && O && !jobBusy(O.job)) {
+      autoCheck = false;
+      asked = false;
+      checked = false;
+      await start2("ota check");
+    }
+  }
+  async function start2(cmd) {
+    busy3 = true;
+    try {
+      const r = parseStart(await send(cmd));
+      if (r !== "started") {
+        checked = true;
+      }
+    } finally {
+      busy3 = false;
+    }
+    lastPhase = "check";
+    await poll();
+  }
+  function initOta() {
+    $("otaCheck").onclick = () => {
+      asked = false;
+      checked = false;
+      start2("ota check");
+    };
+    $("otaGo").onclick = () => {
+      asked = true;
+      render();
+    };
+    $("otaNo").onclick = () => {
+      asked = false;
+      render();
+    };
+    $("otaYes").onclick = () => {
+      asked = false;
+      wentDown = false;
+      start2("ota get yes");
+      render();
+    };
+    $("otaCancel").onclick = () => send("ota cancel");
+    on("route", (key) => {
+      if (key === "settings/update") {
+        asked = false;
+        loop();
+        render();
+      } else clearInterval(timer2);
+    });
+    on("linkoff", () => {
+      const wasReboot = O && O.job && O.job.phase === "reboot";
+      if (wasReboot) wentDown = true;
+      O = null;
+      SYS2 = null;
+      render();
+    });
+    on("status", () => {
+      if (wentDown && app.link === "on") {
+        wentDown = false;
+      }
+    });
+    on("lang", render);
+    on("fw", render);
+    render();
+  }
+  var O, SYS2, busy3, asked, lastPhase, checked, wentDown, timer2, supported, autoCheck, checkOnOpen, otaInfo, MB2, errText, loop;
+  var init_ota2 = __esm({
+    "src/js/pages/ota.js"() {
+      init_app();
+      init_link();
+      init_health();
+      init_ota();
+      init_card();
+      init_i18n();
+      init_fw2();
+      O = null;
+      SYS2 = null;
+      busy3 = false;
+      asked = false;
+      lastPhase = "idle";
+      checked = false;
+      wentDown = false;
+      timer2 = 0;
+      supported = true;
+      autoCheck = false;
+      checkOnOpen = () => {
+        autoCheck = true;
+      };
+      otaInfo = () => ({ ver: fwVersion() && fwVersion().version, latest: O && O.latest, avail: !!(O && O.avail) });
+      MB2 = (n) => (n / 1048576).toFixed(1);
+      errText = (w) => I18N.has("ota.err." + w) ? t2("ota.err." + w) : w.replace(/_/g, " ");
+      loop = () => {
+        clearInterval(timer2);
+        timer2 = setInterval(poll, 1e3);
+        poll();
+      };
+    }
+  });
+
   // src/js/pages/fw.js
   async function loadFw() {
     const v = await send("ver");
@@ -8441,7 +9253,7 @@
     ver = parseVer(v);
     hw = parseHw(h);
     loaded = true;
-    render();
+    render2();
     emit("fw");
     oldFirmware();
   }
@@ -8455,6 +9267,7 @@
     }
     setT2($("fwOldText"), "fwold.text", { fw: ver.version.replace(/^v/, ""), web: WEB });
     $("fwOldGo").onclick = () => {
+      checkOnOpen();
       location.hash = "#/settings/update";
     };
     openSheet("fwOldSheet");
@@ -8495,7 +9308,7 @@
   function ledRow(l) {
     return row("hw.led", l.on === 0 ? [line([{ key: "hw.led.disabled" }])] : [line([{ key: "hw.led.line", p: { gpio: l.gpio, order: String(l.order || "").toUpperCase() } }]), line([word("hw.src.", l.src, "default|custom")], "meta")]);
   }
-  function render() {
+  function render2() {
     const box = $("hwBox");
     box.textContent = "";
     $("hwPending").hidden = !(hw && hw.pending > 0);
@@ -8527,14 +9340,14 @@
       ver = null;
       hw = null;
       loaded = false;
-      render();
+      render2();
       emit("fw");
     });
     on("linkui", renderFlashHint);
     on("linkoff", renderFlashHint);
     on("route", renderFlashHint);
-    on("lang", render);
-    render();
+    on("lang", render2);
+    render2();
     renderFlashHint();
   }
   var ver, hw, loaded, fwVersion, ledDisabled, WEB, word, renderFlashHint;
@@ -8544,6 +9357,7 @@
       init_link();
       init_fw();
       init_sheet();
+      init_ota2();
       ver = null;
       hw = null;
       loaded = false;
@@ -9688,600 +10502,7 @@
   // src/js/pages/device.js
   init_app();
   init_link();
-
-  // src/js/lib/card.js
-  init_i18n();
-  init_events();
-  var I = I18N;
-  var t5 = I.t;
-  var setT3 = I.setT;
-  var setRaw3 = I.setRaw;
-  var TTL = 30;
-  var el3 = (tag, cls, text) => {
-    const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== void 0) e.textContent = text;
-    return e;
-  };
-  var elT = (tag, cls, key, params) => {
-    const e = el3(tag, cls);
-    setT3(e, key, params);
-    return e;
-  };
-  function kv2(s) {
-    const o = {}, re = /(\w+)=(?:"([^"]*)"|(\S+))/g;
-    let m;
-    while (m = re.exec(s)) o[m[1]] = m[2] !== void 0 ? m[2] : m[3];
-    return o;
-  }
-  var num2 = (v) => typeof v === "string" && /^\d+(\.\d+)?$/.test(v) ? +v : null;
-  function parseCard(lines) {
-    const l = lines.find((x) => /^card state=/.test(x));
-    if (!l) return null;
-    const o = kv2(l);
-    return { state: o.state, size: num2(o.size), free: num2(o.free), fs: o.fs && o.fs !== "?" ? o.fs : "", name: o.name || "", fmt: o.fmt || "idle" };
-  }
-  function parseTest(lines) {
-    const r = { seen: false, running: false, kind: "", pct: 0, fail: null, raw: null, file: null, basis: null, rows: [] };
-    for (const l of lines) {
-      let m;
-      if (m = /^cardtest state (\w+)(?: (raw|file) (\d+)%)?/.exec(l)) {
-        r.seen = true;
-        r.running = m[1] === "running";
-        if (m[2]) {
-          r.kind = m[2];
-          r.pct = +m[3];
-        }
-      } else if (m = /^cardtest fail (raw|file) (.+)$/.exec(l)) r.fail = { kind: m[1], why: m[2].trim() };
-      else if (m = /^cardtest (raw|file) (\S.*)$/.exec(l)) r[m[1]] = kv2(m[2]);
-      else if (m = /^cardtest basis (raw|file) speed=([\d.]+)/.exec(l)) r.basis = { kind: m[1], speed: +m[2] };
-      else if (m = /^cardtest mark (raw|file) speed=([\d.]+)/.exec(l)) r.rows.push({ mark: m[1], speed: +m[2] });
-      else if (m = /^cardtest fmt "([^"]*)"\s*(.*)$/.exec(l)) {
-        const o = kv2(m[2]);
-        r.rows.push({ name: m[1], need: o.need, grade: o.grade || "unknown" });
-      }
-    }
-    return r;
-  }
-  function parseCheck(lines) {
-    const h = lines.find((x) => /^cardcheck state /.test(x));
-    if (!h) return null;
-    const m = /^cardcheck state (\w+)/.exec(h);
-    return { state: m[1], problems: lines.filter((x) => /^cardcheck problem /.test(x)).map((x) => x.replace(/^cardcheck problem /, "").trim()) };
-  }
-  function fmtBytes(n) {
-    if (n === null) return null;
-    if (n >= 1e12) return (n / 1e12).toFixed(2) + " TB";
-    if (n >= 1e9) return (n / 1e9).toFixed(2) + " GB";
-    if (n >= 1e6) return Math.round(n / 1e6) + " MB";
-    return Math.round(n / 1e3) + " KB";
-  }
-  var mbs = (v) => v === void 0 || v === null || v === "" || isNaN(+v) ? "?" : (+v).toFixed(2);
-  var when = (s) => s ? String(s).replace("T", " ") : "";
-  var reasonKey = (r) => "card.reason." + String(r).toLowerCase().replace(/[^a-z]+/g, "_").replace(/^_|_$/g, "");
-  var reasonP = (r) => I.has(reasonKey(r)) ? { t: reasonKey(r) } : String(r);
-  function fmtWhy(r) {
-    if (/readable/i.test(r)) return { t: "card.fmt.why.readable" };
-    if (/wrong|mismatch|invalid|bad code|incorrect/i.test(r)) return { t: "card.fmt.why.wrong" };
-    if (/late|expire|time/i.test(r)) return { t: "card.fmt.why.late" };
-    return reasonP(r);
-  }
-  function mount2(o) {
-    const { box, banner, send: send2, getState, isOn, tabOpen } = o;
-    const S2 = { card: null, test: null, testMsg: null, check: null, checkBusy: false, fmt: { phase: "idle", plan: null, code: "", deadline: 0, msg: null, result: null } };
-    let loading = null, lastCard = null, lastCc = null, testTimer = 0, fmtTimer = 0, cdTimer = 0, polling = false, fmtPolling = false, fmtBusy = false, fmtSig = "";
-    const factsEl = el3("div", "cfacts"), checkEl = el3("div"), testEl = el3("div"), fmtEl = el3("div");
-    box.textContent = "";
-    box.append(factsEl, checkEl, testEl, fmtEl);
-    const bn = { text: el3("span", "grow"), btn: elT("button", "", "card.warn.open") };
-    banner.textContent = "";
-    banner.append(bn.text, bn.btn);
-    bn.btn.onclick = () => o.openTab();
-    function kind() {
-      const st2 = getState();
-      if (st2 && st2.card) return st2.card;
-      if (!st2 && !isOn()) return "";
-      return S2.card ? { mounted: "ok", unreadable: "bad", none: "none" }[S2.card.state] || "" : "";
-    }
-    function renderBanner() {
-      const st2 = getState(), k2 = st2 && st2.card;
-      const cc = !!st2 && k2 === "ok" && st2.cc > 0;
-      const show = !!st2 && (k2 === "none" || k2 === "bad" || cc);
-      banner.hidden = !show;
-      if (show) setT3(bn.text, k2 === "none" ? "card.warn.none" : k2 === "bad" ? "card.warn.bad" : "card.warn.content", cc ? { n: st2.cc } : void 0);
-    }
-    function renderCheck() {
-      checkEl.textContent = "";
-      if (kind() !== "ok" || !S2.check) return;
-      const C = S2.check;
-      checkEl.append(elT("h4", "", "card.cc.title"));
-      if (C.state === "running") checkEl.append(elT("div", "mut", "card.cc.running"));
-      else if (C.state === "none") checkEl.append(elT("div", "mut", "card.checking"));
-      else if (!C.problems.length) checkEl.append(elT("div", "mut", "card.cc.ok"));
-      else {
-        const ul = el3("ul", "cclist");
-        for (const p of C.problems) {
-          const li = el3("li"), d4 = cardProblem(p);
-          if (d4) setT3(li, d4.key, d4.p);
-          else li.textContent = p;
-          ul.append(li);
-        }
-        checkEl.append(ul);
-      }
-      const b = elT("button", "", "card.cc.run");
-      b.type = "button";
-      b.disabled = S2.checkBusy || !isOn() || C.state === "running";
-      b.onclick = async () => {
-        S2.checkBusy = true;
-        renderCheck();
-        try {
-          await send2("cardcheck run");
-          await new Promise((r) => setTimeout(r, 1500));
-          const c = parseCheck(await send2("cardcheck"));
-          if (c) S2.check = c;
-        } finally {
-          S2.checkBusy = false;
-          renderAll();
-        }
-      };
-      const row2 = el3("div", "row");
-      row2.append(b);
-      checkEl.append(row2);
-    }
-    function renderFacts() {
-      const k2 = kind(), c = S2.card;
-      factsEl.textContent = "";
-      if (!isOn() && !getState()) {
-        factsEl.append(elT("div", "mut", "card.wait"));
-        return;
-      }
-      if (k2 === "none") {
-        factsEl.append(elT("div", "cstate", "card.state.none"));
-        return;
-      }
-      if (k2 === "bad") {
-        factsEl.append(elT("div", "cstate bad", "card.state.bad"));
-        if (c && c.state === "unreadable" && (c.size !== null || c.name)) {
-          const d4 = el3("div", "mut"), size = c.size !== null ? fmtBytes(c.size) : { t: "card.unknown" };
-          if (c.name) setT3(d4, "card.facts.bad", { size, name: c.name });
-          else if (c.size !== null) setRaw3(d4, size);
-          factsEl.append(d4);
-        }
-        return;
-      }
-      if (k2 === "ok" && c && c.state === "mounted") {
-        const d4 = el3("div", "cstate");
-        setT3(d4, "card.facts.ok", {
-          size: c.size !== null ? fmtBytes(c.size) : { t: "card.checking" },
-          free: c.free !== null ? fmtBytes(c.free) : { t: "card.checking" },
-          fs: c.fs || { t: "card.checking" },
-          name: c.name || { t: "card.noname" }
-        });
-        factsEl.append(d4);
-        return;
-      }
-      factsEl.append(elT("div", "mut", k2 === "ok" ? "card.checking" : "card.na"));
-    }
-    const KINDS = { raw: "card.test.raw", file: "card.test.file" };
-    function renderTest() {
-      testEl.textContent = "";
-      if (kind() !== "ok") return;
-      const T2 = S2.test, running = !!(T2 && T2.running);
-      testEl.append(elT("div", "csub", "card.test.title"));
-      const row2 = el3("div", "row");
-      for (const kd of ["raw", "file"]) {
-        const b = elT("button", "ctl", KINDS[kd]);
-        b.dataset.kind = kd;
-        b.disabled = !isOn() || running;
-        b.onclick = () => startTest(kd);
-        row2.append(b);
-      }
-      testEl.append(row2, elT("div", "mut cnote", "card.test.note"));
-      if (running) {
-        const p = el3("div", "cprogwrap");
-        p.append(elT("div", "cprogtxt", T2.kind === "file" ? "card.test.running.file" : "card.test.running.raw", { pct: T2.pct }));
-        const bar = el3("div", "cprog");
-        bar.setAttribute("role", "progressbar");
-        bar.setAttribute("aria-valuemin", "0");
-        bar.setAttribute("aria-valuemax", "100");
-        bar.setAttribute("aria-valuenow", T2.pct);
-        const i = el3("i");
-        i.style.width = T2.pct + "%";
-        bar.append(i);
-        const cb = elT("button", "ctl", "btn.cancel");
-        cb.disabled = !isOn();
-        cb.onclick = cancelTest;
-        const r2 = el3("div", "row");
-        bar.style.flex = "1 1 8rem";
-        r2.append(bar, cb);
-        p.append(r2);
-        testEl.append(p);
-      }
-      if (S2.testMsg) {
-        const m = elT("div", "cmsg" + (S2.testMsg.bad ? " bad" : ""), S2.testMsg.key, S2.testMsg.params);
-        m.setAttribute("role", "status");
-        testEl.append(m);
-      }
-      if (T2 && T2.fail && !running) {
-        const m = elT("div", "cmsg bad", "card.test.fail", { kind: { t: KINDS[T2.fail.kind] }, why: reasonP(T2.fail.why) });
-        testEl.append(m);
-      }
-      if (T2 && !running) renderResults(T2);
-    }
-    function group(titleKey, time2) {
-      const gp = el3("div", "cgrp"), h = el3("div", "cgh");
-      h.append(elT("strong", "", titleKey));
-      if (time2) h.append(el3("span", "mut", when(time2)));
-      gp.append(h);
-      return gp;
-    }
-    function kvRows(gp, rows) {
-      const d4 = el3("div", "ckv");
-      for (const [k2, v] of rows) {
-        d4.append(elT("span", "", k2));
-        const s = el3("span");
-        if (typeof v === "string") s.textContent = v;
-        else setT3(s, v.t);
-        d4.append(s);
-      }
-      gp.append(d4);
-    }
-    function renderResults(T2) {
-      const res = el3("div", "cres");
-      if (T2.raw) {
-        const gp = group("card.test.raw", T2.raw.time), r = T2.raw;
-        kvRows(gp, [
-          ["card.res.read3", `${mbs(r.avg16)} / ${mbs(r.slow16)} / ${mbs(r.max64)} MB/s`],
-          ["card.res.worst", num2(r.worst_us) !== null ? (num2(r.worst_us) / 1e3).toFixed(1) + " ms" : "?"]
-        ]);
-        res.append(gp);
-      }
-      if (T2.file) {
-        const gp = group("card.test.file", T2.file.time), f = T2.file;
-        kvRows(gp, [["card.res.write", mbs(f.write) + " MB/s"], ["card.res.read", mbs(f.read) + " MB/s"], ["card.res.verify", { t: f.verify === "1" ? "card.res.pass" : "card.res.nopass" }]]);
-        res.append(gp);
-      }
-      const fmts = T2.rows.filter((x) => x.name !== void 0);
-      if (fmts.length) {
-        const gp = el3("div", "cgrp");
-        gp.append(el3("div", "cgh"));
-        gp.firstChild.append(elT("strong", "", "card.ladder.title"));
-        if (T2.basis && T2.basis.speed > 0) gp.append(elT("div", "mut cnote", "card.ladder.basis", { what: { t: KINDS[T2.basis.kind] } }));
-        for (const r of T2.rows) {
-          if (r.mark) {
-            if (!(r.speed > 0)) continue;
-            const m = el3("div", "cmark" + (T2.basis && T2.basis.kind === r.mark ? " basis" : ""));
-            m.append(elT("span", "", r.mark === "raw" ? "card.ladder.markRaw" : "card.ladder.markFile", { v: r.speed.toFixed(2) }));
-            gp.append(m);
-          } else {
-            const l = el3("div", "cl");
-            l.append(el3("span", "cln", r.name));
-            const need = elT("span", "mut", "card.ladder.need", { v: mbs(r.need) });
-            const g2 = ["ok", "marginal", "slow"].includes(r.grade) ? r.grade : "unknown";
-            const b = elT("span", "gb " + g2, "card.grade." + g2);
-            l.append(need, b);
-            gp.append(l);
-          }
-        }
-        gp.append(elT("div", "mut cnote help", "card.ladder.hint"));
-        res.append(gp);
-      }
-      testEl.append(res);
-    }
-    async function startTest(kd) {
-      S2.testMsg = null;
-      const r = await send2("cardtest " + kd);
-      const line2 = r.find((l) => /^cardtest:/.test(l)) || "";
-      let m;
-      if (/^cardtest: started/.test(line2)) S2.test = Object.assign(S2.test || parseTest([]), { running: true, kind: kd, pct: 0, fail: null });
-      else if (m = /^cardtest: refused\s*(.*)$/.exec(line2)) S2.testMsg = { key: "card.test.refused", params: { why: reasonP(m[1].trim() || "?") }, bad: true };
-      else S2.testMsg = { key: "card.test.noreply", bad: true };
-      renderTest();
-      schedule2();
-      if (S2.test && S2.test.running) pollTest();
-    }
-    async function cancelTest() {
-      const r = await send2("cardtest cancel");
-      S2.testMsg = r.some((l) => /cancelled/.test(l)) ? { key: "card.test.cancelled" } : null;
-      await pollTest();
-    }
-    async function pollTest() {
-      if (polling) return;
-      polling = true;
-      try {
-        const p = parseTest(await send2("cardtest"));
-        if (p.seen) {
-          S2.test = p;
-        }
-      } finally {
-        polling = false;
-      }
-      renderTest();
-      schedule2();
-    }
-    function schedule2() {
-      const want = isOn() && !document.hidden && tabOpen() && S2.test && S2.test.running;
-      if (want && !testTimer) testTimer = setInterval(() => {
-        if (!isOn() || document.hidden || !tabOpen()) {
-          schedule2();
-          return;
-        }
-        pollTest();
-      }, 1e3);
-      else if (!want && testTimer) {
-        clearInterval(testTimer);
-        testTimer = 0;
-      }
-      const fwant = isOn() && S2.fmt.phase === "running";
-      if (fwant && !fmtTimer) fmtTimer = setInterval(pollFmt, 1e3);
-      else if (!fwant && fmtTimer) {
-        clearInterval(fmtTimer);
-        fmtTimer = 0;
-      }
-    }
-    const F10 = S2.fmt;
-    function fmtVisible() {
-      return kind() === "bad" || F10.phase === "running" || F10.phase === "result";
-    }
-    function setPhase(phase, extra) {
-      Object.assign(F10, { phase, plan: F10.plan, code: "", deadline: 0, msg: null, result: null }, extra || {});
-      clearInterval(cdTimer);
-      cdTimer = 0;
-      if (phase === "plan1" || phase === "plan2") {
-        F10.deadline = Date.now() + TTL * 1e3;
-        cdTimer = setInterval(tickCountdown, 250);
-      }
-      if (phase === "idle" && !extra) F10.plan = null;
-      renderFmt(true);
-      schedule2();
-    }
-    function tickCountdown() {
-      const s = Math.ceil((F10.deadline - Date.now()) / 1e3), sp = fmtEl.querySelector(".ccount");
-      if (s <= 0) {
-        send2("cardfmt cancel");
-        setPhase("idle", { msg: { key: "card.fmt.expired", bad: true } });
-        return;
-      }
-      if (sp) setT3(sp, "card.fmt.countdown", { s });
-    }
-    function renderFmt(force) {
-      const vis = fmtVisible();
-      const sig = JSON.stringify([vis, F10.phase, F10.plan, F10.code, F10.msg, F10.result, isOn()]);
-      if (!force && sig === fmtSig) return;
-      fmtSig = sig;
-      fmtEl.textContent = "";
-      if (!vis) return;
-      const wrap = el3("div", "cfmt" + (F10.phase === "plan2" ? " final" : ""));
-      wrap.setAttribute("role", "group");
-      fmtEl.append(wrap);
-      if (F10.phase === "idle") {
-        wrap.append(elT("div", "csub nomt", "card.fmt.title"), elT("div", "", "card.fmt.explain"));
-        if (F10.msg) {
-          const m = elT("div", "cmsg" + (F10.msg.bad ? " bad" : ""), F10.msg.key, F10.msg.params);
-          m.setAttribute("role", "status");
-          wrap.append(m);
-        }
-        const b = elT("button", "ctl danger", "card.fmt.start");
-        b.style.marginTop = ".7rem";
-        b.disabled = !isOn();
-        b.onclick = startFmt;
-        wrap.append(b);
-      } else if (F10.phase === "plan1" || F10.phase === "plan2") {
-        const second = F10.phase === "plan2";
-        wrap.append(elT("div", "csub nomt", second ? "card.fmt.s2.title" : "card.fmt.s1.title"));
-        if (F10.plan) wrap.append(elT("div", "", "card.fmt.plan", { fs: F10.plan.fs || "?", label: F10.plan.label || "?", size: F10.plan.size !== null ? fmtBytes(F10.plan.size) : "?" }));
-        wrap.append(elT("div", "cwarn", "card.fmt.warn"));
-        wrap.append(elT("div", "", second ? "card.fmt.s2.how" : "card.fmt.s1.how"));
-        const code = el3("div", "ccode", F10.code);
-        code.setAttribute("aria-label", t5("card.fmt.code.aria"));
-        code.setAttribute("data-i18n-aria", "card.fmt.code.aria");
-        wrap.append(code);
-        const inp = el3("input");
-        inp.type = "text";
-        inp.inputMode = "numeric";
-        inp.maxLength = 4;
-        inp.autocomplete = "off";
-        inp.spellcheck = false;
-        inp.className = "ccodein";
-        inp.setAttribute("data-i18n-aria", "card.fmt.input.aria");
-        inp.setAttribute("aria-label", t5("card.fmt.input.aria"));
-        inp.setAttribute("data-i18n-placeholder", "card.fmt.input.ph");
-        inp.setAttribute("placeholder", t5("card.fmt.input.ph"));
-        inp.oninput = () => {
-          const v = inp.value.replace(/\D/g, "").slice(0, 4);
-          if (v !== inp.value) inp.value = v;
-          ok2.disabled = !isOn() || fmtBusy || !v;
-        };
-        const ok2 = elT("button", "ctl " + (second ? "danger" : "primary"), second ? "card.fmt.s2.go" : "card.fmt.confirm");
-        ok2.disabled = true;
-        const go = () => {
-          const v = inp.value;
-          if (v && !fmtBusy && isOn()) confirmFmt(v);
-        };
-        ok2.onclick = go;
-        inp.onkeydown = (e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            go();
-          }
-        };
-        const r1 = el3("div", "row");
-        inp.style.flex = "1 1 7rem";
-        r1.append(inp, ok2);
-        wrap.append(r1);
-        const r2 = el3("div", "row cfoot");
-        const cd = el3("span", "mut ccount grow");
-        setT3(cd, "card.fmt.countdown", { s: Math.max(0, Math.ceil((F10.deadline - Date.now()) / 1e3)) });
-        const cb = elT("button", "ctl", "btn.cancel");
-        cb.disabled = !isOn();
-        cb.onclick = cancelFmt;
-        r2.append(cd, cb);
-        wrap.append(r2);
-        if (!second) setTimeout(() => {
-          if (inp.isConnected && tabOpen()) {
-            try {
-              inp.focus({ preventScroll: true });
-            } catch {
-            }
-          }
-        }, 0);
-      } else if (F10.phase === "running") {
-        wrap.append(elT("div", "csub nomt", "card.fmt.title"), elT("div", "", "card.fmt.running"));
-        const bar = el3("div", "cprog ind");
-        bar.setAttribute("role", "progressbar");
-        bar.append(el3("i"));
-        wrap.append(bar);
-      } else if (F10.phase === "result") {
-        const okr = F10.result && F10.result.ok;
-        const m = F10.result && F10.result.why ? elT("div", "cmsg bad", "card.fmt.failed", { why: reasonP(F10.result.why) }) : elT("div", "cmsg" + (okr ? " good" : " bad"), okr ? "card.fmt.done" : "card.fmt.failed0");
-        m.setAttribute("role", "status");
-        const b = elT("button", "ctl", "card.fmt.dismiss");
-        b.style.marginTop = ".6rem";
-        b.onclick = () => {
-          setPhase("idle");
-          renderAll();
-        };
-        wrap.append(m, b);
-      }
-    }
-    const fmtLine = (r) => r.find((l) => /^cardfmt:/.test(l)) || "";
-    function fmtReply(r, fromStep) {
-      const l = fmtLine(r);
-      let m;
-      if (m = /^cardfmt: confirm again (\d+)/.exec(l)) return setPhase("plan2", { code: m[1] });
-      if (m = /^cardfmt: confirm (\d+)/.exec(l)) return setPhase("plan1", { code: m[1] });
-      if (/^cardfmt: started/.test(l)) return setPhase("running");
-      if (m = /^cardfmt: refused\s*(.*)$/.exec(l)) return setPhase("idle", { msg: { key: "card.fmt.refused", params: { why: fmtWhy(m[1].trim()) }, bad: true } });
-      setPhase("idle", { msg: { key: "card.fmt.noreply", bad: true } });
-    }
-    async function startFmt() {
-      if (fmtBusy) return;
-      fmtBusy = true;
-      try {
-        const r = await send2("cardfmt");
-        const pl = r.find((l) => /^cardfmt plan\b/.test(l));
-        if (pl) {
-          const k2 = kv2(pl);
-          F10.plan = { fs: k2.fs, label: k2.label, size: num2(k2.size) };
-        } else F10.plan = null;
-        fmtReply(r, 0);
-      } finally {
-        fmtBusy = false;
-      }
-    }
-    async function confirmFmt(v) {
-      fmtBusy = true;
-      const was = F10.phase;
-      for (const e of fmtEl.querySelectorAll("button,input")) e.disabled = true;
-      try {
-        const r = await send2("cardfmt " + v);
-        fmtReply(r, was === "plan1" ? 1 : 2);
-      } finally {
-        fmtBusy = false;
-      }
-    }
-    async function cancelFmt() {
-      fmtBusy = true;
-      clearInterval(cdTimer);
-      cdTimer = 0;
-      try {
-        await send2("cardfmt cancel");
-      } finally {
-        fmtBusy = false;
-      }
-      setPhase("idle", { msg: { key: "card.fmt.cancelled" } });
-    }
-    async function pollFmt() {
-      if (fmtPolling || !isOn()) return;
-      fmtPolling = true;
-      try {
-        const r = await send2("cardfmt status");
-        const m = /^cardfmt state (\w+)(?:\s+(.*))?$/.exec(r.find((l) => /^cardfmt state\b/.test(l)) || "");
-        if (m && F10.phase === "running") {
-          if (m[1] === "done") {
-            setPhase("result", { result: { ok: true } });
-            load();
-          } else if (m[1] === "failed") {
-            setPhase("result", { result: { ok: false, why: (m[2] || "").trim() } });
-            load();
-          } else if (m[1] === "idle") {
-            setPhase("idle");
-            load();
-          }
-        }
-      } finally {
-        fmtPolling = false;
-      }
-    }
-    function renderAll() {
-      renderBanner();
-      renderFacts();
-      renderCheck();
-      renderTest();
-      renderFmt();
-      schedule2();
-    }
-    function load() {
-      if (loading) return loading;
-      loading = (async () => {
-        try {
-          if (!isOn()) return;
-          const c = parseCard(await send2("card"));
-          if (c) S2.card = c;
-          lastCard = (getState() || {}).card || lastCard;
-          if (S2.card && S2.card.state === "mounted") {
-            const p = parseTest(await send2("cardtest"));
-            if (p.seen) S2.test = p;
-            const c2 = parseCheck(await send2("cardcheck"));
-            if (c2) S2.check = c2;
-          }
-          if (F10.phase === "running" || S2.card && (S2.card.state === "unreadable" || S2.card.fmt === "running")) {
-            const r = await send2("cardfmt status");
-            const m = /^cardfmt state (\w+)/.exec(r.find((l) => /^cardfmt state\b/.test(l)) || "");
-            if (m && m[1] === "running" && F10.phase !== "running") setPhase("running");
-          }
-        } finally {
-          loading = null;
-          renderAll();
-        }
-      })();
-      return loading;
-    }
-    function onState(st2) {
-      const k2 = st2 ? st2.card : null;
-      if (st2 && (k2 !== lastCard || st2.cc !== lastCc)) {
-        lastCard = k2;
-        lastCc = st2.cc;
-        if (isOn()) load();
-      }
-      if ((F10.phase === "plan1" || F10.phase === "plan2") && k2 !== "bad") {
-        clearInterval(cdTimer);
-        cdTimer = 0;
-        Object.assign(F10, { phase: "idle", plan: null, code: "", msg: null });
-      }
-      renderAll();
-    }
-    function reset() {
-      lastCard = null;
-      lastCc = null;
-      S2.card = null;
-      S2.test = null;
-      S2.testMsg = null;
-      S2.check = null;
-      clearInterval(cdTimer);
-      cdTimer = 0;
-      Object.assign(F10, { phase: "idle", plan: null, code: "", msg: null, result: null });
-      renderAll();
-    }
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && isOn() && tabOpen()) load();
-      else schedule2();
-    });
-    renderAll();
-    return { onState, load, reset, rerender: renderAll, info: () => S2.card };
-  }
-
-  // src/js/pages/device.js
+  init_card();
   init_wifi();
 
   // src/js/lib/time.js
@@ -10514,201 +10735,7 @@
 
   // src/js/main.js
   init_fw2();
-
-  // src/js/pages/ota.js
-  init_app();
-  init_link();
-  init_health();
-
-  // src/js/lib/ota.js
-  function parseOta(lines) {
-    for (const l of lines || []) {
-      if (!/^ota slot=/.test(l)) continue;
-      const o = {};
-      for (const m of l.matchAll(/(\w+)=(\S*)/g)) o[m[1]] = m[2];
-      const us = (v) => v === void 0 || v === "_" ? "" : v;
-      return {
-        slot: us(o.slot),
-        state: us(o.state),
-        other: us(o.other),
-        otherVer: us(o.other_ver),
-        latest: us(o.latest),
-        avail: o.avail === "1",
-        job: { phase: us(o.job) || "idle", done: +o.done || 0, total: +o.total || 0, pct: +o.pct || 0, kbps: +o.kbps || 0, err: us(o.err) }
-      };
-    }
-    return null;
-  }
-  var jobBusy = (j) => !!j && ["check", "download", "write", "verify", "reboot"].includes(j.phase);
-  function parseStart(lines) {
-    for (const l of lines || []) {
-      if (/^ota: started/.test(l)) return "started";
-      if (/^ota: busy/.test(l)) return "busy";
-      if (/^ota: /.test(l)) return "refused";
-    }
-    return "";
-  }
-
-  // src/js/pages/ota.js
-  init_i18n();
-  init_fw2();
-  var O = null;
-  var SYS2 = null;
-  var busy3 = false;
-  var asked = false;
-  var lastPhase = "idle";
-  var checked = false;
-  var wentDown = false;
-  var timer2 = 0;
-  var supported = true;
-  var otaInfo = () => ({ ver: fwVersion() && fwVersion().version, latest: O && O.latest, avail: !!(O && O.avail) });
-  var MB2 = (n) => (n / 1048576).toFixed(1);
-  var errText = (w) => I18N.has("ota.err." + w) ? t2("ota.err." + w) : w.replace(/_/g, " ");
-  function kv3(k2, v, cls) {
-    const d4 = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span");
-    d4.className = "kv";
-    a.className = "mut";
-    setT2(a, k2);
-    b.className = "kvv" + (cls ? " " + cls : "");
-    if (Array.isArray(v)) setT2(b, v[0], v[1]);
-    else b.textContent = v;
-    d4.append(a, b);
-    return d4;
-  }
-  function render2() {
-    const on_ = app.link === "on";
-    const box = $("otaInfo");
-    box.textContent = "";
-    if (!on_) {
-      const s = document.createElement("span");
-      s.className = "mut";
-      setT2(s, "card.wait");
-      box.append(s);
-    } else if (!supported) {
-      const s = document.createElement("span");
-      s.className = "mut";
-      setT2(s, "ota.unsupported");
-      box.append(s);
-    } else if (O) {
-      const v = fwVersion();
-      box.append(kv3("ota.version", v ? v.version : "\u2014"));
-      box.append(kv3("ota.slot", O.slot || "\u2014"));
-      box.append(kv3("ota.state", O.state ? [I18N.has("ota.st." + O.state) ? "ota.st." + O.state : "ota.st.undefined"] : "\u2014", O.state === "pending" ? "warn" : O.state === "invalid" || O.state === "aborted" ? "bad" : ""));
-      if (O.otherVer) box.append(kv3("ota.other", O.otherVer + " (" + O.other + ")"));
-      if (SYS2 && SYS2.app && SYS2.apart) box.append(kv3("ota.flash", t2("ota.flash.v", { a: MB2(SYS2.app), b: MB2(SYS2.apart), p: Math.round(SYS2.app * 100 / SYS2.apart) })));
-      const c = app.ui.card && app.ui.card.info();
-      if (c && c.state === "mounted" && c.free !== null) box.append(kv3("ota.sd", t2("ota.sd.v", { free: fmtBytes(c.free), total: c.size !== null ? fmtBytes(c.size) : "?" })));
-    }
-    const j = O && O.job, running = jobBusy(j);
-    let line2 = "", cls = "mut";
-    if (j && j.phase === "check") line2 = t2("ota.checking");
-    else if (j && j.phase === "fail") {
-      line2 = t2("ota.failed", { why: errText(j.err) });
-      cls = "bad";
-    } else if (O && O.latest) line2 = O.avail ? t2("ota.avail", { v: O.latest }) : t2("ota.uptodate", { v: O.latest });
-    else if (checked && !running) line2 = t2("ota.nolatest");
-    const st2 = $("otaState");
-    st2.className = cls;
-    st2.textContent = line2;
-    const prog = $("otaProg");
-    prog.hidden = !(j && ["download", "write", "verify", "reboot"].includes(j.phase));
-    if (!prog.hidden) {
-      $("otaBar").value = j.phase === "reboot" ? 100 : j.pct;
-      $("otaBarText").textContent = t2("ota.phase." + j.phase) + (j.phase === "download" || j.phase === "write" ? " \xB7 " + MB2(j.done) + " / " + MB2(j.total) + " MB \xB7 " + j.pct + " %" + (j.kbps ? " \xB7 " + j.kbps + " KB/s" : "") : "");
-    }
-    $("otaRestart").hidden = !(j && j.phase === "reboot") && !wentDown;
-    $("otaCheck").disabled = !on_ || !supported || running || busy3;
-    const canUpdate = on_ && supported && O && O.avail && !running && !busy3;
-    $("otaGo").hidden = !canUpdate || asked;
-    $("otaGo").textContent = t2("ota.go", { v: O ? O.latest : "" });
-    $("otaAsk").hidden = !(canUpdate && asked);
-    $("otaCancel").hidden = !(j && ["download", "write"].includes(j.phase));
-  }
-  async function poll() {
-    if (app.route !== "settings/update" || app.link !== "on" || document.hidden || busy3) return;
-    busy3 = true;
-    try {
-      const o = parseOta(await sendQuiet("ota"));
-      if (!o) supported = false;
-      else {
-        supported = true;
-        O = o;
-      }
-      if (O && O.job.phase !== lastPhase) {
-        if (lastPhase === "check" && O.job.phase === "idle") checked = true;
-        lastPhase = O.job.phase;
-      }
-      if (!SYS2 || !jobBusy(O && O.job)) {
-        const s = parseSys(await sendQuiet("sys"));
-        if (s) SYS2 = s;
-      }
-    } finally {
-      busy3 = false;
-      render2();
-    }
-  }
-  var loop = () => {
-    clearInterval(timer2);
-    timer2 = setInterval(poll, 1e3);
-    poll();
-  };
-  async function start2(cmd) {
-    busy3 = true;
-    try {
-      const r = parseStart(await send(cmd));
-      if (r !== "started") {
-        checked = true;
-      }
-    } finally {
-      busy3 = false;
-    }
-    lastPhase = "check";
-    await poll();
-  }
-  function initOta() {
-    $("otaCheck").onclick = () => {
-      asked = false;
-      checked = false;
-      start2("ota check");
-    };
-    $("otaGo").onclick = () => {
-      asked = true;
-      render2();
-    };
-    $("otaNo").onclick = () => {
-      asked = false;
-      render2();
-    };
-    $("otaYes").onclick = () => {
-      asked = false;
-      wentDown = false;
-      start2("ota get yes");
-      render2();
-    };
-    $("otaCancel").onclick = () => send("ota cancel");
-    on("route", (key) => {
-      if (key === "settings/update") {
-        asked = false;
-        loop();
-        render2();
-      } else clearInterval(timer2);
-    });
-    on("linkoff", () => {
-      const wasReboot = O && O.job && O.job.phase === "reboot";
-      if (wasReboot) wentDown = true;
-      O = null;
-      SYS2 = null;
-      render2();
-    });
-    on("status", () => {
-      if (wentDown && app.link === "on") {
-        wentDown = false;
-      }
-    });
-    on("lang", render2);
-    on("fw", render2);
-    render2();
-  }
+  init_ota2();
 
   // src/js/pages/schedule.js
   init_app();
@@ -10992,6 +11019,7 @@
   // src/js/pages/settings.js
   init_app();
   init_i18n();
+  init_card();
   init_fx();
   init_night();
   init_keys();
@@ -11061,6 +11089,7 @@
 
   // src/js/pages/settings.js
   init_fw2();
+  init_ota2();
   init_fw();
   var LANG_NAMES = { en: "English", "zh-TW": "\u7E41\u9AD4\u4E2D\u6587", "zh-CN": "\u7B80\u4F53\u4E2D\u6587" };
   function ent(id, what, level = "") {

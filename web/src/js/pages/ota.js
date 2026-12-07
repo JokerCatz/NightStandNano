@@ -13,6 +13,8 @@ import { I18N } from "../core/i18n.js";
 import { fwVersion } from "./fw.js";
 
 let O = null, SYS = null, busy = false, asked = false, lastPhase = "idle", checked = false, wentDown = false, timer = 0, supported = true;
+let autoCheck = false;   // set by the "firmware is old" sheet: the check starts by itself when this page opens
+export const checkOnOpen = () => { autoCheck = true; };
 export const otaInfo = () => ({ ver: fwVersion() && fwVersion().version, latest: O && O.latest, avail: !!(O && O.avail) });
 
 const MB = n => (n / 1048576).toFixed(1);
@@ -71,6 +73,7 @@ async function poll() {
     if (O && O.job.phase !== lastPhase) { if (lastPhase === "check" && O.job.phase === "idle") checked = true; lastPhase = O.job.phase; }
     if (!SYS || !jobBusy(O && O.job)) { const s = parseSys(await sendQuiet("sys")); if (s) SYS = s; }
   } finally { busy = false; render(); }
+  if (autoCheck && supported && O && !jobBusy(O.job)) { autoCheck = false; asked = false; checked = false; await start("ota check"); }
 }
 const loop = () => { clearInterval(timer); timer = setInterval(poll, 1000); poll(); };
 

@@ -483,6 +483,7 @@ if (!BOX) {
       await p.click("#fwOldGo"); await sleep(600);
       need(await p.evaluate(() => location.hash) === "#/settings/update", "not on the update page: " + await p.evaluate(() => location.hash));
       need(await p.$eval("#fwOldSheet", e => e.hidden) && await p.$eval("#app", e => !e.inert), "the sheet or inert state stayed");
+      await p.waitForFunction(() => /0\.2\.7/.test(document.getElementById("otaState").textContent), null, { timeout: 8000 });   // the check ran without a click
     } finally { await p.context().close(); }
     const q = await open("", "now");
     try { await sleep(1500); need(await q.$eval("#fwOldSheet", e => e.hidden), "the current firmware was told to update"); } finally { await q.context().close(); }

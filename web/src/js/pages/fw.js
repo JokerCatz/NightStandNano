@@ -6,6 +6,7 @@ import { app, $, on, emit, setT, setRaw } from "../core/app.js";
 import { send } from "../core/link.js";
 import { parseVer, parseHw, fwOlder } from "../lib/fw.js";
 import { openSheet } from "../core/sheet.js";
+import { checkOnOpen } from "./ota.js";
 
 let ver = null, hw = null, loaded = false;   // loaded: the answers of this connection have arrived (null then means "the firmware did not say")
 export const fwVersion = () => ver;
@@ -32,7 +33,7 @@ function oldFirmware() {
   const key = "nsn.fwold." + ver.version;
   try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) { /* no storage: ask every time */ }
   setT($("fwOldText"), "fwold.text", { fw: ver.version.replace(/^v/, ""), web: WEB });
-  $("fwOldGo").onclick = () => { location.hash = "#/settings/update"; };   // a change of route closes the sheet
+  $("fwOldGo").onclick = () => { checkOnOpen(); location.hash = "#/settings/update"; };   // a change of route closes the sheet
   openSheet("fwOldSheet");
 }
 
