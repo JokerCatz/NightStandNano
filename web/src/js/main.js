@@ -24,12 +24,15 @@ import { initSettings } from "./pages/settings.js";
 import { initLang } from "./pages/lang.js";
 import { initBar } from "./core/bar.js";
 import { initHelp } from "./core/help.js";
+import { initSheets } from "./core/sheet.js";
 import { initRouter, demoRoute } from "./core/router.js";
 import { initSession } from "./core/session.js";
+import { initIdle } from "./core/idle.js";
 
 I18N.init();
 hydrateIcons();
 initLink();
+initSheets();      // first route handler: a change of route closes the open sheet before anything else reacts
 initNow();         // status: visualizer, title, status line, output
 initLyrics();      // status: the lyrics fetch comes before the card / Wi-Fi handlers, as it always did
 initDiag();
@@ -50,6 +53,7 @@ initLang();
 initSettings();
 initHelp();
 initSession();
+initIdle();
 if (DEMO && !location.hash) { const r = demoRoute(new URLSearchParams(location.search).get("demo")); if (r) location.hash = "#/" + r; }
 initRouter();
 // Enter or Space on a list row (files, scenes, Wi-Fi networks) acts like a click

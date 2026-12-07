@@ -68,8 +68,8 @@ export function mount(o) {
   kv.append(elT("span", "", "time.k.now"), clockV, elT("span", "", "time.k.src"), srcV, elT("span", "", "time.k.zone"), zoneV);
   const noClock = elT("div", "mut cnote", "time.none.note"); noClock.hidden = true;
   const syncBtn = elT("button", "ctl", "time.sync");
-  const chk = el("input", "ctl"); chk.type = "checkbox"; chk.checked = autoOn();
-  const chkLab = el("label", "rchk"); chkLab.append(chk, elT("span", "", "time.auto"));
+  const chk = el("input", "ctl"); chk.type = "checkbox"; chk.setAttribute("role", "switch"); chk.checked = autoOn();
+  const chkLab = el("label", "sw"); chkLab.append(chk, elT("span", "", "time.auto"));
   const msgEl = el("div", "cmsg"); msgEl.setAttribute("role", "status");
   const row = el("div", "row"); row.style.marginTop = ".6rem"; row.append(syncBtn);
   box.textContent = ""; box.append(kv, noClock, row, chkLab, msgEl);

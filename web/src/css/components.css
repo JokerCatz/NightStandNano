@@ -1,26 +1,19 @@
 /* Components shared by the pages. */
-.title{font-size:1.1rem;font-weight:600;overflow-wrap:anywhere;margin-top:.8rem}
+.title{font-size:1.1rem;font-weight:600;overflow-wrap:anywhere;margin-top:.6rem}
 .bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin:.6rem 0 .2rem}
 .bar>i{display:block;height:100%;width:0;background:var(--acc)}
-.seg button{gap:6px}
-#out button{flex-direction:row}
-.dots{margin-top:.5rem}
-.castinfo{margin-top:.5rem}
-.sw{margin-top:.5rem}
-.card>.seg,.card>.row{margin-top:.2rem}
 .rstate{margin:0 0 6px}
+#p-radio>.help{margin:0 0 10px}
+.times{display:flex;justify-content:space-between;font-size:.8rem;font-variant-numeric:tabular-nums}
+.times[hidden]{display:none}
 #keyPresets{margin-top:.6rem}
 #keyCustom{margin-top:.3rem}
-.filelist{margin-top:.5rem;max-height:min(50vh,420px)}
-#noise button{flex:1 1 auto}
 .card #sparks{margin-top:.4rem}
-#nightv{margin-top:.4rem}
-#p-night .row{margin-top:.2rem}
 
 /* settings grid: icon + name + one line of state */
 .gh{margin:1.1rem 0 .5rem}
 .entries{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
-.ent{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;background:var(--card);border-radius:14px;color:var(--fg);text-decoration:none;min-width:0}
+.ent{width:100%;border:0;text-align:left;justify-content:flex-start;font:inherit;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;background:var(--card);border-radius:14px;color:var(--fg);text-decoration:none;min-width:0}
 .ent:hover{background:linear-gradient(var(--soft),var(--soft)),var(--card)}
 .ent-ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--soft);color:var(--acc);display:grid;place-items:center}
 .ent-t{flex:1;min-width:0}
@@ -32,8 +25,6 @@
 .badge{flex:none;width:1.4rem;height:1.4rem;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;background:var(--amb);color:var(--card)}
 .badge[hidden]{display:none}
 .ent.bad .badge{background:var(--bad);color:var(--bad-fg)}
-.lyr-link{margin-bottom:12px}
-@media (min-width:1000px){.lyr-link{display:none}}
 @media (min-width:720px){.entries{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* the one-time notice about the explanations */
@@ -41,15 +32,16 @@
 .notice[hidden]{display:none}
 
 
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap;gap:1px;background:var(--line)}   /* the 1px gaps are the dividers, so they also work when the buttons wrap */
+/* segmented choice: .eq = one row of equal parts (never wraps), .g2 = two columns. The 1px gaps are the dividers. */
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;gap:1px;background:var(--line);margin-top:.2rem}
+.seg.eq>button{flex:1 1 0;min-width:0;padding:.4rem .2rem}
+.seg.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{position:relative;line-height:1.25;overflow-wrap:anywhere}
+#out button{flex-direction:column;gap:2px;font-size:.8rem;min-height:56px}
+#out .dot{position:absolute;top:6px;right:6px;margin:0}
 .seg button{border:0;border-radius:0;background:var(--card)}
 .seg button.on{background:var(--acc)}
 .seg button:hover:not(:disabled):not(.on){background:linear-gradient(var(--soft),var(--soft)),var(--card)}
-#mode,#timer,#dacmax{display:flex}   /* wrapped rows of the longer (English) labels fill the width */
-#mode button,#timer button,#dacmax button{flex:1 1 auto}
-#out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}   /* four buttons: two rows of two, one row of four where the card is wide */
-#out button{padding:.5rem .4rem;overflow-wrap:anywhere;line-height:1.25}
-@media (min-width:600px){#out{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .castinfo{margin-top:.5rem}
 .castinfo[hidden]{display:none}
 .castinfo div+div{margin-top:.25rem}
@@ -71,7 +63,7 @@
 .viz-note{margin-top:.5rem;min-height:1.4em}
 .fxapp{border-top:1px solid var(--line);padding:.6rem 0}
 .fxapp:first-child{border-top:0}
-.fxapp label{display:flex;align-items:center;gap:.5rem;font-weight:600;min-height:36px;cursor:pointer}
+.fxapp label{display:flex;align-items:center;gap:.5rem;font-weight:600;min-height:44px;cursor:pointer}
 .fxapp input[type=checkbox]{width:1.15rem;height:1.15rem;accent-color:var(--acc)}
 .fxp{display:grid;grid-template-columns:8.5rem 1fr 3.5rem;gap:8px;align-items:center}
 .fxp span:first-child{overflow-wrap:anywhere;line-height:1.25}
@@ -81,17 +73,16 @@
 .lyr3[hidden]{display:none}
 .lyr3 div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut);opacity:.7;font-size:.9rem}
 .lyr3 div.c{color:var(--fg);opacity:1;font-weight:600;font-size:1.05rem}
-#lyrList{max-height:min(60vh,520px);text-align:center;padding:.5rem 0;position:relative}
+#lyrList{max-height:min(60vh,520px);overflow:auto;text-align:center;padding:.5rem 0;position:relative}
 #lyrList li{cursor:default;border:0;padding:.35rem .5rem;color:var(--mut);min-height:1.6em}
 #lyrList li:hover{background:none}
 #lyrList li.cur{color:var(--fg);font-weight:700;font-size:1.1rem}
 /* radio page */
-.rlist{max-height:none}
 .rlist li.rrow{display:flex;align-items:center;gap:2px;padding:.15rem 0;cursor:default}
 .rlist li.rrow:hover{background:none}
 .rmain{flex:1;min-width:0;display:block;text-align:left;border:0;padding:.4rem .3rem;min-height:48px}
 .rname{display:block;font-weight:600;overflow-wrap:anywhere}
-.rmeta{display:block;font-size:.85rem;color:var(--mut);overflow-wrap:anywhere}
+.rmeta{display:block;font-size:.85rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rtag{display:inline-block;margin-top:2px;border:1px solid var(--line);border-radius:6px;padding:0 .4rem;font-size:.75rem;color:var(--mut)}
 .rtag.ok{color:var(--ok);border-color:var(--ok)}
 .rtag.bad,.rnote.bad{color:var(--bad);border-color:var(--bad)}
@@ -179,7 +170,7 @@
 .wlab>span{display:block;font-size:.8rem;margin-bottom:2px}
 .wlab>input{width:100%;min-width:0}
 .wpw{display:flex;gap:8px}.wpw input{flex:1;min-width:0}
-.wscan{max-height:240px;margin-top:.4rem;border-top:1px solid var(--line)}
+.wscan{max-height:240px;overflow:auto;margin-top:.4rem;border-top:1px solid var(--line)}
 .wscan li{display:flex;align-items:center;gap:8px;padding:.5rem .3rem}
 .wscan .nm{flex:1;min-width:0;overflow-wrap:anywhere}
 .wscan .sig{margin:0}
@@ -194,15 +185,12 @@
 .sw input:checked::before{transform:translateX(1.2rem)}
 .sw input:disabled{opacity:.4;cursor:default}
 @media (prefers-reduced-motion:reduce){.sw input,.sw input::before{transition:none}}
-#volFor{margin-top:.15rem;font-size:.85rem}
-#volFor[hidden]{display:none}
 #warn{display:none;border:1px solid var(--bad);color:var(--bad);margin-bottom:14px}
 
 /* about: the compact entry to the flasher on the not-connected screens, external-link entries */
 .ent-compact{min-height:52px;padding:6px 14px}
 .ent-compact[hidden]{display:none}
 .ent-compact .ent-ic{width:34px;height:34px}
-.ent-t small{white-space:normal}
 #p-settings .entries .ent[target=_blank] .chev{width:1.1rem;height:1.1rem}
 /* a warning that stays visible (hardware settings waiting for a restart, LED disabled) */
 .warnbox{border:1px solid var(--amb);color:var(--fg);font-size:.92rem;margin-bottom:.6rem}
@@ -235,11 +223,16 @@ div.warnbox{border-radius:10px;padding:.5rem .7rem}
 .rt-tw td .mut{font-size:.8rem}
 .rt-max{margin-top:.6rem;font-weight:600}
 .rtag.untested{color:var(--mut)}
+.filelist{margin-top:.5rem}
 .filelist li.zip{font-weight:600}
 #playMsg{margin-top:.5rem}
 #playMsg:empty{display:none}
-.row>.ctl+.ctl{margin-left:0}
-#cwd{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}   /* a long path (inside an archive) gets its own line above the buttons */
+/* Music: the path on its own line, then Up + Play this folder; the head stays in view while the list scrolls with the page */
+.fhead{position:sticky;top:0;z-index:1;background:var(--card);margin:-16px -16px 0;padding:12px 16px 8px;border-radius:16px 16px 0 0}
+#cwd{display:block;overflow-wrap:anywhere;margin-bottom:6px}
+.fbar{display:flex;gap:8px}
+#btnUp{flex:none;width:48px;padding:0}
+#btnPlayDir{flex:1;min-width:0}
 
 /* Diagnostics: recent events */
 .evbar{margin:.5rem 0;gap:.5rem}
@@ -248,7 +241,45 @@ div.warnbox{border-radius:10px;padding:.5rem .7rem}
 .evlist li:first-child{border-top:0}
 .evlist time{color:var(--mut);font-variant-numeric:tabular-nums;margin-right:.6rem}
 .ctl[hidden],#otaAsk[hidden],#otaProg[hidden]{display:none}
-.schex{display:grid;gap:.5rem;margin:.6rem 0}.schex label{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.schex input{min-height:36px}.schex input[type=text]{width:5.5em;text-align:center}
-.seg{margin-top:.8rem}.seg .days{display:flex;gap:6px;flex-wrap:wrap;margin:.5rem 0}.seg .days button{min-width:2.4rem;min-height:2.4rem;border-radius:999px;padding:0}.seg .days button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}.seg .grid{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin:.4rem 0}.seg .grid input[type=text]{min-height:36px;width:5.5em;text-align:center}.seg .vbox{display:inline-flex;align-items:center;gap:6px}.seg .vstep{min-width:2.6rem;min-height:2.4rem;padding:0}.seg .volv{min-width:2.5em;text-align:center;font-variant-numeric:tabular-nums;font-weight:600}.seg .vrow{display:flex;align-items:center;gap:.5rem}
-.seg .bad{color:var(--bad)}
+#otaProg{margin-top:.6rem}
+#otaBar{width:100%}
+#otaGo{margin-top:.6rem}
 .ent.caution{box-shadow:inset 3px 0 0 var(--amb)}.ent.caution .ent-ic{color:var(--amb)}.ent.caution .ent-t b{color:var(--amb)}
+
+/* the player panel (core/bar.js): in the Now page, or in the player sheet on the other pages */
+.pl-tr{display:flex;align-items:center;justify-content:center;gap:14px}
+.pl-tr .ib{width:48px;height:48px}
+.pl-tr .ib.play{width:60px;height:60px}
+.pl-tr .ib.play .ic{width:1.9rem;height:1.9rem}
+.pl-vol{display:flex;align-items:center;gap:8px;min-width:0}
+.pl-vol>.ic{color:var(--mut)}
+.pl-vol input{flex:1;min-width:0}
+.pl-vol .val{min-width:2.4ch;color:var(--fg);font-weight:600}
+.player h3{margin-top:.9rem}
+.player .steps{margin-top:2px}
+.h3row{display:flex;justify-content:space-between;gap:8px}
+.h3v{font-weight:400;letter-spacing:0}
+/* schedule: the segments and the excluded ranges are rows; a row is a switch or nothing, a text button that opens the editor, a remove button */
+.rows{border-top:1px solid var(--line);margin-bottom:.7rem}
+.rows:empty{display:none}
+.rows li{display:flex;align-items:center;gap:8px;padding:.3rem 0;cursor:default}
+.rows li:hover{background:none}
+.rows li.mut{padding:.7rem 0}
+.rows .sw{flex:none;margin:0}
+.rowb{flex:1;min-width:0;justify-content:space-between;text-align:left;border:0;padding:.3rem .2rem;min-height:52px}
+.rowb>span{flex:1;min-width:0}
+.rowb b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rowb small{display:block;color:var(--mut);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rowb.off b{color:var(--mut);font-weight:400}
+.rowt{flex:1;min-width:0;padding:.3rem .2rem;font-variant-numeric:tabular-nums}
+.rowx{flex:none;width:44px;padding:0;border:0;color:var(--mut)}
+.rows .chev{flex:none}
+#schStatus{margin-top:.2rem}
+#schStatus.bad,#schMsg,#schExMsg,#schSkipMsg{font-size:.9rem}
+#schMsg:empty,#schExMsg:empty,#schSkipMsg:empty,#schLen:empty{display:none}
+#schLen{margin:.3rem 0 .2rem}
+.sheet .fld{margin-top:.6rem}
+#schVol{margin-top:.3rem}
+#schVol[hidden]{display:none}
+.dt{display:grid;grid-template-columns:1.6em minmax(0,1fr) 5.2em;gap:8px;align-items:center;margin-top:.6rem}
+.sheet .seg+.sw{margin-top:.5rem}

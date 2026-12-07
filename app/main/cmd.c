@@ -884,6 +884,9 @@ static const char *reset_word(esp_reset_reason_t r)
     default: return "unknown";
     }
 }
+/* hb: the control page's heartbeat while somebody is present (bt_ctl.c watches for it; the answer is only for the page) */
+static void h_hb(o_t *o, char *args) { say(o, args ? "?" : "hb ok"); }
+
 /* sched: scheduled sleep sound (schedule.h, docs/history/schedule-plan.md)
  *   sched                      the state, then one line per segment and per excluded range
  *   sched on|off | set <i> <days 0/1 x7 Mon..Sun> <HH:MM> <HH:MM> <noise:colour|scene:N|last> <vol|keep> [on|off] | del <i>
@@ -1086,6 +1089,7 @@ static const cmd_t k_cmds[] = {
     { "ver",     h_ver,     false },
     { "ota",     h_ota,     false },
     { "sched",   h_sched,   false },
+    { "hb",      h_hb,      false },
 };
 
 /* Framed commands (the control page, tools/boxtest.py): "@<id> <command>" is answered as

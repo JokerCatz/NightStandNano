@@ -27,13 +27,13 @@ for (const k of keys) {
   if (/[一-鿿]/.test(S[k].en)) say("en contains CJK: " + k);
 }
 // keys used by the sources must exist (dynamic families are checked by prefix)
-const DYN = ["fx.app.", "fx.p.", "noise.", "st.", "rs.", "rn.add.", "vol.for.", "keys.preset.", "keys.btn.", "keys.g.", "keys.a.", "wifi.state.", "wifi.sig.", "wifi.src.", "time.src.", "card.reason.", "card.grade.", "hw.src.", "hw.sdstate.", "rt.state.", "rt.v.", "rt.why.", "rt.refused.", "play.err."];
+const DYN = ["fx.app.", "fx.p.", "noise.", "st.", "rs.", "rn.add.", "vol.for.", "keys.preset.", "keys.btn.", "keys.g.", "keys.a.", "wifi.state.", "wifi.sig.", "wifi.src.", "time.src.", "card.reason.", "card.grade.", "hw.src.", "hw.sdstate.", "rt.state.", "rt.v.", "rt.why.", "rt.refused.", "play.err.", "sch.d.", "sch.dd.", "sch.err.", "mode.", "rg."];
 const used = new Map(), add = (k, f) => { if (!used.has(k)) used.set(k, f); };
 const files = walk(SRC).filter(f => /\.(js|html)$/.test(f) && !f.includes("/vendor/") && !f.endsWith("strings.js"));
 for (const f of files) {
   const src = readFileSync(f, "utf8");
   for (const m of src.matchAll(/data-i18n(?:-aria|-placeholder|-title)?="([\w.]+)"/g)) add(m[1], f);
-  for (const m of src.matchAll(/["'`]((?:nav|help|set|ent|cb|tr|lyr|files|amb|timer|night|radio|output|diag|eq|rn|url|fx|viz|sys|lang|mode|scenes|noise|bed|out|conn|btn|meta|now|warn|vol|vmax|fav|find|common|led|card|wifi|time|keys|cast|rg|gapless|rt|hw|about|flash|rate|link|play)\.[\w.]+)["'`]/g)) add(m[1], f);
+  for (const m of src.matchAll(/["'`]((?:nav|help|set|ent|cb|tr|lyr|files|amb|timer|night|radio|output|diag|eq|rn|url|fx|viz|sys|lang|mode|scenes|noise|bed|out|conn|btn|meta|now|warn|vol|vmax|fav|find|common|led|card|wifi|time|keys|cast|rg|gapless|rt|hw|about|flash|rate|link|play|sch|sheet|mini|idle|list)\.[\w.]+)["'`]/g)) add(m[1], f);
 }
 for (const [k, f] of used) if (!S[k] && !DYN.some(p => k === p.slice(0, -1) || k.startsWith(p))) say("used but not in the table: " + k + " (" + f.slice(ROOT.length + 1) + ")");
 const html = readFileSync(join(SRC, "index.html"), "utf8").replace(/<script[\s\S]*?<\/script>/g, "");

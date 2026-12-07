@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // #/now: the visualizer, title and tags, the status line, progress, the output choice (+ Auracast) and the sleep timer.
-// The visual lives in the .stage element (beside the page on a wide screen); the transport and the volume are in the control bar (core/bar.js).
+// The visual lives in the .stage element (beside the page on a wide screen); the transport, the volume, the output choice and the sleep
+// timer are the player panel (core/bar.js owns the transport and the volume, this file the output and the timer).
 import { app, $, on, emit, sleep, segSet, segBind, known, DEMO, t, setT, setRaw } from "../core/app.js";
 import { send, log, waitLink, setLinkUI } from "../core/link.js";
 import { refreshStatus } from "../core/status.js";
@@ -18,7 +19,9 @@ export function renderMeta() {
   const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   const where = { dac: t("out.dac"), bt: t("out.btShort"), cast: t("out.castShort") }[state.out];
   setRaw($("meta"), known("st.", state.st) + (state.fmt ? " · " + state.fmt + " " + (state.rate / 1000) + " kHz" : "") + (where ? " · " + where : "") +
-    (state.n > 1 ? ` · ${state.trk}/${state.n}` : "") + (state.len > 0 ? " · " + mmss(state.pos) + " / " + mmss(state.len) : ""));
+    (state.n > 1 ? ` · ${state.trk}/${state.n}` : ""));
+  $("times").hidden = !(state.len > 0);                                  // elapsed and length sit under the two ends of the progress bar
+  if (state.len > 0) { $("tPos").textContent = mmss(state.pos); $("tLen").textContent = mmss(state.len); }
   setRaw($("timerv"), state.sleep > 0 ? t("timer.left", { m: Math.ceil(state.sleep / 60) }) : "");
   const idle = state.st === "idle", hint = $("idleHint");
   if (idle && !state.bm && Date.now() < hintUntil) setT(hint, "now.pickHint");
@@ -121,7 +124,8 @@ export function initNow() {
     if (!(state.sleep > 0)) segSet("timer", "0");
   });
   on("linkoff", () => {
-    hintUntil = 0; setRaw($("idleHint"), ""); setT($("meta"), "meta.off");
+    hintUntil = 0; setRaw($("idleHint"), ""); setT($("meta"), "meta.off"); $("times").hidden = true; $("prog").style.width = "0";
+    for (const id of ["dDac", "dBt"]) $(id).className = "dot";
     if (app.viz) app.viz.setState(null);
     renderCast();
   });

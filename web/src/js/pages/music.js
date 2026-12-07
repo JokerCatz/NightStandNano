@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// #/music: the file browser, play folder, play mode, gapless and ReplayGain.
+// #/music: the file browser and play folder; the play mode, gapless and ReplayGain are in a sheet (#modeSheet), opened from the entry
+// above the list, which shows what is set.
 // A name that ends in "/" is a folder; a .zip archive is listed that way too (`ls /sdcard/x.zip` lists its entries, which play like files), with its own icon.
 import { app, $, on, t, setT, segSet, segBind, emptyLi, MODES, RGS } from "../core/app.js";
 import { send } from "../core/link.js";
@@ -7,6 +8,7 @@ import { refreshStatus } from "../core/status.js";
 import { playError, playErrView, inZip, isZipEntry } from "../lib/fw.js";
 import { describeEvent, skipView } from "../lib/events.js";
 import { fetchEvents } from "../core/evfeed.js";
+import { openSheet } from "../core/sheet.js";
 
 // A failed `play` (the box answers `play: <esp error name>[ <detail>]`; `play: ESP_OK` is success) or a track the box skipped (event `skip ...`) is shown
 // for a few seconds under the list. view(sep) -> { key, p }; kept, so the text can be rebuilt on a language switch (the chip list separator is per language).
@@ -26,6 +28,14 @@ async function play(path) {
   refreshStatus();
 }
 // the "play this folder" button reads "play this archive" at or inside a zip
+// the entry above the list: "Repeat folder · Gapless · ReplayGain: Track"
+function renderSum() {
+  const s = app.state, el = $("modeSum");
+  if (!s || app.link !== "on") { setT(el, "conn.off"); return; }
+  const rg = RGS[s.rg] || "off";
+  el.removeAttribute("data-i18n");
+  el.textContent = [t("mode." + (MODES[s.mode] || "folder")), s.gapless ? t("gapless.label") : "", rg !== "off" ? t("mode.sum.rg", { v: t("rg." + rg) }) : ""].filter(Boolean).join(" · ");
+}
 function playDirLabel() { setT($("btnPlayDir").lastElementChild, inZip(app.cwd) ? "files.playZip" : "files.playDir"); }
 
 // Each row opens / plays relative to the folder its list was made for (`base`), never relative to app.cwd at tap time: a second tap on a
@@ -59,6 +69,7 @@ export async function ls(dir) {
 export function initMusic() {
   $("btnUp").onclick = () => { const p = app.cwd.split("/"); if (p.length > 2) { p.pop(); ls(p.join("/")); } };
   $("btnPlayDir").onclick = () => play(app.cwd);
+  $("modeOpen").onclick = () => openSheet("modeSheet");
   segBind("mode", v => send("mode " + v));
   segBind("rg", v => send("rg " + v));
   $("gapless").onchange = async () => { app.gapUntil = Date.now() + 3000; await send("gapless " + ($("gapless").checked ? "on" : "off")); app.gapUntil = 0; refreshStatus(); };
@@ -73,11 +84,14 @@ export function initMusic() {
       if (d.kind === "skip" && e.at >= Date.now() - 20000) { playMsg(sep => skipView(d, sep)); break; }
     }
   });
-  on("lang", () => { if (msgView) showMsg(); });
+  on("lang", () => { if (msgView) showMsg(); renderSum(); });
+  on("linkoff", renderSum);
+  renderSum();
   on("status", state => {
     if (state.file !== lastFile) { const was = lastFile; lastFile = state.file; if (was !== null && watching()) fetchEvents(); }
     segSet("mode", MODES[state.mode] || "folder");
     if (typeof state.rg === "number") segSet("rg", RGS[state.rg] || "off");
+    renderSum();
     for (const li of $("list").children) li.classList.toggle("cur", !!state.file && li.dataset.name === state.file && state.st !== "idle");
   });
 }

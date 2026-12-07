@@ -41,3 +41,14 @@ test("weekdayOf: Monday is 0", () => { assert.equal(weekdayOf("2026-12-07 22:30"
 test("normTime: 24-hour, forgiving", () => {
   assert.equal(normTime("00:01"), "00:01"); assert.equal(normTime("0001"), "00:01"); assert.equal(normTime("6"), "06:00"); assert.equal(normTime("1:5"), "01:05"); assert.equal(normTime("24:00"), ""); assert.equal(normTime("12:61"), ""); assert.equal(normTime("x"), "");
 });
+
+test("daysKind: how the ticked days read in a summary row", async () => {
+  const { daysKind } = await import("../src/js/lib/sched.js");
+  const d = s => [...s].map(c => c === "1");
+  assert.deepEqual(daysKind(d("0000000")), { k: "none" });
+  assert.deepEqual(daysKind(d("1111111")), { k: "every" });
+  assert.deepEqual(daysKind(d("1111100")), { k: "range", a: 0, b: 4 });
+  assert.deepEqual(daysKind(d("0000011")), { k: "list", d: [5, 6] });
+  assert.deepEqual(daysKind(d("1010100")), { k: "list", d: [0, 2, 4] });
+  assert.deepEqual(daysKind(d("0111000")), { k: "range", a: 1, b: 3 });
+});

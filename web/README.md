@@ -6,10 +6,11 @@ No framework, no TypeScript: plain modern JavaScript (ES modules) and CSS in `sr
 ```
 web/
   src/index.html        markup (+ the screen map and the URL parameters in its header comment)
-  src/css/              base.css (tokens, controls) · layout.css (shell, navigation, control bar, breakpoints) · components.css
+  src/css/              base.css (tokens, controls) · layout.css (shell, top bar, navigation, mini player, sheets, breakpoints) · components.css
   src/js/main.js        entry: starts every module in the right order
   src/js/core/          app (shared state, events), link (Bluetooth + command queue + reconnect), status (the 1 s poll), router, help,
-                        session (what is read after a connect / when a page opens), bar (control bar), icons, i18n, strings
+                        session (what is read after a connect / when a page opens), bar (the player panel + the mini player), sheet (the one modal
+                        pattern), idle (heartbeat `hb` + idle disconnect), icons, i18n, strings
   src/js/pages/         one module per destination / settings page: now, lyrics, music, radio, ambient, settings (the grid), fx, night, keys,
                         device (Wi-Fi / time / card), diag, lang, set-output (volume limit, highest sample rate, DAC rate test), set-led,
                         fw (`ver` / `hw` read once per connection, the hardware block, the flasher entry)
@@ -49,7 +50,22 @@ sub-path (GitHub Pages project site) and from `file://`.
 ## Structure of the UI
 
 Routes are the URL hash, so Back and deep links work and a native app can mirror the same screen map: `#/now`, `#/now/lyrics`, `#/music`, `#/radio`, `#/ambient`,
-`#/settings` and `#/settings/{output,fx,night,viz,wifi,time,card,keys,led,lang,diag}`. The control bar (title, transport, volume, output) is on every screen.
+`#/settings` and `#/settings/{output,fx,night,schedule,viz,wifi,time,card,keys,led,lang,update,diag}`.
+
+- **Top bar**: Back (on sub-pages), the page's title, "?" (on pages that have explanations) and the connection. Pages have no header of their own.
+- **Player**: one panel element (`#player`: transport, volume slider with −5 −1 +1 +5, output, sleep timer). On `#/now` it is part of the page; on every
+  other page the one-row mini player (title, play / pause, a volume button) is shown and the volume button opens the panel in a sheet. `core/bar.js`
+  moves the element, so each control exists once.
+- **Sheets** (`core/sheet.js`): the one modal pattern, a bottom sheet on a phone and a centred dialog from 720 px. `openSheet(id)` / `closeSheet()`; the rest
+  of the page is inert, Tab stays inside, Esc / backdrop / Back close it and the focus returns to the opener. Used for the player, the play mode
+  (Music), a schedule segment and an excluded range.
+- **Rows that never wrap**: `.pair` (two equal columns), `.steps` / `.chips` / `.seg.eq` (one row of equal parts), `.grid4`, `.seg.g2`. `.row` (which wraps) is
+  only for a control beside free text. `npm run ui` checks at 360 and 412 px that no such row wraps and that every control is at least 40 px.
+- **Presence** (`core/idle.js`, rules in `lib/idle.js`): `hb` is sent after a connect, every 30 s and on a user action (at most one per 5 s), only while the
+  page is visible and the user is present (an action within 20 minutes, or the now-playing page is on screen). After 20 minutes without the user the page
+  disconnects and shows a notice with a Connect button. `?demo&idle=<seconds>` shortens the times.
+
+The findings behind this structure are in `docs/web-ui-review.md`.
 Explanations are elements with class `help`; warnings that matter are never given that class.
 
 ## Links to the other pages, firmware facts

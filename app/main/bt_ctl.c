@@ -11,6 +11,8 @@
 #include "freertos/queue.h"
 #include "freertos/idf_additions.h"
 #include "esp_attr.h"
+#include "esp_timer.h"
+#include "events.h"
 #include "esp_heap_caps.h"
 #include "cmd.h"
 #include "spectrum.h"
@@ -80,6 +82,8 @@ static esp_ble_gap_ext_adv_t s_ext = { ADV_SET, 0, 0 };
 static void (*s_gap_hook)(esp_gap_ble_cb_event_t, esp_ble_gap_cb_param_t *);
 void nsn_ble_set_gap_hook(void (*hook)(esp_gap_ble_cb_event_t, esp_ble_gap_cb_param_t *)) { s_gap_hook = hook; }
 
+static volatile int64_t s_last_hb_us; static volatile bool s_hb_seen;   /* heartbeat mode of this connection */
+static volatile int64_t s_last_cmd_us;          /* the last command written by the client (idle_check) */
 static volatile bool s_quiet;                 /* nsn_ble_quiesce: no advertising, no connection */
 static void start_adv(void) { if (!s_quiet) esp_ble_gap_ext_adv_start(1, &s_ext); }
 
@@ -168,7 +172,7 @@ static void gatts_cb(esp_gatts_cb_event_t ev, esp_gatt_if_t gif, esp_ble_gatts_c
         } else ESP_LOGE(TAG, "attr table failed: status %d n=%d", p->add_attr_tab.status, p->add_attr_tab.num_handle);
         break;
     case ESP_GATTS_CONNECT_EVT:
-        s_conn = p->connect.conn_id; s_mtu = 23; s_evt_on = s_spec_on = false;
+        s_conn = p->connect.conn_id; s_mtu = 23; s_evt_on = s_spec_on = false; s_last_cmd_us = s_last_hb_us = esp_timer_get_time(); s_hb_seen = false;
         ESP_LOGI(TAG, "connected, conn %d", s_conn);
         break;
     case ESP_GATTS_DISCONNECT_EVT:
@@ -200,6 +204,8 @@ static void gatts_cb(esp_gatts_cb_event_t ev, esp_gatt_if_t gif, esp_ble_gatts_c
             static EXT_RAM_BSS_ATTR char line[CMD_MAX];
             int n = p->write.len < CMD_MAX - 1 ? p->write.len : CMD_MAX - 1;
             memcpy(line, p->write.value, n); line[n] = 0;
+            s_last_cmd_us = esp_timer_get_time();
+            if (!strcmp(line, "hb")) { s_last_hb_us = s_last_cmd_us; s_hb_seen = true; }
             if (xQueueSend(s_q, line, 0) != pdTRUE) ESP_LOGW(TAG, "command queue full");
         } else if (h == s_h[IDX_EVT_CCC] && p->write.len == 2) {
             s_evt_on = p->write.value[0] & 1;
@@ -212,7 +218,7 @@ static void gatts_cb(esp_gatts_cb_event_t ev, esp_gatt_if_t gif, esp_ble_gatts_c
     }
     case ESP_GATTS_EXEC_WRITE_EVT:                          /* the end of a long write: the pieces are one command (or cancelled) */
         if (p->exec_write.exec_write_flag == ESP_GATT_PREP_WRITE_EXEC && s_prep_len > 0) {
-            s_prep[s_prep_len] = 0;
+            s_prep[s_prep_len] = 0; s_last_cmd_us = esp_timer_get_time();
             if (xQueueSend(s_q, s_prep, 0) != pdTRUE) ESP_LOGW(TAG, "command queue full");
         }
         s_prep_len = 0;
@@ -222,8 +228,27 @@ static void gatts_cb(esp_gatts_cb_event_t ev, esp_gatt_if_t gif, esp_ble_gatts_c
     }
 }
 
+/* One client holds the only GATT link, so a forgotten phone (a page left open, a tab frozen in the background) locks everybody else out.
+ * The page polls the status and the spectrum all the time, so polling says nothing about whether somebody is there. The page therefore sends
+ * `hb` (a heartbeat) every 30 s while the user is present (acting, or watching the now-playing page) and nothing otherwise. Once a connection
+ * has sent its first `hb`, only heartbeats keep it alive: 20 minutes without one and the box closes the link. A client that never sends `hb`
+ * (an older page) is judged by any command instead (20 minutes of silence). */
+#define IDLE_LINK_US (20LL * 60 * 1000000)
+static void idle_check(void *arg)
+{
+    (void)arg;
+    if (s_conn == 0xffff || s_quiet) return;
+    if (esp_timer_get_time() - (s_hb_seen ? s_last_hb_us : s_last_cmd_us) < IDLE_LINK_US) return;
+    ESP_LOGW(TAG, "nobody present for 20 minutes (%s): closing the link so that others can connect", s_hb_seen ? "no heartbeat" : "no command");
+    nsn_event("ble: idle for 20 min, disconnected");
+    esp_ble_gatts_close(s_if, s_conn);
+}
+
 esp_err_t nsn_ble_start(void)
 {
+    static esp_timer_handle_t idle_t;
+    const esp_timer_create_args_t ta = { .callback = idle_check, .name = "ble_idle" };
+    if (esp_timer_create(&ta, &idle_t) == ESP_OK) esp_timer_start_periodic(idle_t, 30 * 1000000LL);
     s_q = xQueueCreateWithCaps(4, CMD_MAX, MALLOC_CAP_SPIRAM);   /* 1.6 KB: PSRAM, not the internal heap */
     xTaskCreate(cmd_task, "ble_cmd", 6144, NULL, 4, NULL);
     esp_ble_gatt_set_local_mtu(247);

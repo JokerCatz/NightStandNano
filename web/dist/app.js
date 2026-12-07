@@ -109,9 +109,8 @@
         "bed.sleep": { en: "Sleep mode", "zh-TW": "\u7761\u7720\u6A21\u5F0F", "zh-CN": "\u7761\u7720\u6A21\u5F0F" },
         "bed.wake": { en: "End night mode", "zh-TW": "\u7D50\u675F\u591C\u9593\u6A21\u5F0F", "zh-CN": "\u7ED3\u675F\u591C\u95F4\u6A21\u5F0F" },
         "bed.hint": { en: "Sleep mode: plays noise or a scene, fades out after 30 minutes, turns on night sound and dims the lights.", "zh-TW": "\u7761\u7720\u6A21\u5F0F\uFF1A\u64AD\u653E\u566A\u97F3\u6216\u5834\u666F\u300130 \u5206\u9418\u5F8C\u6DE1\u51FA\u3001\u958B\u591C\u9593\u97F3\u6548\u3001\u71C8\u5149\u8ABF\u6697\u3002", "zh-CN": "\u7761\u7720\u6A21\u5F0F\uFF1A\u64AD\u653E\u566A\u97F3\u6216\u573A\u666F\uFF0C30 \u5206\u949F\u540E\u6DE1\u51FA\uFF0C\u5F00\u542F\u591C\u95F4\u97F3\u6548\uFF0C\u706F\u5149\u8C03\u6697\u3002" },
-        "timer.title": { en: "Sleep timer", "zh-TW": "\u7761\u7720\u8A08\u6642", "zh-CN": "\u7761\u7720\u5B9A\u65F6" },
+        "timer.title": { en: "Sleep timer (minutes)", "zh-TW": "\u7761\u7720\u8A08\u6642\uFF08\u5206\u9418\uFF09", "zh-CN": "\u7761\u7720\u5B9A\u65F6\uFF08\u5206\u949F\uFF09" },
         "timer.off": { en: "Off", "zh-TW": "\u95DC", "zh-CN": "\u5173" },
-        "timer.90": { en: "90 min", "zh-TW": "90 \u5206", "zh-CN": "90 \u5206\u949F" },
         "timer.left": { en: "{m} min left", "zh-TW": "\u5269 {m} \u5206", "zh-CN": "\u5269 {m} \u5206\u949F" },
         "night.on": { en: "On", "zh-TW": "\u958B", "zh-CN": "\u5F00" },
         "night.off": { en: "Off", "zh-TW": "\u95DC", "zh-CN": "\u5173" },
@@ -658,10 +657,10 @@
         "vol.for.bt": { en: "Bluetooth headphones volume", "zh-TW": "\u85CD\u7259\u8033\u6A5F\u7684\u97F3\u91CF", "zh-CN": "\u84DD\u7259\u8033\u673A\u7684\u97F3\u91CF" },
         "vol.for.cast": { en: "Broadcast volume", "zh-TW": "\u5EE3\u64AD\u7684\u97F3\u91CF", "zh-CN": "\u5E7F\u64AD\u7684\u97F3\u91CF" },
         "vmax.title": { en: "Volume limit", "zh-TW": "\u97F3\u91CF\u4E0A\u9650", "zh-CN": "\u97F3\u91CF\u4E0A\u9650" },
-        "vmax.hint": { en: "The volume never goes above this number, however it is changed; the volume slider at the bottom stops here too.", "zh-TW": "\u4E0D\u8AD6\u7528\u54EA\u7A2E\u65B9\u5F0F\u8ABF\u6574\uFF0C\u97F3\u91CF\u90FD\u4E0D\u6703\u8D85\u904E\u9019\u500B\u6578\u5B57\uFF1B\u4E0B\u9762\u7684\u97F3\u91CF\u6ED1\u687F\u4E5F\u53EA\u80FD\u8ABF\u5230\u9019\u88E1\u3002", "zh-CN": "\u4E0D\u8BBA\u7528\u54EA\u79CD\u65B9\u5F0F\u8C03\u6574\uFF0C\u97F3\u91CF\u90FD\u4E0D\u4F1A\u8D85\u8FC7\u8FD9\u4E2A\u6570\u5B57\uFF1B\u4E0B\u9762\u7684\u97F3\u91CF\u6ED1\u6746\u4E5F\u53EA\u80FD\u8C03\u5230\u8FD9\u91CC\u3002" },
+        "vmax.hint": { en: "The volume never goes above this number, however it is changed; the volume slider of the player stops here too.", "zh-TW": "\u4E0D\u8AD6\u7528\u54EA\u7A2E\u65B9\u5F0F\u8ABF\u6574\uFF0C\u97F3\u91CF\u90FD\u4E0D\u6703\u8D85\u904E\u9019\u500B\u6578\u5B57\uFF1B\u64AD\u653E\u63A7\u5236\u88E1\u7684\u97F3\u91CF\u6ED1\u687F\u4E5F\u53EA\u80FD\u8ABF\u5230\u9019\u88E1\u3002", "zh-CN": "\u4E0D\u8BBA\u7528\u54EA\u79CD\u65B9\u5F0F\u8C03\u6574\uFF0C\u97F3\u91CF\u90FD\u4E0D\u4F1A\u8D85\u8FC7\u8FD9\u4E2A\u6570\u5B57\uFF1B\u64AD\u653E\u63A7\u5236\u91CC\u7684\u97F3\u91CF\u6ED1\u6746\u4E5F\u53EA\u80FD\u8C03\u5230\u8FD9\u91CC\u3002" },
         "gapless.label": { en: "Gapless playback", "zh-TW": "\u7121\u7E2B\u63A5\u7E8C", "zh-CN": "\u65E0\u7F1D\u8854\u63A5" },
         "gapless.note": { en: "Applies to consecutive tracks of the same sample rate: no gap between them.", "zh-TW": "\u53EA\u5C0D\u53D6\u6A23\u7387\u76F8\u540C\u7684\u9023\u7E8C\u66F2\u76EE\u6709\u6548\uFF0C\u66F2\u76EE\u4E4B\u9593\u4E0D\u6703\u6709\u7A7A\u6A94\u3002", "zh-CN": "\u53EA\u5BF9\u91C7\u6837\u7387\u76F8\u540C\u7684\u8FDE\u7EED\u66F2\u76EE\u6709\u6548\uFF0C\u66F2\u76EE\u4E4B\u95F4\u4E0D\u4F1A\u6709\u7A7A\u9699\u3002" },
-        // ---- the app layout: navigation, help, the settings list, the control bar ----
+        // ---- the app layout: navigation, help, the settings list, the player ----
         "nav.now": { en: "Playing", "zh-TW": "\u64AD\u653E\u4E2D", "zh-CN": "\u64AD\u653E\u4E2D" },
         "nav.music": { en: "Music", "zh-TW": "\u97F3\u6A02", "zh-CN": "\u97F3\u4E50" },
         "nav.radio": { en: "Radio", "zh-TW": "\u96FB\u53F0", "zh-CN": "\u7535\u53F0" },
@@ -747,7 +746,7 @@
         "sch.dd.sun": { en: "Su", "zh-TW": "\u65E5", "zh-CN": "\u65E5" },
         "sch.title": { en: "Scheduled sound", "zh-TW": "\u5B9A\u6642\u64AD\u653E", "zh-CN": "\u5B9A\u65F6\u64AD\u653E" },
         "sch.master": { en: "Turn the schedule on", "zh-TW": "\u555F\u7528\u5B9A\u6642\u64AD\u653E", "zh-CN": "\u542F\u7528\u5B9A\u65F6\u64AD\u653E" },
-        "sch.about": { en: "Only white noise or a scene is played, and only once the clock is set. Whatever you play yourself always wins: 5 seconds after you stop, the scheduled sound comes back for the rest of the window. A run needs at least 5 minutes.", "zh-TW": "\u53EA\u6703\u64AD\u653E\u767D\u96DC\u8A0A\u6216\u5834\u666F\uFF0C\u8981\u5148\u6821\u597D\u6642\u9593\u624D\u6703\u52D5\u4F5C\u3002\u4F60\u81EA\u5DF1\u64AD\u653E\u7684\u6771\u897F\u6C38\u9060\u512A\u5148\uFF1A\u505C\u6B62\u5F8C 5 \u79D2\uFF0C\u6392\u7A0B\u7684\u8072\u97F3\u6703\u56DE\u4F86\u64AD\u5B8C\u5269\u4E0B\u7684\u6642\u6BB5\u3002\u6BCF\u6BB5\u81F3\u5C11 5 \u5206\u9418\u3002", "zh-CN": "\u53EA\u4F1A\u64AD\u653E\u767D\u566A\u97F3\u6216\u573A\u666F\uFF0C\u8981\u5148\u6821\u597D\u65F6\u95F4\u624D\u4F1A\u52A8\u4F5C\u3002\u4F60\u81EA\u5DF1\u64AD\u653E\u7684\u4E1C\u897F\u6C38\u8FDC\u4F18\u5148\uFF1A\u505C\u6B62\u540E 5 \u79D2\uFF0C\u6392\u7A0B\u7684\u58F0\u97F3\u4F1A\u56DE\u6765\u64AD\u5B8C\u5269\u4E0B\u7684\u65F6\u6BB5\u3002\u6BCF\u6BB5\u81F3\u5C11 5 \u5206\u949F\u3002" },
+        "sch.about": { en: "Only white noise or a scene is played, and only once the clock is set. Whatever you play yourself always wins: 5 seconds after you stop, the scheduled sound comes back for the rest of the window. If you leave something paused for 10 minutes it counts as stopped. A run needs at least 5 minutes.", "zh-TW": "\u53EA\u6703\u64AD\u653E\u767D\u96DC\u8A0A\u6216\u5834\u666F\uFF0C\u8981\u5148\u6821\u597D\u6642\u9593\u624D\u6703\u52D5\u4F5C\u3002\u4F60\u81EA\u5DF1\u64AD\u653E\u7684\u6771\u897F\u6C38\u9060\u512A\u5148\uFF1A\u505C\u6B62\u5F8C 5 \u79D2\uFF0C\u6392\u7A0B\u7684\u8072\u97F3\u6703\u56DE\u4F86\u64AD\u5B8C\u5269\u4E0B\u7684\u6642\u6BB5\u3002\u66AB\u505C\u8D85\u904E 10 \u5206\u9418\u8996\u540C\u505C\u6B62\u3002\u6BCF\u6BB5\u81F3\u5C11 5 \u5206\u9418\u3002", "zh-CN": "\u53EA\u4F1A\u64AD\u653E\u767D\u566A\u97F3\u6216\u573A\u666F\uFF0C\u8981\u5148\u6821\u597D\u65F6\u95F4\u624D\u4F1A\u52A8\u4F5C\u3002\u4F60\u81EA\u5DF1\u64AD\u653E\u7684\u4E1C\u897F\u6C38\u8FDC\u4F18\u5148\uFF1A\u505C\u6B62\u540E 5 \u79D2\uFF0C\u6392\u7A0B\u7684\u58F0\u97F3\u4F1A\u56DE\u6765\u64AD\u5B8C\u5269\u4E0B\u7684\u65F6\u6BB5\u3002\u6682\u505C\u8D85\u8FC7 10 \u5206\u949F\u89C6\u540C\u505C\u6B62\u3002\u6BCF\u6BB5\u81F3\u5C11 5 \u5206\u949F\u3002" },
         "sch.noclock": { en: "The clock is not set, so the schedule is paused. Connect the box to Wi-Fi, or open this page from a phone to set the time.", "zh-TW": "\u6642\u9418\u9084\u6C92\u6821\u6642\uFF0C\u6392\u7A0B\u66AB\u505C\u3002\u8ACB\u8B93\u76D2\u5B50\u9023\u4E0A Wi-Fi\uFF0C\u6216\u7528\u624B\u6A5F\u958B\u9019\u500B\u9801\u9762\u6821\u6642\u3002", "zh-CN": "\u65F6\u949F\u8FD8\u6CA1\u6821\u65F6\uFF0C\u6392\u7A0B\u6682\u505C\u3002\u8BF7\u8BA9\u76D2\u5B50\u8FDE\u4E0A Wi-Fi\uFF0C\u6216\u7528\u624B\u673A\u6253\u5F00\u8FD9\u4E2A\u9875\u9762\u6821\u65F6\u3002" },
         "sch.tz": { en: "Time zone {tz}", "zh-TW": "\u6642\u5340 {tz}", "zh-CN": "\u65F6\u533A {tz}" },
         "sch.off": { en: "schedule off", "zh-TW": "\u6392\u7A0B\u5DF2\u95DC\u9589", "zh-CN": "\u6392\u7A0B\u5DF2\u5173\u95ED" },
@@ -795,17 +794,40 @@
         "ent.lang.on": { en: "{l} \xB7 explanations on", "zh-TW": "{l}\u30FB\u8AAA\u660E\u986F\u793A\u4E2D", "zh-CN": "{l}\u30FB\u8BF4\u660E\u663E\u793A\u4E2D" },
         "ent.lang.off": { en: "{l} \xB7 explanations off", "zh-TW": "{l}\u30FB\u8AAA\u660E\u5DF2\u96B1\u85CF", "zh-CN": "{l}\u30FB\u8BF4\u660E\u5DF2\u9690\u85CF" },
         "ent.diag": { en: "Free memory {kb} KB \xB7 {n} dropouts", "zh-TW": "\u53EF\u7528\u8A18\u61B6\u9AD4 {kb} KB\u30FB\u65B7\u97F3 {n} \u6B21", "zh-CN": "\u53EF\u7528\u5185\u5B58 {kb} KB\u30FB\u97F3\u9891\u4E2D\u65AD {n} \u6B21" },
+        "sheet.close": { en: "Close", "zh-TW": "\u95DC\u9589", "zh-CN": "\u5173\u95ED" },
+        "mini.more": { en: "Volume and playback controls", "zh-TW": "\u97F3\u91CF\u8207\u64AD\u653E\u63A7\u5236", "zh-CN": "\u97F3\u91CF\u4E0E\u64AD\u653E\u63A7\u5236" },
+        "vol.steps": { en: "Volume steps", "zh-TW": "\u97F3\u91CF\u5FAE\u8ABF", "zh-CN": "\u97F3\u91CF\u5FAE\u8C03" },
+        "mode.sum.rg": { en: "ReplayGain: {v}", "zh-TW": "\u97F3\u91CF\u5E73\u8861\uFF1A{v}", "zh-CN": "\u97F3\u91CF\u5747\u8861\uFF1A{v}" },
+        "sch.segs": { en: "Segments", "zh-TW": "\u6642\u6BB5", "zh-CN": "\u65F6\u6BB5" },
+        "sch.add": { en: "Add a segment", "zh-TW": "\u65B0\u589E\u6642\u6BB5", "zh-CN": "\u65B0\u589E\u65F6\u6BB5" },
+        "sch.none": { en: "No segments yet.", "zh-TW": "\u9084\u6C92\u6709\u6642\u6BB5\u3002", "zh-CN": "\u8FD8\u6CA1\u6709\u65F6\u6BB5\u3002" },
+        "sch.save": { en: "Save", "zh-TW": "\u5132\u5B58", "zh-CN": "\u4FDD\u5B58" },
+        "sch.del": { en: "Delete", "zh-TW": "\u522A\u9664", "zh-CN": "\u5220\u9664" },
+        "sch.days.every": { en: "Every day", "zh-TW": "\u6BCF\u5929", "zh-CN": "\u6BCF\u5929" },
+        "sch.days.range": { en: "{a}\u2013{b}", "zh-TW": "{a}\u81F3{b}", "zh-CN": "{a}\u81F3{b}" },
+        "sch.days.none": { en: "No day", "zh-TW": "\u672A\u9078\u661F\u671F", "zh-CN": "\u672A\u9009\u661F\u671F" },
+        "sch.sum.noise": { en: "{c} noise", "zh-TW": "{c}\u566A\u97F3", "zh-CN": "{c}\u566A\u97F3" },
+        "sch.sum.keep": { en: "current volume", "zh-TW": "\u76EE\u524D\u97F3\u91CF", "zh-CN": "\u5F53\u524D\u97F3\u91CF" },
+        "sch.sum.vol": { en: "volume {n}", "zh-TW": "\u97F3\u91CF {n}", "zh-CN": "\u97F3\u91CF {n}" },
+        "sch.seg.toggle": { en: "Segment {n} on", "zh-TW": "\u555F\u7528\u7B2C {n} \u6BB5", "zh-CN": "\u542F\u7528\u7B2C {n} \u6BB5" },
+        "sch.len": { en: "{h} h {m} min", "zh-TW": "\u5171 {h} \u5C0F\u6642 {m} \u5206", "zh-CN": "\u5171 {h} \u5C0F\u65F6 {m} \u5206" },
+        "sch.len.next": { en: "{h} h {m} min, ends the next day", "zh-TW": "\u5171 {h} \u5C0F\u6642 {m} \u5206\uFF0C\u9694\u5929\u7D50\u675F", "zh-CN": "\u5171 {h} \u5C0F\u65F6 {m} \u5206\uFF0C\u9694\u5929\u7ED3\u675F" },
+        "sch.ex.d1": { en: "First day", "zh-TW": "\u958B\u59CB\u65E5\u671F", "zh-CN": "\u5F00\u59CB\u65E5\u671F" },
+        "sch.ex.t1": { en: "Time on the first day", "zh-TW": "\u958B\u59CB\u6642\u9593", "zh-CN": "\u5F00\u59CB\u65F6\u95F4" },
+        "sch.ex.d2": { en: "Last day", "zh-TW": "\u7D50\u675F\u65E5\u671F", "zh-CN": "\u7ED3\u675F\u65E5\u671F" },
+        "sch.ex.t2": { en: "Time on the last day", "zh-TW": "\u7D50\u675F\u6642\u9593", "zh-CN": "\u7ED3\u675F\u65F6\u95F4" },
+        "sch.ex.addgo": { en: "Add", "zh-TW": "\u52A0\u5165", "zh-CN": "\u52A0\u5165" },
+        "idle.notice": { en: "Disconnected after {m} minutes without use, so that other devices can connect. Tap Connect to continue.", "zh-TW": "{m} \u5206\u9418\u6C92\u6709\u64CD\u4F5C\uFF0C\u5DF2\u81EA\u52D5\u4E2D\u65B7\u9023\u7DDA\uFF0C\u8B93\u5176\u4ED6\u88DD\u7F6E\u53EF\u4EE5\u9023\u7DDA\u3002\u6309\u300C\u9023\u7DDA\u300D\u7E7C\u7E8C\u4F7F\u7528\u3002", "zh-CN": "{m} \u5206\u949F\u6CA1\u6709\u64CD\u4F5C\uFF0C\u5DF2\u81EA\u52A8\u65AD\u5F00\u8FDE\u63A5\uFF0C\u8BA9\u5176\u4ED6\u8BBE\u5907\u53EF\u4EE5\u8FDE\u63A5\u3002\u6309\u201C\u8FDE\u63A5\u201D\u7EE7\u7EED\u4F7F\u7528\u3002" },
         "cb.aria": { en: "Playback controls", "zh-TW": "\u64AD\u653E\u63A7\u5236", "zh-CN": "\u64AD\u653E\u63A7\u5236" },
         "tr.playOnly": { en: "Play", "zh-TW": "\u64AD\u653E", "zh-CN": "\u64AD\u653E" },
         "tr.pauseOnly": { en: "Pause", "zh-TW": "\u66AB\u505C", "zh-CN": "\u6682\u505C" },
         "lyr.title": { en: "Lyrics", "zh-TW": "\u6B4C\u8A5E", "zh-CN": "\u6B4C\u8BCD" },
         "lyr.open": { en: "Show all lyrics", "zh-TW": "\u986F\u793A\u5168\u90E8\u6B4C\u8A5E", "zh-CN": "\u663E\u793A\u5168\u90E8\u6B4C\u8BCD" },
-        "files.title": { en: "Files", "zh-TW": "\u6A94\u6848", "zh-CN": "\u6587\u4EF6" },
         "amb.quick": { en: "One-tap sleep", "zh-TW": "\u4E00\u9375\u7761\u7720", "zh-CN": "\u4E00\u952E\u7761\u7720" },
         "timer.help": { en: "When the time is up the sound fades out and stops.", "zh-TW": "\u6642\u9593\u5230\u6703\u6DE1\u51FA\u4E26\u505C\u6B62\u64AD\u653E\u3002", "zh-CN": "\u65F6\u95F4\u5230\u4F1A\u6DE1\u51FA\u5E76\u505C\u6B62\u64AD\u653E\u3002" },
         "night.help": { en: "Quiet-volume boost, protection against sudden loud sounds, dimmed lights.", "zh-TW": "\u5C0F\u97F3\u91CF\u88DC\u511F\u3001\u9632\u7A81\u7136\u5927\u8072\u3001\u71C8\u5149\u8ABF\u6697\u3002", "zh-CN": "\u5C0F\u97F3\u91CF\u8865\u507F\u3001\u9632\u7A81\u7136\u5927\u58F0\u3001\u706F\u5149\u8C03\u6697\u3002" },
         "radio.help": { en: "Tap a station to play it; the star saves it to the memory card. The favourites list lives on the card, not in the browser.", "zh-TW": "\u9EDE\u4E00\u4E0B\u96FB\u53F0\u5C31\u6703\u958B\u59CB\u64AD\u653E\uFF1B\u2605 \u6703\u628A\u96FB\u53F0\u5B58\u5230\u8A18\u61B6\u5361\uFF0C\u6536\u85CF\u6E05\u55AE\u653E\u5728\u5361\u4E0A\uFF0C\u4E0D\u5728\u700F\u89BD\u5668\u88E1\u3002", "zh-CN": "\u70B9\u4E00\u4E0B\u7535\u53F0\u5C31\u4F1A\u5F00\u59CB\u64AD\u653E\uFF1B\u2605 \u4F1A\u628A\u7535\u53F0\u5B58\u5230\u8BB0\u5FC6\u5361\uFF0C\u6536\u85CF\u5217\u8868\u653E\u5728\u5361\u4E0A\uFF0C\u4E0D\u5728\u6D4F\u89C8\u5668\u91CC\u3002" },
-        "output.perOut": { en: "Each output (DAC, Bluetooth headphones, broadcast) remembers its own volume; the volume bar shows which one you are adjusting.", "zh-TW": "\u6BCF\u500B\u8F38\u51FA\uFF08\u5C0F\u5C3E\u5DF4\u3001\u85CD\u7259\u8033\u6A5F\u3001\u5EE3\u64AD\uFF09\u5404\u81EA\u8A18\u4F4F\u81EA\u5DF1\u7684\u97F3\u91CF\uFF1B\u97F3\u91CF\u5217\u6703\u6A19\u793A\u73FE\u5728\u8ABF\u7684\u662F\u54EA\u4E00\u500B\u3002", "zh-CN": "\u6BCF\u4E2A\u8F93\u51FA\uFF08\u5C0F\u5C3E\u5DF4\u3001\u84DD\u7259\u8033\u673A\u3001\u5E7F\u64AD\uFF09\u5404\u81EA\u8BB0\u4F4F\u81EA\u5DF1\u7684\u97F3\u91CF\uFF1B\u97F3\u91CF\u680F\u4F1A\u6807\u793A\u73B0\u5728\u8C03\u7684\u662F\u54EA\u4E00\u4E2A\u3002" },
+        "output.perOut": { en: "Each output (DAC, Bluetooth headphones, broadcast) remembers its own volume; the heading above the volume slider says which one you are adjusting.", "zh-TW": "\u6BCF\u500B\u8F38\u51FA\uFF08\u5C0F\u5C3E\u5DF4\u3001\u85CD\u7259\u8033\u6A5F\u3001\u5EE3\u64AD\uFF09\u5404\u81EA\u8A18\u4F4F\u81EA\u5DF1\u7684\u97F3\u91CF\uFF1B\u97F3\u91CF\u6ED1\u687F\u4E0A\u65B9\u6703\u6A19\u793A\u73FE\u5728\u8ABF\u7684\u662F\u54EA\u4E00\u500B\u3002", "zh-CN": "\u6BCF\u4E2A\u8F93\u51FA\uFF08\u5C0F\u5C3E\u5DF4\u3001\u84DD\u7259\u8033\u673A\u3001\u5E7F\u64AD\uFF09\u5404\u81EA\u8BB0\u4F4F\u81EA\u5DF1\u7684\u97F3\u91CF\uFF1B\u97F3\u91CF\u6ED1\u6746\u4E0A\u65B9\u4F1A\u6807\u793A\u73B0\u5728\u8C03\u7684\u662F\u54EA\u4E00\u4E2A\u3002" },
         "ev.title": { en: "Recent events", "zh-TW": "\u6700\u8FD1\u7684\u4E8B\u4EF6", "zh-CN": "\u6700\u8FD1\u7684\u4E8B\u4EF6" },
         "ev.help": { en: "Press a button on the headset to see what arrives here.", "zh-TW": "\u6309\u4E00\u4E0B\u8033\u6A5F\u4E0A\u7684\u6309\u9375\uFF0C\u9019\u88E1\u5C31\u6703\u986F\u793A\u6536\u5230\u4E86\u4EC0\u9EBC\u3002", "zh-CN": "\u6309\u4E00\u4E0B\u8033\u673A\u4E0A\u7684\u6309\u952E\uFF0C\u8FD9\u91CC\u5C31\u4F1A\u663E\u793A\u6536\u5230\u4E86\u4EC0\u4E48\u3002" },
         "ev.refresh": { en: "Refresh", "zh-TW": "\u91CD\u65B0\u6574\u7406", "zh-CN": "\u5237\u65B0" },
@@ -855,7 +877,7 @@
         "about.repo.d": { en: "README and repository on GitHub", "zh-TW": "GitHub \u4E0A\u7684\u8AAA\u660E\u6587\u4EF6\u8207\u7A0B\u5F0F\u78BC", "zh-CN": "GitHub \u4E0A\u7684\u8BF4\u660E\u6587\u6863\u4E0E\u4EE3\u7801" },
         "flash.hint": { en: "No firmware yet, or need to reflash?", "zh-TW": "\u9084\u6C92\u6709\u97CC\u9AD4\uFF0C\u6216\u9700\u8981\u91CD\u5237\uFF1F", "zh-CN": "\u8FD8\u6CA1\u6709\u56FA\u4EF6\uFF0C\u6216\u9700\u8981\u91CD\u5237\uFF1F" },
         "link.newtab": { en: "(opens in a new tab)", "zh-TW": "\uFF08\u5728\u65B0\u5206\u9801\u958B\u555F\uFF09", "zh-CN": "\uFF08\u5728\u65B0\u6807\u7B7E\u9875\u6253\u5F00\uFF09" },
-        "rate.title": { en: "Highest sample rate", "zh-TW": "\u6700\u9AD8\u53D6\u6A23\u7387", "zh-CN": "\u6700\u9AD8\u91C7\u6837\u7387" },
+        "rate.title": { en: "Highest sample rate (kHz)", "zh-TW": "\u6700\u9AD8\u53D6\u6A23\u7387\uFF08kHz\uFF09", "zh-CN": "\u6700\u9AD8\u91C7\u6837\u7387\uFF08kHz\uFF09" },
         "rate.help": { en: "Files with a higher sample rate are converted down to this before playing. Auto lets the box decide from what the DAC can do.", "zh-TW": "\u53D6\u6A23\u7387\u6BD4\u9019\u500B\u9AD8\u7684\u6A94\u6848\u6703\u5148\u964D\u5230\u9019\u500B\u503C\u518D\u64AD\u653E\u3002\u300C\u81EA\u52D5\u300D\u7531\u88DD\u7F6E\u4F9D DAC \u7684\u80FD\u529B\u6C7A\u5B9A\u3002", "zh-CN": "\u91C7\u6837\u7387\u6BD4\u8FD9\u4E2A\u9AD8\u7684\u6587\u4EF6\u4F1A\u5148\u964D\u5230\u8FD9\u4E2A\u503C\u518D\u64AD\u653E\u3002\u201C\u81EA\u52A8\u201D\u7531\u8BBE\u5907\u6839\u636E DAC \u7684\u80FD\u529B\u51B3\u5B9A\u3002" },
         "ent.output.rate": { en: "Volume limit {n} \xB7 up to {r} kHz", "zh-TW": "\u97F3\u91CF\u4E0A\u9650 {n}\u30FB\u6700\u9AD8 {r} kHz", "zh-CN": "\u97F3\u91CF\u4E0A\u9650 {n}\u30FB\u6700\u9AD8 {r} kHz" },
         "rt.title": { en: "Test the sample rates this USB DAC supports", "zh-TW": "\u6E2C\u8A66\u9019\u500B USB DAC \u652F\u63F4\u7684\u53D6\u6A23\u7387", "zh-CN": "\u6D4B\u8BD5\u8FD9\u4E2A USB DAC \u652F\u6301\u7684\u91C7\u6837\u7387" },
@@ -1054,6 +1076,79 @@
     }
   });
 
+  // src/js/lib/sched.js
+  function parseSched(lines) {
+    let h = null;
+    const segs = [], ex = [];
+    for (const l of lines || []) {
+      let m;
+      if (!h && (m = /^sched on=(\d) clock=(\w+) tz=(\S*) now=(\d{4}-\d\d-\d\d \d\d:\d\d|-) active=(\d+) owner=(\d) next=(\d{4}-\d\d-\d\d \d\d:\d\d|-)\s*$/.exec(l)))
+        h = { on: m[1] === "1", clock: m[2] === "ok", tz: m[3], now: m[4] === "-" ? "" : m[4], active: +m[5], owner: m[6] === "1", next: m[7] === "-" ? "" : m[7] };
+      else if (m = /^sched seg (\d+) on=(\d) days=([01]{7}) start=(\d\d:\d\d) end=(\d\d:\d\d) src=(\S+) vol=(\d+|keep)\s*$/.exec(l))
+        segs[+m[1] - 1] = { on: m[2] === "1", days: [...m[3]].map((c) => c === "1"), start: m[4], end: m[5], src: m[6], vol: m[7] === "keep" ? -1 : +m[7] };
+      else if (m = /^sched ex (\d{4}-\d\d-\d\d \d\d:\d\d) (\d{4}-\d\d-\d\d \d\d:\d\d)\s*$/.exec(l)) ex.push({ from: m[1], to: m[2] });
+    }
+    if (!h || segs.length !== SEGS || segs.some((s) => !s)) return null;
+    return { ...h, segs, ex };
+  }
+  function normTime(s) {
+    const m = /^\s*(\d{1,2})(?::?(\d{1,2}))?\s*$/.exec(String(s)) || /^\s*(\d{2})(\d{2})\s*$/.exec(String(s));
+    if (!m) return "";
+    const h = +m[1], mi = m[2] === void 0 ? 0 : +m[2];
+    return h > 23 || mi > 59 ? "" : String(h).padStart(2, "0") + ":" + String(mi).padStart(2, "0");
+  }
+  function segLen(start3, end) {
+    const a = hm(start3), b = hm(end);
+    if (a < 0 || b < 0 || a === b) return 0;
+    return b > a ? b - a : b + 1440 - a;
+  }
+  function segProblem(s) {
+    if (!s.days.some(Boolean)) return "days";
+    if (segLen(s.start, s.end) < MIN_RUN) return "length";
+    return "";
+  }
+  function setCmd(i, s) {
+    return `sched set ${i + 1} ${s.days.map((d4) => d4 ? "1" : "0").join("")} ${s.start} ${s.end} ${s.src} ${s.vol < 0 ? "keep" : s.vol} ${s.on ? "on" : "off"}`;
+  }
+  function exText(r) {
+    const d4 = (s) => {
+      const m = /^\d{4}-(\d\d)-(\d\d)/.exec(s);
+      return +m[1] + "/" + +m[2];
+    };
+    const whole = r.from.endsWith("00:00") && r.to.endsWith("23:59");
+    const one = r.from.slice(0, 10) === r.to.slice(0, 10);
+    if (whole) return { text: one ? d4(r.from) : d4(r.from) + " ~ " + d4(r.to), whole };
+    return { text: d4(r.from) + " " + r.from.slice(11) + " ~ " + d4(r.to) + " " + r.to.slice(11), whole };
+  }
+  function exAddCmd(d1, t1, d22, t22) {
+    return `sched ex add ${d1} ${t1 || "00:00"} ${d22 || d1} ${t22 || "23:59"}`;
+  }
+  function weekdayOf(s) {
+    const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s);
+    if (!m) return -1;
+    return (new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay() + 6) % 7;
+  }
+  function daysKind(days) {
+    const d4 = days.map((x, i) => x ? i : -1).filter((i) => i >= 0);
+    if (!d4.length) return { k: "none" };
+    if (d4.length === 7) return { k: "every" };
+    if (d4.length >= 3 && d4[d4.length - 1] - d4[0] === d4.length - 1) return { k: "range", a: d4[0], b: d4[d4.length - 1] };
+    return { k: "list", d: d4 };
+  }
+  var SEGS, MIN_RUN, hm, segEmpty, exDelCmd;
+  var init_sched = __esm({
+    "src/js/lib/sched.js"() {
+      SEGS = 5;
+      MIN_RUN = 5;
+      hm = (s) => {
+        const m = /^(\d\d):(\d\d)$/.exec(s);
+        return m ? +m[1] * 60 + +m[2] : -1;
+      };
+      segEmpty = (s) => !s.days.some(Boolean) && s.start === s.end;
+      exDelCmd = (r) => `sched ex del ${r.from.slice(0, 10)} ${r.from.slice(11)}`;
+    }
+  });
+
   // src/js/core/app.js
   function on(ev, fn) {
     if (!handlers.has(ev)) handlers.set(ev, []);
@@ -1071,6 +1166,21 @@
       fn(b.dataset.v);
     };
   }
+  function time24(e, fn) {
+    e.dataset.last = e.value;
+    e.addEventListener("change", () => {
+      const v = normTime(e.value);
+      e.value = v || e.dataset.last;
+      if (v) {
+        e.dataset.last = v;
+        if (fn) fn();
+      }
+    });
+    return e;
+  }
+  function setTime24(e, v) {
+    e.value = e.dataset.last = v;
+  }
   function emptyLi(key) {
     const li = document.createElement("li");
     li.className = "mut";
@@ -1082,6 +1192,7 @@
   var init_app = __esm({
     "src/js/core/app.js"() {
       init_i18n();
+      init_sched();
       $ = (id) => document.getElementById(id);
       sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       DEMO = new URLSearchParams(location.search).has("demo");
@@ -1178,6 +1289,9 @@
         download: '<path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/>',
         code: '<path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"/>',
         ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+        close: '<path d="M6 6l12 12M18 6L6 18"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
         diag: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><path d="M12 18h.01"/>'
       };
     }
@@ -1288,13 +1402,13 @@
     const note = elT2("div", "mut cnote", "wifi.insecure");
     const limits = elT2("div", "mut cnote help", "wifi.limits");
     const joinBtn = elT2("button", "ctl primary", "wifi.join"), forgetBtn = elT2("button", "ctl", "wifi.forget");
-    const act = el5("div", "row");
-    act.style.marginTop = ".7rem";
-    act.append(joinBtn, forgetBtn);
+    const act2 = el5("div", "row");
+    act2.style.marginTop = ".7rem";
+    act2.append(joinBtn, forgetBtn);
     const msgEl = el5("div", "cmsg");
     msgEl.setAttribute("role", "status");
     box.textContent = "";
-    box.append(head, facts, scanRow, scanList, lab("wifi.name.label", nameIn), lab("wifi.pw.label", pwRow), note, limits, act, msgEl);
+    box.append(head, facts, scanRow, scanList, lab("wifi.name.label", nameIn), lab("wifi.pw.label", pwRow), note, limits, act2, msgEl);
     scanRow.style.marginTop = ".8rem";
     function setMsg(key, params, kind) {
       S2.msg = key ? { key, params, kind } : null;
@@ -1542,7 +1656,7 @@
 
   // src/js/lib/frame.js
   function newReader() {
-    let buf = "", cur = 0;
+    let buf = "", cur2 = 0;
     return {
       feed(text) {
         buf += text;
@@ -1554,7 +1668,7 @@
           if (line2[0] === STX) {
             const id = +line2.slice(1);
             if (id > 0) {
-              cur = id;
+              cur2 = id;
               ev.push({ t: "start", id });
               continue;
             }
@@ -1563,18 +1677,18 @@
             const m = /^\x03(\d+) (\d+)$/.exec(line2);
             if (m) {
               const id = +m[1];
-              if (cur === id) cur = 0;
+              if (cur2 === id) cur2 = 0;
               ev.push({ t: "end", id, n: +m[2] });
               continue;
             }
           }
-          ev.push({ t: "line", id: cur, text: line2 });
+          ev.push({ t: "line", id: cur2, text: line2 });
         }
         return ev;
       },
       reset() {
         buf = "";
-        cur = 0;
+        cur2 = 0;
       }
     };
   }
@@ -1865,6 +1979,89 @@
     }
   });
 
+  // src/js/core/sheet.js
+  function openSheet(id, { onClose } = {}) {
+    const el5 = $(id), opener = cur ? cur.opener : document.activeElement;
+    if (cur) {
+      cur.el.hidden = true;
+      if (cur.onClose) cur.onClose();
+    } else history.pushState({ nsnSheet: 1 }, "");
+    cur = { el: el5, opener, onClose };
+    $("app").inert = true;
+    $("sheets").hidden = false;
+    el5.hidden = false;
+    el5.querySelector(".sheet-b").scrollTop = 0;
+    el5.focus({ preventScroll: true });
+  }
+  function close(viaHistory) {
+    if (!cur) return;
+    const c = cur;
+    cur = null;
+    c.el.hidden = true;
+    $("sheets").hidden = true;
+    $("app").inert = false;
+    if (!viaHistory && mine()) {
+      skipPop++;
+      history.back();
+    }
+    const o = c.opener;
+    if (o && o.isConnected && !o.disabled && o.getClientRects().length) o.focus({ preventScroll: true });
+    else $("topTitle").focus({ preventScroll: true });
+    if (c.onClose) c.onClose();
+  }
+  function initSheets() {
+    const root = $("sheets");
+    if (mine()) history.replaceState(null, "");
+    root.addEventListener("click", (e) => {
+      if (e.target === root || e.target.closest("[data-close]")) close(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!cur) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const f = focusables(cur.el);
+      if (!f.length) {
+        e.preventDefault();
+        return;
+      }
+      const first2 = f[0], last = f[f.length - 1], a = document.activeElement;
+      if (e.shiftKey && (a === first2 || a === cur.el)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && a === last) {
+        e.preventDefault();
+        first2.focus();
+      } else if (!cur.el.contains(a)) {
+        e.preventDefault();
+        first2.focus();
+      }
+    });
+    window.addEventListener("popstate", () => {
+      if (skipPop) {
+        skipPop--;
+        return;
+      }
+      close(true);
+    });
+    on("route", () => close(true));
+  }
+  var cur, skipPop, mine, focusables, sheetOpen, closeSheet;
+  var init_sheet = __esm({
+    "src/js/core/sheet.js"() {
+      init_app();
+      cur = null;
+      skipPop = 0;
+      mine = () => !!(history.state && history.state.nsnSheet);
+      focusables = (el5) => [...el5.querySelectorAll("button,[href],input,select,textarea,summary,[tabindex]:not([tabindex='-1'])")].filter((e) => !e.disabled && e.getClientRects().length);
+      sheetOpen = () => cur ? cur.el.id : "";
+      closeSheet = () => close(false);
+    }
+  });
+
   // src/js/pages/music.js
   function showMsg() {
     const v = msgView(t2("list.sep"));
@@ -1889,6 +2086,16 @@
     const err = playError(r);
     playMsg(err && ((sep) => playErrView(err, sep)));
     refreshStatus();
+  }
+  function renderSum() {
+    const s = app.state, el5 = $("modeSum");
+    if (!s || app.link !== "on") {
+      setT2(el5, "conn.off");
+      return;
+    }
+    const rg = RGS[s.rg] || "off";
+    el5.removeAttribute("data-i18n");
+    el5.textContent = [t2("mode." + (MODES[s.mode] || "folder")), s.gapless ? t2("gapless.label") : "", rg !== "off" ? t2("mode.sum.rg", { v: t2("rg." + rg) }) : ""].filter(Boolean).join(" \xB7 ");
   }
   function playDirLabel() {
     setT2($("btnPlayDir").lastElementChild, inZip(app.cwd) ? "files.playZip" : "files.playDir");
@@ -1927,6 +2134,7 @@
       }
     };
     $("btnPlayDir").onclick = () => play(app.cwd);
+    $("modeOpen").onclick = () => openSheet("modeSheet");
     segBind("mode", (v) => send("mode " + v));
     segBind("rg", (v) => send("rg " + v));
     $("gapless").onchange = async () => {
@@ -1935,10 +2143,10 @@
       app.gapUntil = 0;
       refreshStatus();
     };
-    const watching = () => app.link === "on" && app.route === "music" && !!app.state && app.state.st === "playing";
+    const watching2 = () => app.link === "on" && app.route === "music" && !!app.state && app.state.st === "playing";
     let lastFile = null;
     setInterval(() => {
-      if (watching()) fetchEvents();
+      if (watching2()) fetchEvents();
     }, 5e3);
     on("events", ({ added }) => {
       if (app.route !== "music") return;
@@ -1952,15 +2160,19 @@
     });
     on("lang", () => {
       if (msgView) showMsg();
+      renderSum();
     });
+    on("linkoff", renderSum);
+    renderSum();
     on("status", (state) => {
       if (state.file !== lastFile) {
         const was = lastFile;
         lastFile = state.file;
-        if (was !== null && watching()) fetchEvents();
+        if (was !== null && watching2()) fetchEvents();
       }
       segSet("mode", MODES[state.mode] || "folder");
       if (typeof state.rg === "number") segSet("rg", RGS[state.rg] || "off");
+      renderSum();
       for (const li of $("list").children) li.classList.toggle("cur", !!state.file && li.dataset.name === state.file && state.st !== "idle");
     });
   }
@@ -1973,6 +2185,7 @@
       init_fw();
       init_events();
       init_evfeed();
+      init_sheet();
       msgTimer = 0;
       msgView = null;
       lsTok = 0;
@@ -1982,19 +2195,20 @@
   });
 
   // src/js/core/bar.js
+  function placePlayer() {
+    const home = inPage() ? $("playerHome") : $("playerSheetB");
+    if ($("player").parentNode !== home) home.append($("player"));
+    document.body.dataset.player = inPage() ? "inline" : "sheet";
+  }
+  function showVol(n) {
+    $("vol").value = n;
+    $("volv").textContent = n;
+    $("miniVolV").textContent = n;
+  }
   function renderVolFor() {
     const outs = ["dac", "bt", "cast"], state = app.state;
     const k2 = state && outs.includes(state.out) ? state.out : outs.includes(app.selOut) ? app.selOut : "";
-    const hide = !k2 || app.link !== "on";
-    $("volFor").hidden = hide;
-    $("cbOut").hidden = hide;
-    if (k2) {
-      setT2($("volFor"), "vol.for." + k2);
-      setIcon($("cbOutIc"), k2);
-      setT2($("cbOutTxt"), { dac: "out.dac", bt: "out.btShort", cast: "out.castShort" }[k2]);
-      $("cbOut").setAttribute("data-i18n-title", "vol.for." + k2);
-      $("cbOut").title = t2("vol.for." + k2);
-    }
+    setT2($("volFor"), k2 && app.link === "on" ? "vol.for." + k2 : "vol.label");
   }
   function renderVolume() {
     const state = app.state;
@@ -2004,10 +2218,7 @@
       $("vmax").value = state.vmax;
       $("vmaxv").textContent = state.vmax;
     }
-    if (document.activeElement !== $("vol")) {
-      $("vol").value = state.vol;
-      $("volv").textContent = state.vol;
-    }
+    if (document.activeElement !== $("vol") && Date.now() > volHold) showVol(state.vol);
     if (typeof state.gapless === "number" && Date.now() > app.gapUntil) $("gapless").checked = !!state.gapless;
     renderVolFor();
   }
@@ -2016,32 +2227,37 @@
     if (!state) {
       setRaw2($("cbTitle"), "\u2014");
       setT2($("cbSub"), "meta.off");
+      $("miniProg").style.width = "0";
       return;
     }
     $("cbTitle").textContent = state.title || state.file || "\u2014";
     setRaw2($("cbSub"), [known("st.", state.st), state.artist].filter(Boolean).join(" \xB7 "));
+    $("miniProg").style.width = state.len > 0 ? Math.min(100, 100 * state.pos / state.len) + "%" : "0";
   }
   function renderPlay() {
     const playing = !!app.state && app.state.st === "playing";
-    setIcon($("btnPlay").firstElementChild, playing ? "pause" : "play");
-    setAria($("btnPlay"), app.state ? playing ? "tr.pauseOnly" : "tr.playOnly" : "tr.play");
+    for (const b of document.querySelectorAll("[data-play]")) {
+      setIcon(b.firstElementChild, playing ? "pause" : "play");
+      setAria(b, app.state ? playing ? "tr.pauseOnly" : "tr.playOnly" : "tr.play");
+    }
+  }
+  async function playPause() {
+    const state = app.state;
+    if (!state) return;
+    if (state.st === "playing") await send("pause");
+    else if (state.st === "paused") await send("resume");
+    else if (state.st === "idle") {
+      if (!state.bm) {
+        flashHint();
+        return;
+      }
+      const r = await send("resume");
+      if (r.some((l) => /nothing to resume/i.test(l))) flashHint();
+    } else return;
+    refreshStatus();
   }
   function initBar() {
-    $("btnPlay").onclick = async () => {
-      const state = app.state;
-      if (!state) return;
-      if (state.st === "playing") await send("pause");
-      else if (state.st === "paused") await send("resume");
-      else if (state.st === "idle") {
-        if (!state.bm) {
-          flashHint();
-          return;
-        }
-        const r = await send("resume");
-        if (r.some((l) => /nothing to resume/i.test(l))) flashHint();
-      } else return;
-      refreshStatus();
-    };
+    for (const b of document.querySelectorAll("[data-play]")) b.onclick = playPause;
     $("btnStop").onclick = async () => {
       await send("stop");
       refreshStatus();
@@ -2055,17 +2271,24 @@
       refreshStatus();
     };
     $("vol").oninput = () => {
-      $("volv").textContent = $("vol").value;
+      volHold = Date.now() + 1500;
+      showVol($("vol").value);
     };
-    $("vol").onchange = () => send("vol " + $("vol").value);
+    $("vol").onchange = () => {
+      volHold = Date.now() + 1500;
+      send("vol " + $("vol").value);
+    };
     let vsT = 0;
-    for (const b of document.querySelectorAll(".cb-vol .vs")) b.onclick = () => {
+    for (const b of $("volSteps").children) b.onclick = () => {
       const v = $("vol"), n = Math.max(0, Math.min(+v.max, +v.value + +b.dataset.vs));
-      v.value = n;
-      $("volv").textContent = n;
+      showVol(n);
+      volHold = Date.now() + 1500;
       clearTimeout(vsT);
       vsT = setTimeout(() => send("vol " + n).then(refreshStatus), 250);
     };
+    $("miniVol").onclick = () => openSheet("playerSheet");
+    wide.addEventListener("change", placePlayer);
+    on("route", placePlayer);
     on("status", () => {
       renderTitle();
       renderPlay();
@@ -2081,7 +2304,7 @@
       renderVolFor();
     });
   }
-  var setAria;
+  var setAria, wide, inPage, volHold;
   var init_bar = __esm({
     "src/js/core/bar.js"() {
       init_app();
@@ -2089,10 +2312,14 @@
       init_status();
       init_now();
       init_icons();
+      init_sheet();
       setAria = (el5, key) => {
         el5.setAttribute("data-i18n-aria", key);
         el5.setAttribute("aria-label", t2(key));
       };
+      wide = matchMedia("(min-width:1000px)");
+      inPage = () => app.route === "now" || app.route === "now/lyrics" && wide.matches;
+      volHold = 0;
     }
   });
 
@@ -2750,8 +2977,8 @@
       stepPreset(c, dir) {
         const n = page.presetCount();
         if (!n) return { cfg: copy(c), index: -1 };
-        const cur = page.preset(c);
-        const next = cur < 0 ? 0 : (cur + (dir < 0 ? -1 : 1) + n) % n;
+        const cur2 = page.preset(c);
+        const next = cur2 < 0 ? 0 : (cur2 + (dir < 0 ? -1 : 1) + n) % n;
         return { cfg: page.applyPreset(c, next), index: next };
       },
       // tours
@@ -3334,7 +3561,7 @@
     const registry2 = deps.registry ?? registry;
     const getTheme = deps.getTheme ?? (() => themeNamed("neon"));
     const getAudio = deps.getAudio ?? (() => null);
-    const visible = deps.visible ?? (() => true);
+    const visible2 = deps.visible ?? (() => true);
     const isPlaying = deps.playing ?? (() => false);
     const station = deps.station ?? (() => "");
     const reduced = deps.reducedMotion ?? (() => false);
@@ -3345,14 +3572,14 @@
       const d4 = typeof deps.dpr === "function" ? deps.dpr() : deps.dpr;
       return Math.min(Math.max(+d4 || 1, 1), 2);
     }, 1);
-    const read3 = (k2) => call(() => storage?.getItem(k2) ?? null, null);
+    const read2 = (k2) => call(() => storage?.getItem(k2) ?? null, null);
     const write2 = (k2, v) => call(() => {
       storage?.setItem(k2, v);
     }, void 0);
     const listeners2 = /* @__PURE__ */ new Set();
     let on2 = false;
-    let modeId = registry2.get(read3(KEY2.mode)) ? read3(KEY2.mode) : registry2.list()[0]?.id ?? null;
-    let themeName = read3(KEY2.theme);
+    let modeId = registry2.get(read2(KEY2.mode)) ? read2(KEY2.mode) : registry2.list()[0]?.id ?? null;
+    let themeName = read2(KEY2.theme);
     if (themeName !== "app" && !themeNamed(themeName)) themeName = "app";
     let appTheme = null;
     let container = null, canvas = null, ctx = null, pixels = null;
@@ -3374,11 +3601,11 @@
     const seed = () => songHash(call(() => station(), "") || "");
     const def = () => registry2.get(instMode ?? modeId);
     const hidden = () => !!call(() => doc?.hidden, false);
-    const conditions = () => on2 && !!canvas && !!call(() => visible(), false) && !hidden() && !!call(() => isPlaying(), false);
+    const conditions = () => on2 && !!canvas && !!call(() => visible2(), false) && !hidden() && !!call(() => isPlaying(), false);
     function loadCfg(id) {
       let obj = null;
       try {
-        obj = JSON.parse(read3(KEY2.cfg(id)) ?? "null");
+        obj = JSON.parse(read2(KEY2.cfg(id)) ?? "null");
       } catch {
         obj = null;
       }
@@ -3477,7 +3704,7 @@
       emitIfStatusChanged();
     }
     function startLoop() {
-      if (rafId === null) rafId = raf(tick);
+      if (rafId === null) rafId = raf(tick2);
     }
     function stopLoop(clear) {
       if (rafId !== null) {
@@ -3488,13 +3715,13 @@
       if (clear && ctx && canvas) call(() => ctx.clearRect(0, 0, canvas.width, canvas.height), void 0);
       if (clear) clearLabels();
     }
-    function tick() {
+    function tick2() {
       rafId = null;
       if (!inst || !conditions()) {
         update();
         return;
       }
-      rafId = raf(tick);
+      rafId = raf(tick2);
       const t6 = now();
       const fps = call(() => reduced(), false) ? FPS_REDUCED : FPS;
       if (last !== null && t6 - last < 1e3 / fps - SLACK_MS) return;
@@ -3509,7 +3736,7 @@
       draw(dt, t6, audio);
     }
     function repaint() {
-      if (rafId !== null || !inst || !canvas || !on2 || hidden() || !call(() => visible(), false)) return;
+      if (rafId !== null || !inst || !canvas || !on2 || hidden() || !call(() => visible2(), false)) return;
       draw(0, now(), readAudio());
     }
     function update() {
@@ -3772,8 +3999,8 @@
     return lv > 0 ? lv < 1 ? lv : 1 : 0;
   }
   function follow(lv, dt, level, peak, hold, i) {
-    const cur = F2(level[i] - F2(FALL_PER_S * dt));
-    level[i] = lv > cur ? lv : cur < 0 ? 0 : cur;
+    const cur2 = F2(level[i] - F2(FALL_PER_S * dt));
+    level[i] = lv > cur2 ? lv : cur2 < 0 ? 0 : cur2;
     if (level[i] >= peak[i]) {
       peak[i] = level[i];
       hold[i] = PEAK_HOLD_S;
@@ -5201,12 +5428,12 @@
             const n = Math.min(pw, Math.max(row2.length - wx, 0));
             row2.set(this.pic.subarray(from, from + n), wx);
           }
-          const tick = (k2) => d2(k2 * 1e3, 60) * line2;
+          const tick2 = (k2) => d2(k2 * 1e3, 60) * line2;
           const tk0 = f.px(4), tk1 = f.px(1);
           if (dir === WF_DIR.ACROSS) {
-            for (let k2 = 1; tick(k2) < pw; k2++) c.fill(wx + tick(k2), py + ph + l(1), tk1, tk0, th.dim);
+            for (let k2 = 1; tick2(k2) < pw; k2++) c.fill(wx + tick2(k2), py + ph + l(1), tk1, tk0, th.dim);
           } else {
-            for (let k2 = 1; tick(k2) < ph; k2++) c.fill(wx + pw + l(2), dir === WF_DIR.DOWN ? py + tick(k2) : py + ph - tick(k2), tk0, tk1, th.dim);
+            for (let k2 = 1; tick2(k2) < ph; k2++) c.fill(wx + pw + l(2), dir === WF_DIR.DOWN ? py + tick2(k2) : py + ph - tick2(k2), tk0, tk1, th.dim);
           }
         }
       };
@@ -5366,7 +5593,7 @@
         }
         // One row: the shell's blend, with the packs' blend where the discs filled them.
         row(c, x, y, w, onShell, onPack) {
-          let cur = x;
+          let cur2 = x;
           const end = x + w;
           for (let side = 0; side < 2; side++) {
             if (!this.packs) break;
@@ -5375,13 +5602,13 @@
             if (dy < -r || dy > r) continue;
             const cx = side !== 0 ? this.hr : this.hl;
             const half = i32(Math.sqrt(r * r - dy * dy));
-            const a = Math.max(cx - half, cur), b = Math.min(cx + half + 1, end);
+            const a = Math.max(cx - half, cur2), b = Math.min(cx + half + 1, end);
             if (b <= a) continue;
-            if (a > cur) c.fill(cur, y, a - cur, 1, onShell);
+            if (a > cur2) c.fill(cur2, y, a - cur2, 1, onShell);
             c.fill(a, y, b - a, 1, onPack);
-            cur = b;
+            cur2 = b;
           }
-          if (cur < end) c.fill(cur, y, end - cur, 1, onShell);
+          if (cur2 < end) c.fill(cur2, y, end - cur2, 1, onShell);
         }
         fill(c, x, y, w, h, col) {
           if (this.a >= 255) {
@@ -5694,7 +5921,7 @@
       const m = host.modes().find((x) => x.id === host.mode());
       return m ? t6(m.labelKey) : "";
     };
-    function build3() {
+    function build2() {
       const p = host.plugin();
       controls = [];
       presetSel = null;
@@ -5767,7 +5994,7 @@
     function sync() {
       setText(name, modeLabel());
       const p = host.plugin();
-      if ((p ? p.id : null) !== builtFor || !modeSel) build3();
+      if ((p ? p.id : null) !== builtFor || !modeSel) build2();
       else refresh();
     }
     I18N.onChange(() => {
@@ -5820,7 +6047,12 @@
       return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
     };
     const where = { dac: t2("out.dac"), bt: t2("out.btShort"), cast: t2("out.castShort") }[state.out];
-    setRaw2($("meta"), known("st.", state.st) + (state.fmt ? " \xB7 " + state.fmt + " " + state.rate / 1e3 + " kHz" : "") + (where ? " \xB7 " + where : "") + (state.n > 1 ? ` \xB7 ${state.trk}/${state.n}` : "") + (state.len > 0 ? " \xB7 " + mmss(state.pos) + " / " + mmss(state.len) : ""));
+    setRaw2($("meta"), known("st.", state.st) + (state.fmt ? " \xB7 " + state.fmt + " " + state.rate / 1e3 + " kHz" : "") + (where ? " \xB7 " + where : "") + (state.n > 1 ? ` \xB7 ${state.trk}/${state.n}` : ""));
+    $("times").hidden = !(state.len > 0);
+    if (state.len > 0) {
+      $("tPos").textContent = mmss(state.pos);
+      $("tLen").textContent = mmss(state.len);
+    }
     setRaw2($("timerv"), state.sleep > 0 ? t2("timer.left", { m: Math.ceil(state.sleep / 60) }) : "");
     const idle = state.st === "idle", hint = $("idleHint");
     if (idle && !state.bm && Date.now() < hintUntil) setT2(hint, "now.pickHint");
@@ -5888,10 +6120,10 @@
       app.castStarting = true;
       setLinkUI();
       for (const t0 = Date.now(); app.link === "on" && Date.now() - t0 < 5e3; ) await sleep(100);
-      const ok = await waitLink();
+      const ok2 = await waitLink();
       app.castStarting = false;
       setLinkUI();
-      if (ok) {
+      if (ok2) {
         await loadOut();
         refreshStatus();
         loadCast();
@@ -5958,6 +6190,9 @@
       hintUntil = 0;
       setRaw2($("idleHint"), "");
       setT2($("meta"), "meta.off");
+      $("times").hidden = true;
+      $("prog").style.width = "0";
+      for (const id of ["dDac", "dBt"]) $(id).className = "dot";
       if (app.viz) app.viz.setState(null);
       renderCast();
     });
@@ -6070,13 +6305,13 @@
   function drawResponse(cv, bands, preamp) {
     const s = setup(cv);
     if (!s) return;
-    const { x, w, h } = s, L = 30, R = 6, T = 8, B = 14, pw = w - L - R, ph = h - T - B;
+    const { x, w, h } = s, L = 30, R = 6, T2 = 8, B = 14, pw = w - L - R, ph = h - T2 - B;
     const N = Math.max(40, Math.round(pw / 2)), fa = Math.log(20), fb = Math.log(2e4);
     const freqs = [];
     for (let i = 0; i < N; i++) freqs.push(Math.exp(fa + (fb - fa) * i / (N - 1)));
     const db = response(bands, preamp, freqs);
     const peak = Math.max(0, ...db.map(Math.abs)), rng = [6, 12, 18, 24, 36].find((r) => r >= peak) || 48, rngv = Math.max(12, rng);
-    const X = (f) => L + pw * (Math.log(f) - fa) / (fb - fa), Y = (d4) => T + ph * (0.5 - clamp(d4, -rngv, rngv) / (2 * rngv));
+    const X = (f) => L + pw * (Math.log(f) - fa) / (fb - fa), Y = (d4) => T2 + ph * (0.5 - clamp(d4, -rngv, rngv) / (2 * rngv));
     x.font = "10px system-ui, sans-serif";
     x.lineWidth = 1;
     x.strokeStyle = s.line;
@@ -6099,8 +6334,8 @@
       const px = Math.round(X(f)) + 0.5;
       x.globalAlpha = lab ? 0.8 : 0.4;
       x.beginPath();
-      x.moveTo(px, T);
-      x.lineTo(px, T + ph);
+      x.moveTo(px, T2);
+      x.lineTo(px, T2 + ph);
       x.stroke();
       x.globalAlpha = 1;
       if (lab) x.fillText(lab, px, h - 2);
@@ -6234,9 +6469,9 @@
         body.appendChild(box);
         if (app2 === "equalizer" && hasBands) eq = { rows, preamp: 0, count: 0, bands: Array.from({ length: EQ.MAX_BANDS }, () => ({ type: 0, fc: 1e3, gain: 0, q: 1 })) };
       } else if (rows) {
-        const par = p[3], lo = +p[4], hi = +p[5], cur = +p[7];
+        const par = p[3], lo = +p[4], hi = +p[5], cur2 = +p[7];
         if (eq && eq.rows === rows && par === "count") {
-          eq.count = Math.min(EQ.MAX_BANDS, Math.max(0, Math.round(cur)));
+          eq.count = Math.min(EQ.MAX_BANDS, Math.max(0, Math.round(cur2)));
           continue;
         }
         const r = document.createElement("div");
@@ -6249,16 +6484,16 @@
         sl.min = lo;
         sl.max = hi;
         sl.step = (hi - lo) / 200;
-        sl.value = cur;
+        sl.value = cur2;
         const v = document.createElement("span");
         v.className = "mut";
         const show = (x) => {
           v.textContent = String(+(+x).toPrecision(3));
         };
-        show(cur);
+        show(cur2);
         const isPre = eq && eq.rows === rows && par === "preamp_db";
         if (isPre) {
-          eq.preamp = cur;
+          eq.preamp = cur2;
           eq.preSl = sl;
           eq.preShow = show;
         }
@@ -6568,12 +6803,14 @@
     nightRep = { on: on2, sched: m ? [m[1], m[2]] : null };
     if (m) setT2($("nightv"), "night.sched", { from: m[1], to: m[2] });
     else setT2($("nightv"), "night.nosched");
-    if (m) {
-      $("nFrom").value = m[1];
-      $("nTo").value = m[2];
+    if (m && document.activeElement !== $("nFrom") && document.activeElement !== $("nTo")) {
+      setTime24($("nFrom"), m[1]);
+      setTime24($("nTo"), m[2]);
     }
   }
   function initNight() {
+    time24($("nFrom"));
+    time24($("nTo"));
     segBind("night", (v) => send("night " + v).then(() => {
       loadNight();
       loadFx();
@@ -6682,7 +6919,7 @@
     };
   }
   function createRb({ fetch, storage, setTimeout: setT4 = globalThis.setTimeout, clearTimeout: clearT = globalThis.clearTimeout } = {}) {
-    const read3 = (k2) => {
+    const read2 = (k2) => {
       try {
         return storage.getItem(k2) || "";
       } catch {
@@ -6695,7 +6932,7 @@
       } catch {
       }
     };
-    let last = read3(LAST_KEY);
+    let last = read2(LAST_KEY);
     if (!isHost(last)) last = "";
     let hosts = BUILTIN.slice();
     let discovered = false;
@@ -7009,9 +7246,9 @@
 
   // src/js/lib/radio.js
   function boxUrl(urls) {
-    const ok = (urls || []).filter((u) => typeof u === "string" && /^https?:\/\/[^\s|]+$/i.test(u));
+    const ok2 = (urls || []).filter((u) => typeof u === "string" && /^https?:\/\/[^\s|]+$/i.test(u));
     const pick2 = (l) => l.find((u) => u.startsWith("http:")) || l[0];
-    return pick2(ok.filter((u) => !isM3u8(u))) || pick2(ok) || null;
+    return pick2(ok2.filter((u) => !isM3u8(u))) || pick2(ok2) || null;
   }
   function toRow(station) {
     const item = toItem(station);
@@ -7091,10 +7328,10 @@
     }
     async function removeAt(n) {
       const r = await send2("radio del " + n);
-      const ok = r.some((l) => l.startsWith("radio del: ok"));
+      const ok2 = r.some((l) => l.startsWith("radio del: ok"));
       await reload();
       const line2 = r.find((l) => l.startsWith("radio del"));
-      say(favNote, ok ? "rn.removed" : "rn.removeFailed", ok ? null : { why: line2 || { t: "rn.noReply" } }, !ok);
+      say(favNote, ok2 ? "rn.removed" : "rn.removeFailed", ok2 ? null : { why: line2 || { t: "rn.noReply" } }, !ok2);
     }
     async function addStation(name, url) {
       if (!connected()) return { ok: false, key: "rn.needConn" };
@@ -8000,7 +8237,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "2cdcbf8d" : "dev";
+      BUILD = true ? "5b65e7fd" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
@@ -8128,10 +8365,7 @@
       app.vmaxUntil = Date.now() + 3e3;
       $("vmaxv").textContent = v;
       $("vol").max = v;
-      if (+$("vol").value > v) {
-        $("vol").value = v;
-        $("volv").textContent = v;
-      }
+      if (+$("vol").value > v) showVol(v);
     };
     $("vmax").onchange = async () => {
       app.vmaxUntil = Date.now() + 3e3;
@@ -8172,6 +8406,7 @@
       init_app();
       init_link();
       init_status();
+      init_bar();
       init_fw();
       here = () => app.route === "settings/output" && app.link === "on";
       rt = null;
@@ -8359,18 +8594,18 @@
   });
 
   // src/js/core/link.js
-  function settleWaiters(ok) {
+  function settleWaiters(ok2) {
     const w = linkWaiters;
     linkWaiters = [];
-    for (const r of w) r(ok);
+    for (const r of w) r(ok2);
   }
   function onEvt(ev) {
     for (const e of reader.feed(evtDec.decode(ev.target.value, { stream: true }))) {
-      const mine = pending && e.id === pending.id;
+      const mine2 = pending && e.id === pending.id;
       if (e.t === "line") {
-        if (!(pending && pending.quiet && mine)) log("< " + e.text);
-        if (mine) pending.lines.push(e.text);
-      } else if (e.t === "end" && mine) {
+        if (!(pending && pending.quiet && mine2)) log("< " + e.text);
+        if (mine2) pending.lines.push(e.text);
+      } else if (e.t === "end" && mine2) {
         if (e.n !== pending.lines.length) log(`reply ${e.id}: ${pending.lines.length} of ${e.n} lines arrived`);
         finish();
       }
@@ -8541,6 +8776,7 @@
   function setLinkUI() {
     const on2 = app.link === "on", rc = app.link === "reconnecting";
     app.connected = on2;
+    document.body.dataset.link = app.link;
     $("dConn").className = "dot" + (on2 ? " on" : rc ? " warn" : "");
     setT2($("connTxt"), app.castStarting && app.link !== "off" ? "conn.castStarting" : on2 ? "conn.on" : rc ? "conn.reconnecting" : "conn.off");
     setT2($("btnConnect"), on2 ? "btn.disconnect" : rc ? "btn.cancel" : "btn.connect");
@@ -8552,21 +8788,26 @@
     }
     emit("linkui");
   }
+  function disconnect() {
+    if (app.link === "reconnecting") {
+      app.userDisc = true;
+      try {
+        app.dev.gatt.disconnect();
+      } catch {
+      }
+      endLink();
+      return true;
+    }
+    if (app.link === "on" && app.dev && app.dev.gatt.connected) {
+      app.userDisc = true;
+      app.dev.gatt.disconnect();
+      return true;
+    }
+    return false;
+  }
   function initLink() {
     $("btnConnect").onclick = () => {
-      if (app.link === "reconnecting") {
-        app.userDisc = true;
-        try {
-          app.dev.gatt.disconnect();
-        } catch {
-        }
-        endLink();
-        return;
-      }
-      if (app.link === "on" && app.dev && app.dev.gatt.connected) {
-        app.userDisc = true;
-        app.dev.gatt.disconnect();
-      } else connect();
+      if (!disconnect()) connect();
     };
   }
   var UUID, SVC, CMD, EVT, SPEC, dec, enc, pollTimer, rcTok, RC_DELAYS, RC_EVERY, RC_MAX, linkWaiters, waitLink, pending, queue, reader, nextId, evtDec, TIMEOUT, send, sendQuiet, sendFast, sendUntil, LOG_REDACT, logCmd, gattSetup, setGattSetup;
@@ -8655,7 +8896,7 @@
       fake.artist = "The Extraordinarily Long-Named Philharmonic Orchestra & Chamber Choir featuring Supercalifragilisticexpialidocious_Soloist";
       fake.album = "Complete_Works_Volume_07_1999-2024_Anniversary_Collection";
     }
-    let tick = 0;
+    let tick2 = 0;
     const RB = [
       ["8a1f0001-0000-4000-8000-000000000001", "Demo FM (MP3)", "https://stream.example.com/demo.mp3", "MP3", 128, "Taiwan", "pop"],
       ["8a1f0001-0000-4000-8000-000000000002", "Harbour Jazz (HLS)", "https://hls.example.com/jazz/master.m3u8", "AAC", 96, "Taiwan", "jazz"],
@@ -9086,6 +9327,10 @@
       return ["play: ESP_OK"];
     };
     const reply = (cmd) => {
+      if (cmd === "hb") {
+        globalThis.NSN_DEMO_HB = (globalThis.NSN_DEMO_HB || 0) + 1;
+        return ["hb ok"];
+      }
       if (cmd === "ver") return ["ver 0.2.6 idf=v6.1 chip=esp32s31 built=874f52d83"];
       if (cmd === "ota" || cmd.startsWith("ota ")) return otaReply(cmd);
       if (cmd === "sched" || cmd.startsWith("sched ")) return schedReply(cmd);
@@ -9122,7 +9367,7 @@
       if (cmd === "st") {
         wfTick();
         if (fake.st === "playing") fake.pos = (fake.pos + 1e3) % fake.len;
-        const n = tick++;
+        const n = tick2++;
         fake.cpu = n === 0 ? [-1, -1] : [Math.round(10 + 6 * Math.sin(n / 5) + 4 * Math.random()), Math.round(18 + 10 * Math.sin(n / 3.3 + 1) + 5 * Math.random())];
         fake.mem = 101e3 - n * 700 % 9e3 + Math.round(300 * Math.random());
         if (ctest.run && Date.now() - ctest.t0 >= 6e3) ctFinish();
@@ -9158,6 +9403,11 @@
       if (cmd === "cardfmt" || cmd.startsWith("cardfmt ")) return cfReply(cmd);
       if (cmd === "cardcheck run") return cardSt === "ok" ? ["cardcheck: started"] : ["cardcheck: refused no card"];
       if (cmd === "cardcheck") return cardSt !== "ok" ? ["cardcheck state none problems=0"] : [`cardcheck state done problems=${CC_DEMO.length}`, ...CC_DEMO.map((p) => "cardcheck problem " + p)];
+      if (cmd.startsWith("mode ")) {
+        const i = ["folder", "shuffle", "one", "once"].indexOf(cmd.slice(5));
+        if (i >= 0) fake.mode = i;
+        return ["mode " + cmd.slice(5)];
+      }
       if (cmd.startsWith("rg ")) {
         const m = cmd.slice(3);
         fake.rg = Math.max(0, ["off", "track", "album"].indexOf(m));
@@ -9272,10 +9522,10 @@
       app.chCmd = fakeCh;
     });
     setInterval(() => {
-      const t6 = performance.now() / 1e3, beat = Math.pow(0.5 + 0.5 * Math.sin(t6 * 7.5), 3);
+      const t6 = performance.now() / 1e3, beat2 = Math.pow(0.5 + 0.5 * Math.sin(t6 * 7.5), 3);
       for (let i = 0; i < 32; i++) {
         const tilt = 150 * Math.exp(-i / 14), bump = 70 * Math.exp(-Math.pow((i - (16 + 12 * Math.sin(t6 * 0.7))) / 3, 2));
-        const low = i < 8 ? 60 * beat : 0, spark = i > 20 ? 25 * Math.random() : 15 * Math.random();
+        const low = i < 8 ? 60 * beat2 : 0, spark = i > 20 ? 25 * Math.random() : 15 * Math.random();
         app.target[i] = Math.max(0, Math.min(255, Math.round(55 + tilt * (0.7 + 0.3 * Math.sin(t6 * 3 + i)) + bump + low + spark)));
       }
     }, 33);
@@ -9584,7 +9834,7 @@
     function renderTest() {
       testEl.textContent = "";
       if (kind() !== "ok") return;
-      const T = S2.test, running = !!(T && T.running);
+      const T2 = S2.test, running = !!(T2 && T2.running);
       testEl.append(elT("div", "csub", "card.test.title"));
       const row2 = el3("div", "row");
       for (const kd of ["raw", "file"]) {
@@ -9597,14 +9847,14 @@
       testEl.append(row2, elT("div", "mut cnote", "card.test.note"));
       if (running) {
         const p = el3("div", "cprogwrap");
-        p.append(elT("div", "cprogtxt", T.kind === "file" ? "card.test.running.file" : "card.test.running.raw", { pct: T.pct }));
+        p.append(elT("div", "cprogtxt", T2.kind === "file" ? "card.test.running.file" : "card.test.running.raw", { pct: T2.pct }));
         const bar = el3("div", "cprog");
         bar.setAttribute("role", "progressbar");
         bar.setAttribute("aria-valuemin", "0");
         bar.setAttribute("aria-valuemax", "100");
-        bar.setAttribute("aria-valuenow", T.pct);
+        bar.setAttribute("aria-valuenow", T2.pct);
         const i = el3("i");
-        i.style.width = T.pct + "%";
+        i.style.width = T2.pct + "%";
         bar.append(i);
         const cb = elT("button", "ctl", "btn.cancel");
         cb.disabled = !isOn();
@@ -9620,11 +9870,11 @@
         m.setAttribute("role", "status");
         testEl.append(m);
       }
-      if (T && T.fail && !running) {
-        const m = elT("div", "cmsg bad", "card.test.fail", { kind: { t: KINDS[T.fail.kind] }, why: reasonP(T.fail.why) });
+      if (T2 && T2.fail && !running) {
+        const m = elT("div", "cmsg bad", "card.test.fail", { kind: { t: KINDS[T2.fail.kind] }, why: reasonP(T2.fail.why) });
         testEl.append(m);
       }
-      if (T && !running) renderResults(T);
+      if (T2 && !running) renderResults(T2);
     }
     function group(titleKey, time2) {
       const gp = el3("div", "cgrp"), h = el3("div", "cgh");
@@ -9644,31 +9894,31 @@
       }
       gp.append(d4);
     }
-    function renderResults(T) {
+    function renderResults(T2) {
       const res = el3("div", "cres");
-      if (T.raw) {
-        const gp = group("card.test.raw", T.raw.time), r = T.raw;
+      if (T2.raw) {
+        const gp = group("card.test.raw", T2.raw.time), r = T2.raw;
         kvRows(gp, [
           ["card.res.read3", `${mbs(r.avg16)} / ${mbs(r.slow16)} / ${mbs(r.max64)} MB/s`],
           ["card.res.worst", num2(r.worst_us) !== null ? (num2(r.worst_us) / 1e3).toFixed(1) + " ms" : "?"]
         ]);
         res.append(gp);
       }
-      if (T.file) {
-        const gp = group("card.test.file", T.file.time), f = T.file;
+      if (T2.file) {
+        const gp = group("card.test.file", T2.file.time), f = T2.file;
         kvRows(gp, [["card.res.write", mbs(f.write) + " MB/s"], ["card.res.read", mbs(f.read) + " MB/s"], ["card.res.verify", { t: f.verify === "1" ? "card.res.pass" : "card.res.nopass" }]]);
         res.append(gp);
       }
-      const fmts = T.rows.filter((x) => x.name !== void 0);
+      const fmts = T2.rows.filter((x) => x.name !== void 0);
       if (fmts.length) {
         const gp = el3("div", "cgrp");
         gp.append(el3("div", "cgh"));
         gp.firstChild.append(elT("strong", "", "card.ladder.title"));
-        if (T.basis && T.basis.speed > 0) gp.append(elT("div", "mut cnote", "card.ladder.basis", { what: { t: KINDS[T.basis.kind] } }));
-        for (const r of T.rows) {
+        if (T2.basis && T2.basis.speed > 0) gp.append(elT("div", "mut cnote", "card.ladder.basis", { what: { t: KINDS[T2.basis.kind] } }));
+        for (const r of T2.rows) {
           if (r.mark) {
             if (!(r.speed > 0)) continue;
-            const m = el3("div", "cmark" + (T.basis && T.basis.kind === r.mark ? " basis" : ""));
+            const m = el3("div", "cmark" + (T2.basis && T2.basis.kind === r.mark ? " basis" : ""));
             m.append(elT("span", "", r.mark === "raw" ? "card.ladder.markRaw" : "card.ladder.markFile", { v: r.speed.toFixed(2) }));
             gp.append(m);
           } else {
@@ -9808,15 +10058,15 @@
         inp.oninput = () => {
           const v = inp.value.replace(/\D/g, "").slice(0, 4);
           if (v !== inp.value) inp.value = v;
-          ok.disabled = !isOn() || fmtBusy || !v;
+          ok2.disabled = !isOn() || fmtBusy || !v;
         };
-        const ok = elT("button", "ctl " + (second ? "danger" : "primary"), second ? "card.fmt.s2.go" : "card.fmt.confirm");
-        ok.disabled = true;
+        const ok2 = elT("button", "ctl " + (second ? "danger" : "primary"), second ? "card.fmt.s2.go" : "card.fmt.confirm");
+        ok2.disabled = true;
         const go = () => {
           const v = inp.value;
           if (v && !fmtBusy && isOn()) confirmFmt(v);
         };
-        ok.onclick = go;
+        ok2.onclick = go;
         inp.onkeydown = (e) => {
           if (e.key === "Enter") {
             e.preventDefault();
@@ -9825,7 +10075,7 @@
         };
         const r1 = el3("div", "row");
         inp.style.flex = "1 1 7rem";
-        r1.append(inp, ok);
+        r1.append(inp, ok2);
         wrap.append(r1);
         const r2 = el3("div", "row cfoot");
         const cd = el3("span", "mut ccount grow");
@@ -10058,7 +10308,7 @@
       setT4(e, key, params);
       return e;
     };
-    let T = null, at = 0, syncing = null, busy5 = false, msg2 = null;
+    let T2 = null, at = 0, syncing = null, busy5 = false, msg2 = null;
     const clockV = el5("span"), srcV = el5("span"), zoneV = el5("span");
     const kv4 = el5("div", "ckv");
     kv4.append(elT2("span", "", "time.k.now"), clockV, elT2("span", "", "time.k.src"), srcV, elT2("span", "", "time.k.zone"), zoneV);
@@ -10067,8 +10317,9 @@
     const syncBtn = elT2("button", "ctl", "time.sync");
     const chk = el5("input", "ctl");
     chk.type = "checkbox";
+    chk.setAttribute("role", "switch");
     chk.checked = autoOn();
-    const chkLab = el5("label", "rchk");
+    const chkLab = el5("label", "sw");
     chkLab.append(chk, elT2("span", "", "time.auto"));
     const msgEl = el5("div", "cmsg");
     msgEl.setAttribute("role", "status");
@@ -10086,31 +10337,31 @@
     function render5() {
       const on2 = isOn();
       syncBtn.disabled = !on2 || busy5;
-      if (!T) {
+      if (!T2) {
         setRaw4(clockV, "\u2014");
         setRaw4(srcV, "\u2014");
         setRaw4(zoneV, "\u2014");
         noClock.hidden = true;
         return;
       }
-      setT4(srcV, "time.src." + T.src);
-      noClock.hidden = T.src !== "none";
-      setRaw4(zoneV, utcLabel(T.offsetMin) + (T.tz ? " \xB7 " + T.tz : ""));
-      tick();
+      setT4(srcV, "time.src." + T2.src);
+      noClock.hidden = T2.src !== "none";
+      setRaw4(zoneV, utcLabel(T2.offsetMin) + (T2.tz ? " \xB7 " + T2.tz : ""));
+      tick2();
     }
-    function tick() {
-      if (!T || T.src === "none") {
+    function tick2() {
+      if (!T2 || T2.src === "none") {
         setRaw4(clockV, "\u2014");
         return;
       }
-      setRaw4(clockV, fmtLocal(T.unix + Math.floor((performance.now() - at) / 1e3), T.offsetMin));
+      setRaw4(clockV, fmtLocal(T2.unix + Math.floor((performance.now() - at) / 1e3), T2.offsetMin));
     }
-    setInterval(tick, 1e3);
-    async function read3() {
+    setInterval(tick2, 1e3);
+    async function read2() {
       if (!isOn()) return null;
       const p = parseTime(await send2("time"));
       if (p) {
-        T = p;
+        T2 = p;
         at = performance.now();
       }
       render5();
@@ -10121,17 +10372,17 @@
       if (syncing) return syncing;
       syncing = (async () => {
         try {
-          const p = await read3();
+          const p = await read2();
           if (!p) return;
-          const mine = tzString(), auto = chk.checked;
+          const mine2 = tzString(), auto = chk.checked;
           if (p.src === "none" || p.src === "client") {
-            const r = await send2("time set " + nowSec() + (auto ? " " + mine : ""));
+            const r = await send2("time set " + nowSec() + (auto ? " " + mine2 : ""));
             if (!r.some((l) => /^time set: (ok|zone only)/.test(l))) o.log("time set: " + (r[0] || "no reply"));
-          } else if (p.src === "ntp" && auto && p.tz !== mine) {
-            const r = await send2("time tz " + mine);
+          } else if (p.src === "ntp" && auto && p.tz !== mine2) {
+            const r = await send2("time tz " + mine2);
             if (!r.some((l) => /^time tz: ok/.test(l))) o.log("time tz: " + (r[0] || "no reply"));
           } else return;
-          await read3();
+          await read2();
         } finally {
           syncing = null;
         }
@@ -10150,7 +10401,7 @@
         else if (/^time set: zone only/.test(line2)) setMsg("time.res.zone", null, "good");
         else if (m) setMsg("time.res.refused", { why: m[1] || "?" }, "bad");
         else setMsg("time.res.noreply", null, "bad");
-        await read3();
+        await read2();
       } finally {
         busy5 = false;
         render5();
@@ -10165,22 +10416,22 @@
       if (chk.checked && isOn()) sync();
     };
     function reset() {
-      T = null;
+      T2 = null;
       busy5 = false;
       setMsg(null);
       render5();
     }
     setInterval(() => {
-      if (isOn() && tabOpen() && !document.hidden && !syncing && !busy5) read3();
+      if (isOn() && tabOpen() && !document.hidden && !syncing && !busy5) read2();
     }, 3e4);
     render5();
     return {
       sync,
-      load: read3,
+      load: read2,
       reset,
       rerender: render5,
-      info: () => T,
-      clock: () => !T || T.src === "none" ? null : fmtLocal(T.unix + Math.floor((performance.now() - at) / 1e3), T.offsetMin)
+      info: () => T2,
+      clock: () => !T2 || T2.src === "none" ? null : fmtLocal(T2.unix + Math.floor((performance.now() - at) / 1e3), T2.offsetMin)
     };
   }
 
@@ -10431,76 +10682,17 @@
   init_app();
   init_link();
   init_i18n();
-
-  // src/js/lib/sched.js
-  var SEGS = 5;
-  var MIN_RUN = 5;
-  function parseSched(lines) {
-    let h = null;
-    const segs = [], ex = [];
-    for (const l of lines || []) {
-      let m;
-      if (!h && (m = /^sched on=(\d) clock=(\w+) tz=(\S*) now=(\d{4}-\d\d-\d\d \d\d:\d\d|-) active=(\d+) owner=(\d) next=(\d{4}-\d\d-\d\d \d\d:\d\d|-)\s*$/.exec(l)))
-        h = { on: m[1] === "1", clock: m[2] === "ok", tz: m[3], now: m[4] === "-" ? "" : m[4], active: +m[5], owner: m[6] === "1", next: m[7] === "-" ? "" : m[7] };
-      else if (m = /^sched seg (\d+) on=(\d) days=([01]{7}) start=(\d\d:\d\d) end=(\d\d:\d\d) src=(\S+) vol=(\d+|keep)\s*$/.exec(l))
-        segs[+m[1] - 1] = { on: m[2] === "1", days: [...m[3]].map((c) => c === "1"), start: m[4], end: m[5], src: m[6], vol: m[7] === "keep" ? -1 : +m[7] };
-      else if (m = /^sched ex (\d{4}-\d\d-\d\d \d\d:\d\d) (\d{4}-\d\d-\d\d \d\d:\d\d)\s*$/.exec(l)) ex.push({ from: m[1], to: m[2] });
-    }
-    if (!h || segs.length !== SEGS || segs.some((s) => !s)) return null;
-    return { ...h, segs, ex };
-  }
-  function normTime(s) {
-    const m = /^\s*(\d{1,2})(?::?(\d{1,2}))?\s*$/.exec(String(s)) || /^\s*(\d{2})(\d{2})\s*$/.exec(String(s));
-    if (!m) return "";
-    const h = +m[1], mi = m[2] === void 0 ? 0 : +m[2];
-    return h > 23 || mi > 59 ? "" : String(h).padStart(2, "0") + ":" + String(mi).padStart(2, "0");
-  }
-  var hm = (s) => {
-    const m = /^(\d\d):(\d\d)$/.exec(s);
-    return m ? +m[1] * 60 + +m[2] : -1;
-  };
-  function segLen(start3, end) {
-    const a = hm(start3), b = hm(end);
-    if (a < 0 || b < 0 || a === b) return 0;
-    return b > a ? b - a : b + 1440 - a;
-  }
-  function segProblem(s) {
-    if (!s.days.some(Boolean)) return "days";
-    if (segLen(s.start, s.end) < MIN_RUN) return "length";
-    return "";
-  }
-  function setCmd(i, s) {
-    return `sched set ${i + 1} ${s.days.map((d4) => d4 ? "1" : "0").join("")} ${s.start} ${s.end} ${s.src} ${s.vol < 0 ? "keep" : s.vol} ${s.on ? "on" : "off"}`;
-  }
-  function exText(r) {
-    const d4 = (s) => {
-      const m = /^\d{4}-(\d\d)-(\d\d)/.exec(s);
-      return +m[1] + "/" + +m[2];
-    };
-    const whole = r.from.endsWith("00:00") && r.to.endsWith("23:59");
-    const one = r.from.slice(0, 10) === r.to.slice(0, 10);
-    if (whole) return { text: one ? d4(r.from) : d4(r.from) + " ~ " + d4(r.to), whole };
-    return { text: d4(r.from) + " " + r.from.slice(11) + " ~ " + d4(r.to) + " " + r.to.slice(11), whole };
-  }
-  function exAddCmd(d1, t1, d22, t22) {
-    return `sched ex add ${d1} ${t1 || "00:00"} ${d22 || d1} ${t22 || "23:59"}`;
-  }
-  var exDelCmd = (r) => `sched ex del ${r.from.slice(0, 10)} ${r.from.slice(11)}`;
-  function weekdayOf(s) {
-    const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s);
-    if (!m) return -1;
-    return (new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay() + 6) % 7;
-  }
-
-  // src/js/pages/schedule.js
+  init_icons();
+  init_sheet();
+  init_sched();
   var S = null;
   var busy4 = false;
   var timer3 = 0;
   var scenes = [];
-  var built = false;
-  var edited = /* @__PURE__ */ new Set();
+  var ed = null;
   var NOISE = ["white", "pink", "brown", "blue", "violet", "grey", "green", "velvet"];
   var DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+  var ok = (r) => r.some((l) => /^sched: ok/.test(l));
   var nextText = (n) => {
     if (!n) return "";
     const w = weekdayOf(n);
@@ -10517,159 +10709,156 @@
     e.append(...kids);
     return e;
   };
+  var icon = (name) => {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("class", "ic chev");
+    setIcon(s, name);
+    return s;
+  };
   async function loadScenes2() {
     const r = await sendQuiet("scene");
     scenes = r.map((l) => l.match(/^(\d+) ([^|]+)(?:\|(.+))?$/)).filter(Boolean).map((m) => ({ n: +m[1], en: m[2], zh: m[3] || "" }));
   }
   var sceneName2 = (s) => I18N.lang() !== "en" && s.zh ? s.zh : s.en;
-  function srcSelect(sel, value2) {
+  function daysText(days) {
+    const k2 = daysKind(days), d4 = (i) => t2("sch.d." + DAYS[i]);
+    return k2.k === "none" ? t2("sch.days.none") : k2.k === "every" ? t2("sch.days.every") : k2.k === "range" ? t2("sch.days.range", { a: d4(k2.a), b: d4(k2.b) }) : k2.d.map(d4).join(t2("list.sep"));
+  }
+  function srcText(src) {
+    if (src.startsWith("noise:")) return t2("sch.sum.noise", { c: t2("noise." + src.slice(6)) });
+    if (src.startsWith("scene:")) {
+      const s = scenes.find((x) => x.n === +src.slice(6));
+      return s ? sceneName2(s) : src;
+    }
+    return t2("sch.src.last");
+  }
+  var dayBtns = [];
+  function edRender() {
+    dayBtns.forEach((b2, k2) => b2.setAttribute("aria-pressed", String(ed.days[k2])));
+    const keep = $("schKeep").checked;
+    $("schVol").hidden = keep;
+    $("schVolV").textContent = ed.v;
+    const a = $("schStart").value, b = $("schEnd").value, n = segLen(a, b);
+    $("schLen").textContent = n ? t2(b <= a ? "sch.len.next" : "sch.len", { h: Math.floor(n / 60), m: n % 60 }) : "";
+  }
+  var edRead = () => ({ on: ed.on, days: ed.days, start: $("schStart").value, end: $("schEnd").value, src: $("schSrc").value || "last", vol: $("schKeep").checked ? -1 : ed.v });
+  function edOpen(i, isNew) {
+    const s = isNew ? { on: true, days: Array(7).fill(true), start: "22:30", end: "06:30", src: "last", vol: -1 } : S.segs[i];
+    ed = { i, isNew, on: s.on, days: [...s.days], v: s.vol < 0 ? 40 : s.vol };
+    $("schSheetT").textContent = t2("sch.seg", { n: i + 1 });
+    setTime24($("schStart"), s.start);
+    setTime24($("schEnd"), s.end);
+    const sel = $("schSrc");
     sel.textContent = "";
     sel.append(el4("option", { value: "last" }, t2("sch.src.last")));
-    for (const c of NOISE) sel.append(el4("option", { value: "noise:" + c }, t2("noise." + c)));
-    for (const s of scenes) sel.append(el4("option", { value: "scene:" + s.n }, sceneName2(s)));
-    sel.value = [...sel.options].some((o) => o.value === value2) ? value2 : "last";
+    for (const c of NOISE) sel.append(el4("option", { value: "noise:" + c }, srcText("noise:" + c)));
+    for (const x of scenes) sel.append(el4("option", { value: "scene:" + x.n }, sceneName2(x)));
+    sel.value = [...sel.options].some((o) => o.value === s.src) ? s.src : "last";
+    $("schKeep").checked = s.vol < 0;
+    $("schMsg").textContent = "";
+    $("schDel").hidden = isNew;
+    edRender();
+    openSheet("schSheet", { onClose: () => {
+      ed = null;
+    } });
   }
-  function t24(cls, fn) {
-    const e = el4("input", { type: "text", className: cls, placeholder: "HH:MM", maxLength: 5, size: 5, inputMode: "numeric", value: "00:00" });
-    e.dataset.last = e.value;
-    e.addEventListener("change", () => {
-      const v = normTime(e.value);
-      e.value = v || e.dataset.last;
-      if (v) {
-        e.dataset.last = v;
-        fn();
-      }
-    });
-    return e;
-  }
-  var cards = [];
-  function build2() {
-    const box = $("schSegs");
-    box.textContent = "";
-    cards.length = 0;
-    for (let i = 0; i < SEGS; i++) {
-      const c = { i };
-      c.on = el4("input", { type: "checkbox", id: "schOn" + i });
-      c.days = DAYS.map((d4, k2) => el4("button", { type: "button", className: "ctl", "aria-pressed": "false", on: { click: () => {
-        c.days[k2].setAttribute("aria-pressed", c.days[k2].getAttribute("aria-pressed") === "true" ? "false" : "true");
-        changed(c);
-      } } }, t2("sch.dd." + d4)));
-      c.start = t24("tStart", () => changed(c));
-      c.end = t24("tEnd", () => changed(c));
-      c.src = el4("select", { className: "viz-select", on: { change: () => changed(c) } });
-      c.keep = el4("input", { type: "checkbox", id: "schKeep" + i, on: { change: () => changed(c) } });
-      c.v = 40;
-      c.volv = el4("output", { className: "volv" }, "40");
-      const step = (d4) => el4("button", { type: "button", className: "ctl vstep", "aria-label": (d4 > 0 ? "+" : "") + d4, on: { click: () => {
-        c.v = Math.max(0, Math.min(100, c.v + d4));
-        c.keep.checked = false;
-        changed(c);
-      } } }, (d4 > 0 ? "+" : "\u2212") + Math.abs(d4));
-      c.vol = el4("span", { className: "vbox" }, step(-5), step(-1), c.volv, step(1), step(5));
-      c.msg = el4("div", { className: "mut", role: "status" });
-      c.on.addEventListener("change", () => {
-        if (c.on.checked && !c.days.some((b) => b.getAttribute("aria-pressed") === "true") && c.start.value === c.end.value) {
-          c.days.forEach((b) => b.setAttribute("aria-pressed", "true"));
-          c.start.value = "22:30";
-          c.end.value = "06:30";
-        }
-        changed(c);
-      });
-      const card = el4(
-        "div",
-        { className: "card seg" },
-        el4("div", { className: "row" }, el4("label", { className: "check" }, c.on, el4("b", {}, t2("sch.seg", { n: i + 1 })))),
-        el4("div", { className: "days", role: "group", "aria-label": t2("sch.days") }, ...c.days),
-        el4("div", { className: "grid" }, el4("label", {}, t2("sch.start") + " ", c.start), el4("label", {}, t2("sch.end") + " ", c.end)),
-        el4("div", { className: "grid" }, el4("label", {}, t2("sch.src") + " ", c.src)),
-        el4("div", { className: "grid" }, el4("div", { className: "vrow" }, t2("sch.vol") + " ", c.vol), el4("label", { className: "check" }, c.keep, t2("sch.keep"))),
-        c.msg
-      );
-      c.card = card;
-      cards.push(c);
-      box.append(card);
-    }
-    built = true;
-  }
-  var read = (c) => ({ on: c.on.checked, days: c.days.map((b) => b.getAttribute("aria-pressed") === "true"), start: c.start.value, end: c.end.value, src: c.src.value || "last", vol: c.keep.checked ? -1 : c.v });
-  async function changed(c) {
-    const s = read(c), p = segProblem(s);
-    edited.add(c.i);
-    c.volv.textContent = c.keep.checked ? "\u2014" : String(c.v);
-    if (!s.days.some(Boolean) && !s.on) {
-      c.msg.className = "mut";
-      c.msg.textContent = "";
-      await send("sched del " + (c.i + 1));
-      edited.delete(c.i);
-      return poll2();
-    }
+  async function edSave() {
+    const s = edRead(), p = segProblem(s);
     if (p) {
-      c.msg.className = "bad";
-      c.msg.textContent = t2("sch.err." + p);
+      $("schMsg").textContent = t2("sch.err." + p);
       return;
     }
-    const r = await send(setCmd(c.i, s));
-    const ok = r.some((l) => /^sched: ok/.test(l));
-    c.msg.className = ok ? "mut" : "bad";
-    c.msg.textContent = ok ? "" : t2("sch.err.refused");
-    if (ok) edited.delete(c.i);
-    poll2();
+    $("schSave").disabled = true;
+    try {
+      if (!ok(await send(setCmd(ed.i, s)))) {
+        $("schMsg").textContent = t2("sch.err.refused");
+        return;
+      }
+      closeSheet();
+      poll2();
+    } finally {
+      $("schSave").disabled = false;
+    }
   }
-  function fillCard(c, s) {
-    if (edited.has(c.i)) return;
-    c.on.checked = s.on;
-    s.days.forEach((d4, k2) => c.days[k2].setAttribute("aria-pressed", d4 ? "true" : "false"));
-    c.start.value = c.start.dataset.last = s.start;
-    c.end.value = c.end.dataset.last = s.end;
-    srcSelect(c.src, s.src);
-    c.keep.checked = s.vol < 0;
-    if (s.vol >= 0) c.v = s.vol;
-    c.volv.textContent = s.vol < 0 ? "\u2014" : String(s.vol);
+  function segRow(s, i) {
+    const sw = el4("input", {
+      type: "checkbox",
+      role: "switch",
+      checked: s.on,
+      "aria-label": t2("sch.seg.toggle", { n: i + 1 }),
+      on: { change: async () => {
+        await send(setCmd(i, { ...s, on: sw.checked }));
+        poll2();
+      } }
+    });
+    const b = el4(
+      "button",
+      { type: "button", className: "rowb" + (s.on ? "" : " off"), "aria-haspopup": "dialog", on: { click: () => edOpen(i, false) } },
+      el4(
+        "span",
+        {},
+        el4("b", {}, daysText(s.days) + " \xB7 " + s.start + "\u2013" + s.end),
+        el4("small", {}, [t2("sch.seg", { n: i + 1 }), srcText(s.src), s.vol < 0 ? t2("sch.sum.keep") : t2("sch.sum.vol", { n: s.vol })].join(" \xB7 "))
+      ),
+      icon("chev")
+    );
+    b.dataset.seg = i + 1;
+    return el4("li", {}, el4("label", { className: "sw" }, sw), b);
   }
   function render3() {
     const on_ = app.link === "on", dis = !on_ || !S;
+    const free = S ? S.segs.findIndex(segEmpty) : -1;
     $("schOn").disabled = dis;
-    $("schExAdd").disabled = dis;
+    $("schExOpen").disabled = dis;
     $("schSkip").disabled = dis;
-    if (!built) build2();
-    if (S) {
-      $("schOn").checked = S.on;
-      S.segs.forEach((s, i) => fillCard(cards[i], s));
-      const st2 = $("schStatus");
-      st2.className = "mut";
-      if (!S.clock) {
-        st2.className = "bad";
-        st2.textContent = t2("sch.noclock");
-      } else {
-        const bits = [t2("sch.tz", { tz: S.tz })];
-        if (!S.on) bits.push(t2("sch.off"));
-        else if (S.active > 0 && S.owner) bits.push(t2("sch.playing", { n: S.active }));
-        else if (S.active > 0) bits.push(t2("sch.waiting", { n: S.active }));
-        if (S.on && S.next) bits.push(t2("sch.next", { t: nextText(S.next) }));
-        else if (S.on) bits.push(t2("sch.nonext"));
-        st2.textContent = bits.join(" \xB7 ");
-      }
-      const ul = $("schEx");
+    $("schAdd").disabled = dis || free < 0;
+    const segs = $("schSegs"), ul = $("schEx"), st2 = $("schStatus");
+    if (!S) {
+      segs.textContent = "";
       ul.textContent = "";
-      if (!S.ex.length) {
-        const li = el4("li", { className: "mut" }, t2("sch.ex.none"));
-        li.style.cursor = "default";
-        ul.append(li);
-      }
-      for (const r of S.ex) {
-        const x = exText(r), li = el4(
-          "li",
-          {},
-          el4("span", { title: r.from + " ~ " + r.to }, x.text),
-          " ",
-          el4("button", { type: "button", className: "ctl", "aria-label": t2("sch.ex.del") + " " + x.text, on: { click: async () => {
-            await send(exDelCmd(r));
-            poll2();
-          } } }, "\u2715")
-        );
-        li.style.cursor = "default";
-        ul.append(li);
-      }
+      st2.className = "mut";
+      setT2(st2, on_ ? "common.loading" : "card.wait");
+      return;
+    }
+    $("schOn").checked = S.on;
+    st2.removeAttribute("data-i18n");
+    st2.className = "mut";
+    if (!S.clock) {
+      st2.className = "bad";
+      st2.textContent = t2("sch.noclock");
+    } else {
+      const bits = [];
+      if (!S.on) bits.push(t2("sch.off"));
+      else if (S.active > 0 && S.owner) bits.push(t2("sch.playing", { n: S.active }));
+      else if (S.active > 0) bits.push(t2("sch.waiting", { n: S.active }));
+      if (S.on && S.next) bits.push(t2("sch.next", { t: nextText(S.next) }));
+      else if (S.on) bits.push(t2("sch.nonext"));
+      bits.push(t2("sch.tz", { tz: S.tz }));
+      st2.textContent = bits.join(" \xB7 ");
+    }
+    const a = document.activeElement, keepSeg = a && segs.contains(a) ? [a.closest("li") && [...segs.children].indexOf(a.closest("li")), a.tagName] : null;
+    segs.textContent = "";
+    S.segs.forEach((s, i) => {
+      if (!segEmpty(s)) segs.append(segRow(s, i));
+    });
+    if (!segs.children.length) segs.append(el4("li", { className: "mut" }, t2("sch.none")));
+    if (keepSeg && segs.children[keepSeg[0]]) {
+      const f = segs.children[keepSeg[0]].querySelector(keepSeg[1] === "INPUT" ? "input" : "button");
+      if (f) f.focus({ preventScroll: true });
+    }
+    ul.textContent = "";
+    if (!S.ex.length) ul.append(el4("li", { className: "mut" }, t2("sch.ex.none")));
+    for (const r of S.ex) {
+      const x = exText(r);
+      ul.append(el4(
+        "li",
+        {},
+        el4("span", { className: "rowt", title: r.from + " ~ " + r.to }, x.text),
+        el4("button", { type: "button", className: "rowx", "aria-label": t2("sch.ex.del") + " " + x.text, on: { click: async () => {
+          await send(exDelCmd(r));
+          poll2();
+        } } }, "\u2715")
+      ));
     }
   }
   async function poll2() {
@@ -10693,53 +10882,75 @@
       await send($("schOn").checked ? "sched on" : "sched off");
       poll2();
     };
+    $("schAdd").onclick = () => {
+      const i = S ? S.segs.findIndex(segEmpty) : -1;
+      if (i >= 0) edOpen(i, true);
+    };
+    DAYS.forEach((d4, k2) => {
+      const b = el4("button", { type: "button", "aria-pressed": "false", on: { click: () => {
+        ed.days[k2] = !ed.days[k2];
+        edRender();
+      } } });
+      setT2(b, "sch.dd." + d4);
+      b.setAttribute("data-i18n-aria", "sch.d." + d4);
+      b.setAttribute("aria-label", t2("sch.d." + d4));
+      dayBtns.push(b);
+      $("schDays").append(b);
+    });
+    time24($("schStart"), edRender);
+    time24($("schEnd"), edRender);
+    $("schKeep").onchange = edRender;
+    for (const b of $("schVol").querySelectorAll("button")) b.onclick = () => {
+      ed.v = Math.max(0, Math.min(100, ed.v + +b.dataset.vs));
+      edRender();
+    };
+    $("schSave").onclick = edSave;
+    $("schDel").onclick = async () => {
+      const i = ed.i;
+      closeSheet();
+      await send("sched del " + (i + 1));
+      poll2();
+    };
+    time24($("schT1"));
+    time24($("schT2"));
+    $("schExOpen").onclick = () => {
+      $("schD1").value = "";
+      $("schD2").value = "";
+      setTime24($("schT1"), "00:00");
+      setTime24($("schT2"), "23:59");
+      $("schExMsg").textContent = "";
+      openSheet("schExSheet");
+    };
     $("schExAdd").onclick = async () => {
       const d1 = $("schD1").value;
       if (!d1) {
         $("schExMsg").textContent = t2("sch.ex.needdate");
         return;
       }
-      const r = await send(exAddCmd(d1, $("schT1").value, $("schD2").value, $("schT2").value));
-      const ok = r.some((l) => /^sched: ok/.test(l));
-      $("schExMsg").textContent = ok ? "" : t2("sch.ex.refused");
-      if (ok) {
-        $("schD1").value = "";
-        $("schD2").value = "";
-        $("schT1").value = $("schT1").dataset.last = "00:00";
-        $("schT2").value = $("schT2").dataset.last = "23:59";
+      if (!ok(await send(exAddCmd(d1, $("schT1").value, $("schD2").value, $("schT2").value)))) {
+        $("schExMsg").textContent = t2("sch.ex.refused");
+        return;
       }
+      closeSheet();
       poll2();
     };
     $("schSkip").onclick = async () => {
       const r = await send("sched skip");
-      $("schExMsg").textContent = r.some((l) => /^sched: ok/.test(l)) ? "" : t2("sch.ex.refused");
+      $("schSkipMsg").textContent = ok(r) ? "" : t2("sch.ex.refused");
       poll2();
     };
-    for (const id of ["schT1", "schT2"]) {
-      const e = $(id);
-      e.dataset.last = e.value;
-      e.addEventListener("change", () => {
-        const v = normTime(e.value);
-        e.value = v || e.dataset.last;
-        if (v) e.dataset.last = v;
-      });
-    }
     on("route", async (key) => {
       if (key === "settings/schedule") {
-        edited.clear();
         await loadScenes2();
-        built = false;
         loop2();
       } else clearInterval(timer3);
     });
     on("linkoff", () => {
       S = null;
+      if (sheetOpen() === "schSheet" || sheetOpen() === "schExSheet") closeSheet();
       render3();
     });
-    on("lang", () => {
-      built = false;
-      render3();
-    });
+    on("lang", render3);
     on("status", () => {
       if (app.route === "settings") render3();
     });
@@ -10757,7 +10968,7 @@
   // src/js/core/help.js
   init_app();
   var KEY4 = "nsn.help";
-  var read2 = () => {
+  var read = () => {
     try {
       const v = localStorage.getItem(KEY4);
       return v === "1" ? true : v === "0" ? false : null;
@@ -10771,7 +10982,7 @@
     } catch {
     }
   };
-  var all = read2() !== false;
+  var all = read() !== false;
   var over = /* @__PURE__ */ new Map();
   var helpAll = () => all;
   function setHelpAll(v) {
@@ -10787,26 +10998,33 @@
   function applyPage(el5) {
     const key = el5.dataset.page, onNow = pageOn(key);
     el5.classList.toggle("help-on", onNow);
-    const b = el5.querySelector(".hbtn");
-    if (b) b.setAttribute("aria-pressed", String(onNow));
+  }
+  var curPage = () => document.querySelector('.page[data-page="' + app.route + '"]');
+  function applyBtn() {
+    const el5 = curPage(), b = $("helpBtn");
+    b.hidden = !el5 || !el5.hasAttribute("data-help");
+    if (el5) b.setAttribute("aria-pressed", String(pageOn(el5.dataset.page)));
   }
   function applyAll() {
+    document.body.classList.toggle("help-all", all);
     for (const el5 of document.querySelectorAll(".page")) applyPage(el5);
+    applyBtn();
   }
   function initHelp() {
     applyAll();
     $("helpSw").checked = all;
     $("helpSw").onchange = () => setHelpAll($("helpSw").checked);
-    $("helpNotice").hidden = read2() !== null;
+    $("helpNotice").hidden = read() !== null;
     $("helpOk").onclick = () => setHelpAll(all);
     $("helpOff").onclick = () => setHelpAll(false);
-    for (const el5 of document.querySelectorAll(".page")) {
-      const b = el5.querySelector(".hbtn");
-      if (b) b.onclick = () => {
-        over.set(el5.dataset.page, !pageOn(el5.dataset.page));
-        applyPage(el5);
-      };
-    }
+    $("helpBtn").onclick = () => {
+      const el5 = curPage();
+      if (!el5) return;
+      over.set(el5.dataset.page, !pageOn(el5.dataset.page));
+      applyPage(el5);
+      applyBtn();
+    };
+    on("route", applyBtn);
   }
 
   // src/js/pages/settings.js
@@ -10836,11 +11054,11 @@
       const k2 = "wifi.state." + w.state.toLowerCase().replace(/[^a-z]+/g, "_").replace(/^_|_$/g, "");
       ent("wifi", I18N.has(k2) ? [k2] : w.state, /wrong|not found|no credentials/i.test(w.state) ? /no credentials/i.test(w.state) ? "warn" : "bad" : "");
     }
-    const T = app.ui.time && app.ui.time.info(), clock2 = app.ui.time && app.ui.time.clock();
+    const T2 = app.ui.time && app.ui.time.info(), clock2 = app.ui.time && app.ui.time.clock();
     if (!on_) ent("time", off);
-    else if (!T) ent("time", null);
-    else if (T.src === "none") ent("time", ["time.src.none"], "warn");
-    else ent("time", ["ent.time", { t: clock2 ? clock2.slice(11, 16) : "\u2014", src: { t: "time.src." + T.src } }]);
+    else if (!T2) ent("time", null);
+    else if (T2.src === "none") ent("time", ["time.src.none"], "warn");
+    else ent("time", ["ent.time", { t: clock2 ? clock2.slice(11, 16) : "\u2014", src: { t: "time.src." + T2.src } }]);
     const ck = st2 && st2.card, c = app.ui.card && app.ui.card.info();
     if (!on_) ent("card", off);
     else if (ck === "none") ent("card", ["ent.card.none"], "warn");
@@ -10890,6 +11108,7 @@
 
   // src/js/main.js
   init_bar();
+  init_sheet();
 
   // src/js/core/router.js
   init_app();
@@ -10924,19 +11143,17 @@
       if (a.dataset.nav === ROUTES[key].nav) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     }
+    const parent = ROUTES[key].parent;
+    setT2($("topTitle"), $(ROUTES[key].page).dataset.title);
+    $("topBack").hidden = !parent;
+    if (parent) $("topBack").href = "#/" + parent;
     $("content").scrollTop = 0;
-    if (!first && was !== key) {
-      const h = $(ROUTES[key].page).querySelector("h2");
-      if (h) {
-        h.tabIndex = -1;
-        h.focus({ preventScroll: true });
-      }
-    }
+    if (!first && was !== key) $("topTitle").focus({ preventScroll: true });
     first = false;
     emit("route", key, was);
   }
   function initRouter() {
-    for (const a of document.querySelectorAll(".back")) a.addEventListener("click", (e) => {
+    $("topBack").addEventListener("click", (e) => {
       if (history.length > 1 && prevKey === ROUTES[keyOf()].parent) {
         e.preventDefault();
         history.back();
@@ -10951,9 +11168,83 @@
 
   // src/js/main.js
   init_session();
+
+  // src/js/core/idle.js
+  init_app();
+  init_link();
+
+  // src/js/lib/idle.js
+  var IDLE_LIMIT_MS = 20 * 60 * 1e3;
+  var HB_EVERY_MS = 30 * 1e3;
+  var HB_MIN_GAP_MS = 5 * 1e3;
+  var watching = (visible2, route) => !!visible2 && (route === "now" || route === "now/lyrics");
+  function present(now, lastAction, visible2, route, limitMs) {
+    return now - lastAction < limitMs || watching(visible2, route);
+  }
+  function hbDue(now, lastHb2, visible2, isPresent, everyMs) {
+    return !!visible2 && !!isPresent && now - lastHb2 >= everyMs;
+  }
+  function idleExpired(now, lastPresent, limitMs, linkOn) {
+    return !!linkOn && limitMs > 0 && now - lastPresent >= limitMs;
+  }
+  function idleTimes(param, demo) {
+    const s = Number(param);
+    if (!demo || param === null || param === "" || !(s > 0)) return { limit: IDLE_LIMIT_MS, every: HB_EVERY_MS, gap: HB_MIN_GAP_MS };
+    const limit = Math.round(s * 1e3);
+    return { limit, every: Math.min(HB_EVERY_MS, Math.round(limit / 3)), gap: Math.min(HB_MIN_GAP_MS, Math.round(limit / 6)) };
+  }
+
+  // src/js/core/idle.js
+  var T = idleTimes(new URLSearchParams(location.search).get("idle"), DEMO);
+  var lastAct = Date.now();
+  var lastSeen = 0;
+  var lastHb = 0;
+  var visible = () => document.visibilityState === "visible";
+  function beat(now) {
+    lastHb = now;
+    if (!app.scanBusy) sendQuiet("hb");
+  }
+  function tick() {
+    if (app.link === "off") return;
+    const now = Date.now(), vis = visible();
+    if (idleExpired(now, Math.max(lastAct, lastSeen), T.limit, true)) {
+      log("idle: nobody for " + Math.round(T.limit / 1e3) + " s, disconnecting");
+      disconnect();
+      setT2($("idleText"), "idle.notice", { m: Math.round(T.limit / 6e3) / 10 });
+      $("idleNotice").hidden = false;
+      return;
+    }
+    if (watching(vis, app.route)) lastSeen = now;
+    if (app.link === "on" && hbDue(now, lastHb, vis, present(now, lastAct, vis, app.route, T.limit), T.every)) beat(now);
+  }
+  function act() {
+    const now = Date.now();
+    lastAct = now;
+    if (app.link === "on" && hbDue(now, lastHb, visible(), true, T.gap)) beat(now);
+  }
+  function initIdle() {
+    for (const ev of ["pointerdown", "touchstart", "keydown", "click"]) document.addEventListener(ev, act, { capture: true, passive: true });
+    setInterval(tick, Math.max(200, Math.min(5e3, T.every / 4)));
+    document.addEventListener("visibilitychange", tick);
+    window.addEventListener("pageshow", tick);
+    window.addEventListener("focus", tick);
+    $("idleConnect").onclick = () => $("btnConnect").click();
+    let was = "off";
+    on("linkui", () => {
+      if (app.link !== "off") $("idleNotice").hidden = true;
+      if (app.link === "on" && was !== "on") {
+        lastHb = 0;
+        tick();
+      }
+      was = app.link;
+    });
+  }
+
+  // src/js/main.js
   I18N.init();
   hydrateIcons();
   initLink();
+  initSheets();
   initNow();
   initLyrics();
   initDiag();
@@ -10974,6 +11265,7 @@
   initSettings();
   initHelp();
   initSession();
+  initIdle();
   if (DEMO && !location.hash) {
     const r = demoRoute(new URLSearchParams(location.search).get("demo"));
     if (r) location.hash = "#/" + r;

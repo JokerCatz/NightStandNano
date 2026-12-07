@@ -5,18 +5,20 @@
   The text written in this file is zh-TW, the default until the scripts have run (strings.js has all three languages).
 
   Screen map (the URL hash is the route; the browser's Back button and deep links work):
-    #/now                 Now playing: visualizer, title, lyrics (3 lines), progress, output choice, sleep timer
+    #/now                 Now playing: visualizer, title, lyrics (3 lines), progress, the player panel (transport, volume, output, sleep timer)
     #/now/lyrics          all lyrics
-    #/music               files, play mode, gapless, ReplayGain
+    #/music               files; play mode, gapless and ReplayGain in a sheet
     #/radio               favourites, station search, direct URL
     #/ambient             one-tap sleep preset, noise colours, scenes
     #/settings            grid of the pages below, each with a one-line state
     #/settings/output     volume limit
     #/settings/fx         sound effects and equalizer
     #/settings/night      night mode and its schedule
+    #/settings/schedule   the scheduled sound: segments and excluded ranges as rows, edited in sheets
     #/settings/viz        visualizer style
     #/settings/wifi  /time  /card  /keys  /led  /lang (language and help)  /update (firmware update)  /diag (status, sparklines, build stamp, log)
-  The control bar (title, transport, volume, output) is on every screen.
+  The mini player (title, play / pause, a volume button that opens the player sheet) is on every screen but #/now, where the whole player
+  panel (transport, volume, output, sleep timer) is part of the page. The page title, Back and the "?" (explanations) are in the top bar.
 
   Query parameters (they work the same from dist/):
     ?lang=en|zh-TW|zh-CN   overrides the language for one load (the select in Settings > Language & help is remembered: nsn.lang).
@@ -34,6 +36,8 @@
     ?demo (Music page) /sdcard/Chiptune: ym2151_demo.vgm / arcade_ym2151.vgz answer the sound-chip refusal, mixed_sn_fm.vgz the "(mixed)" one,
                            pc98_song.s98 "too heavy for cast"; "play this folder" there makes the box skip two tracks (events `skip ...`) after ~4 s and ~14 s.
     ?demo&evreset=1        the fake box restarts its event sequence (like a reboot) ~10 s after load; the events poll of Diagnostics must pick that up.
+    ?demo&idle=<s>         the idle disconnect (20 minutes without the user, lib/idle.js) after <s> seconds instead, with the heartbeat `hb`
+                           every <s>/3 seconds; the fake box counts the `hb` it got in window.NSN_DEMO_HB.
     ?demo&drop=<s>         drops the fake Bluetooth link <s> seconds after load (the page reconnects by itself); the first `out cast` in the
                            demo drops it too, like the real box; ?demo&cast=bad|half|fail fakes underflows / one stream down / a failing first `out cast`.
 -->
@@ -48,10 +52,12 @@
 <script src="js/main.js" defer></script>
 </head>
 <body data-route="now">
-<div class="app">
+<div class="app" id="app">
 
 <header class="top">
-  <h1>NightStand Nano</h1>
+  <a class="back" id="topBack" href="#/settings" aria-label="返回" data-i18n-aria="nav.back" hidden><svg class="ic" data-ic="back"></svg></a>
+  <h1 id="topTitle" tabindex="-1" data-i18n="nav.now">播放中</h1>
+  <button class="hbtn" id="helpBtn" type="button" aria-pressed="false" aria-label="顯示或隱藏這一頁的說明" data-i18n-aria="help.btn" hidden><svg class="ic" data-ic="help"></svg></button>
   <span class="conn"><span class="mut" id="conn"><i class="dot" id="dConn"></i><span id="connTxt" data-i18n="conn.off">未連線</span></span><button class="primary" id="btnConnect" data-i18n="btn.connect">連線</button></span>
 </header>
 
@@ -70,6 +76,7 @@
   <div class="card" id="warn" data-i18n="warn.nobt">這個瀏覽器不支援 Web Bluetooth。請用電腦或 Android 的 Chrome / Edge；iPhone 請用 Bluefy 或原生 App。</div>
   <div class="card" id="cardWarn" role="status" hidden></div>
   <a class="ent ent-compact" id="flashHint" href="flash/" hidden><span class="ent-ic"><svg class="ic" data-ic="flash"></svg></span><span class="ent-t"><b data-i18n="flash.hint">還沒有韌體，或需要重刷？</b></span><svg class="ic chev" data-ic="chev"></svg></a>
+  <div class="card notice" id="idleNotice" role="status" hidden><span class="grow" id="idleText"></span><button class="primary" type="button" id="idleConnect" data-i18n="btn.connect">連線</button></div>
   <div class="card notice" id="helpNotice" role="status" hidden>
     <span class="grow" data-i18n="help.notice">說明預設會顯示。按頁面上方的「?」可收起這一頁的說明，也可以到「設定 › 語言與說明」整個關掉。</span>
     <span class="row"><button class="primary" id="helpOk" data-i18n="help.notice.ok">知道了</button><button id="helpOff" data-i18n="help.notice.off">隱藏說明</button></span>
@@ -87,94 +94,95 @@
     <div class="mut" id="idleHint" role="status"></div>
     <a class="lyr3" id="lyr3" href="#/now/lyrics" hidden aria-label="顯示全部歌詞" data-i18n-aria="lyr.open"><div></div><div class="c"></div><div></div></a>
     <div class="bar"><i id="prog"></i></div>
+    <div class="times mut" id="times" hidden><span id="tPos"></span><span id="tLen"></span></div>
   </div>
 </aside>
 
 <main class="pages" id="main">
 
 <!-- ============ #/now ============ -->
-<section class="page" id="p-now" data-page="now" aria-labelledby="t-now">
-  <div class="ph"><h2 id="t-now" data-i18n="nav.now">播放中</h2><button class="hbtn" type="button" aria-pressed="false" aria-label="顯示或隱藏這一頁的說明" data-i18n-aria="help.btn"><svg class="ic" data-ic="help"></svg></button></div>
-  <div class="card">
-    <h3 data-i18n="out.title">輸出</h3>
-    <div class="seg" id="out"><button class="ctl" data-v="auto" disabled><svg class="ic" data-ic="auto"></svg><span data-i18n="out.auto">自動</span></button><button class="ctl" data-v="dac" disabled><svg class="ic" data-ic="dac"></svg><span data-i18n="out.dac">小尾巴</span></button><button class="ctl" data-v="bt" disabled><svg class="ic" data-ic="bt"></svg><span data-i18n="out.bt">藍牙耳機</span></button><button class="ctl" data-v="cast" disabled><svg class="ic" data-ic="cast"></svg><span data-i18n="out.cast">廣播（Auracast）</span></button></div>
-    <div class="mut dots"><i class="dot" id="dDac"></i><span data-i18n="out.dac">小尾巴</span> &nbsp;<i class="dot" id="dBt"></i><span data-i18n="out.btShort">藍牙</span> &nbsp;<i class="dot" id="dCast"></i><span data-i18n="out.castShort">廣播</span></div>
-    <div class="mut castinfo" id="castInfo" hidden><div data-i18n="cast.info">其他人可以用支援 Auracast 的耳機或手機，搜尋並收聽「NightStand Nano」廣播。無法與藍牙耳機同時使用。</div><div id="castSt" role="status"></div></div>
+<section class="page" id="p-now" data-page="now" data-title="nav.now" aria-label="播放中" data-i18n-aria="nav.now" data-help>
+  <div class="card" id="playerHome">
+    <div class="player" id="player">
+      <div class="pl-tr" role="group" aria-label="播放控制" data-i18n-aria="cb.aria">
+        <button id="btnPrev" class="ctl ib" aria-label="上一首" data-i18n-aria="tr.prev" disabled><svg class="ic" data-ic="prev"></svg></button>
+        <button id="btnPlay" class="ctl ib play" data-play aria-label="播放或暫停" data-i18n-aria="tr.play" disabled><svg class="ic" data-ic="play"></svg></button>
+        <button id="btnNext" class="ctl ib" aria-label="下一首" data-i18n-aria="tr.next" disabled><svg class="ic" data-ic="next"></svg></button>
+        <button id="btnStop" class="ctl ib" aria-label="停止" data-i18n-aria="tr.stop" disabled><svg class="ic" data-ic="stop"></svg></button>
+      </div>
+      <h3 id="volFor" data-i18n="vol.label">音量</h3>
+      <div class="pl-vol">
+        <svg class="ic" data-ic="vol"></svg>
+        <input class="ctl" type="range" id="vol" min="0" max="100" value="70" aria-labelledby="volFor" disabled>
+        <output class="val" id="volv" for="vol">70</output>
+      </div>
+      <div class="steps" id="volSteps" role="group" aria-label="音量微調" data-i18n-aria="vol.steps"><button type="button" class="ctl" data-vs="-5" aria-label="-5" disabled>−5</button><button type="button" class="ctl" data-vs="-1" aria-label="-1" disabled>−1</button><button type="button" class="ctl" data-vs="1" aria-label="+1" disabled>+1</button><button type="button" class="ctl" data-vs="5" aria-label="+5" disabled>+5</button></div>
+      <h3 data-i18n="out.title">輸出</h3>
+      <div class="seg eq" id="out"><button class="ctl" data-v="auto" disabled><svg class="ic" data-ic="auto"></svg><span data-i18n="out.auto">自動</span></button><button class="ctl" data-v="dac" disabled><svg class="ic" data-ic="dac"></svg><span data-i18n="out.dac">小尾巴</span><i class="dot" id="dDac"></i></button><button class="ctl" data-v="bt" title="藍牙耳機" data-i18n-title="out.bt" disabled><svg class="ic" data-ic="bt"></svg><span data-i18n="out.btShort">藍牙</span><i class="dot" id="dBt"></i></button><button class="ctl" data-v="cast" title="廣播（Auracast）" data-i18n-title="out.cast" disabled><svg class="ic" data-ic="cast"></svg><span data-i18n="out.castShort">廣播</span><i class="dot" id="dCast"></i></button></div>
+      <div class="mut castinfo" id="castInfo" hidden><div data-i18n="cast.info">其他人可以用支援 Auracast 的耳機或手機，搜尋並收聽「NightStand Nano」廣播。無法與藍牙耳機同時使用。</div><div id="castSt" role="status"></div></div>
+      <h3 class="h3row"><span data-i18n="timer.title">睡眠計時（分鐘）</span><span class="h3v" id="timerv"></span></h3>
+      <div class="seg eq" id="timer"><button class="ctl" data-v="0" data-i18n="timer.off" disabled>關</button><button class="ctl" data-v="15" disabled>15</button><button class="ctl" data-v="30" disabled>30</button><button class="ctl" data-v="60" disabled>60</button><button class="ctl" data-v="90" disabled>90</button></div>
+      <div class="mut help" data-i18n="timer.help">時間到會淡出並停止播放。</div>
+    </div>
   </div>
-  <div class="card">
-    <h3 data-i18n="timer.title">睡眠計時</h3>
-    <div class="row"><div class="seg" id="timer"><button class="ctl" data-v="0" data-i18n="timer.off" disabled>關</button><button class="ctl" data-v="15" disabled>15</button><button class="ctl" data-v="30" disabled>30</button><button class="ctl" data-v="60" disabled>60</button><button class="ctl" data-v="90" data-i18n="timer.90" disabled>90 分</button></div><span class="mut" id="timerv"></span></div>
-    <div class="mut help" data-i18n="timer.help">時間到會淡出並停止播放。</div>
-  </div>
-  <a class="ent lyr-link" href="#/now/lyrics"><span class="ent-ic"><svg class="ic" data-ic="lyrics"></svg></span><span class="ent-t"><b data-i18n="lyr.title">歌詞</b></span><svg class="ic chev" data-ic="chev"></svg></a>
+  <a class="ent ent-compact lyr-link" href="#/now/lyrics"><span class="ent-ic"><svg class="ic" data-ic="lyrics"></svg></span><span class="ent-t"><b data-i18n="lyr.title">歌詞</b></span><svg class="ic chev" data-ic="chev"></svg></a>
 </section>
 
 <!-- ============ #/now/lyrics ============ -->
-<section class="page" id="p-lyrics" data-page="now/lyrics" aria-labelledby="t-lyrics" hidden>
-  <div class="ph"><a class="back" href="#/now" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-lyrics" data-i18n="lyr.title">歌詞</h2></div>
+<section class="page" id="p-lyrics" data-page="now/lyrics" data-title="lyr.title" aria-label="歌詞" data-i18n-aria="lyr.title" hidden>
   <div class="card">
+    <h3 class="wide-only" data-i18n="lyr.title">歌詞</h3>
     <div class="mut" id="lyrNote" data-i18n="lyr.idle">連線並播放有 .lrc 的曲目後，歌詞會顯示在這裡。</div>
     <ul id="lyrList"></ul>
   </div>
 </section>
 
 <!-- ============ #/music ============ -->
-<section class="page" id="p-music" data-page="music" aria-labelledby="t-music" hidden>
-  <div class="ph"><h2 id="t-music" data-i18n="nav.music">音樂</h2><button class="hbtn" type="button" aria-pressed="false" aria-label="顯示或隱藏這一頁的說明" data-i18n-aria="help.btn"><svg class="ic" data-ic="help"></svg></button></div>
-  <div class="cols">
-    <div class="card">
-      <h3 data-i18n="files.title">檔案</h3>
-      <div class="row"><strong class="grow" id="cwd">/sdcard</strong><button id="btnUp" class="ctl" disabled><svg class="ic" data-ic="up"></svg><span data-i18n="files.up">上一層</span></button><button id="btnPlayDir" class="ctl" disabled><svg class="ic" data-ic="play"></svg><span data-i18n="files.playDir">播放此資料夾</span></button></div>
-      <div class="rnote bad" id="playMsg" role="status"></div>   <!-- above the list: below it, it is off the screen on a phone -->
-      <ul id="list" class="filelist"></ul>
+<section class="page" id="p-music" data-page="music" data-title="nav.music" aria-label="音樂" data-i18n-aria="nav.music" data-help hidden>
+  <button class="ent ent-compact" type="button" id="modeOpen" aria-haspopup="dialog"><span class="ent-ic"><svg class="ic" data-ic="repeat"></svg></span><span class="ent-t"><b data-i18n="mode.title">播放方式</b><small id="modeSum"></small></span><svg class="ic chev" data-ic="chev"></svg></button>
+  <div class="card">
+    <div class="fhead">
+      <strong id="cwd">/sdcard</strong>
+      <div class="fbar"><button id="btnUp" class="ctl" aria-label="上一層" data-i18n-aria="files.up" disabled><svg class="ic" data-ic="up"></svg></button><button id="btnPlayDir" class="ctl grow" disabled><svg class="ic" data-ic="play"></svg><span data-i18n="files.playDir">播放此資料夾</span></button></div>
     </div>
-    <div class="card">
-      <h3 data-i18n="mode.title">播放方式</h3>
-      <div class="seg" id="mode"><button class="ctl" data-v="folder" data-i18n="mode.folder" disabled>資料夾循環</button><button class="ctl" data-v="shuffle" data-i18n="mode.shuffle" disabled>隨機</button><button class="ctl" data-v="one" data-i18n="mode.one" disabled>單曲重複</button><button class="ctl" data-v="once" data-i18n="mode.once" disabled>播完停止</button></div>
-      <label class="sw"><input type="checkbox" role="switch" id="gapless" class="ctl" disabled><span data-i18n="gapless.label">無縫接續</span></label>
-      <div class="mut help" data-i18n="gapless.note">只對取樣率相同的連續曲目有效，曲目之間不會有空檔。</div>
-      <h3 data-i18n="rg.title">音量平衡（ReplayGain）</h3>
-      <div class="seg" id="rg"><button class="ctl" data-v="off" data-i18n="rg.off" disabled>關</button><button class="ctl" data-v="track" data-i18n="rg.track" disabled>單曲</button><button class="ctl" data-v="album" data-i18n="rg.album" disabled>專輯</button></div>
-      <div class="mut help" data-i18n="rg.hint">使用檔案內的標籤，從下一首開始生效。</div>
-    </div>
+    <div class="rnote bad" id="playMsg" role="status"></div>   <!-- above the list: below it, it is off the screen on a phone -->
+    <ul id="list" class="filelist"></ul>
   </div>
 </section>
 
 <!-- ============ #/radio ============ -->
-<section class="page" id="p-radio" data-page="radio" aria-labelledby="t-radio" hidden>
-  <div class="ph"><h2 id="t-radio" data-i18n="nav.radio">電台</h2><button class="hbtn" type="button" aria-pressed="false" aria-label="顯示或隱藏這一頁的說明" data-i18n-aria="help.btn"><svg class="ic" data-ic="help"></svg></button></div>
+<section class="page" id="p-radio" data-page="radio" data-title="nav.radio" aria-label="電台" data-i18n-aria="nav.radio" data-help hidden>
   <div class="mut rstate" id="rstate" role="status" data-i18n="radio.stateNone">電台狀態：—</div>
   <div class="mut help" data-i18n="radio.help">點一下電台就會開始播放；★ 會把電台存到記憶卡，收藏清單放在卡上，不在瀏覽器裡。</div>
   <div class="cols">
     <div class="card"><h3 data-i18n="fav.title">收藏（存在卡上）</h3><div id="favBox"><span class="mut" data-i18n="fav.hint">連線後自動載入卡上的電台清單。</span></div></div>
     <div>
       <div class="card"><h3 data-i18n="find.title">搜尋電台（radio-browser.info，由手機上網查詢）</h3><div id="findBox"><span class="mut" data-i18n="common.loading">載入中…</span></div></div>
-      <div class="card">
-        <h3 data-i18n="url.title">直接輸入網址</h3>
-        <div class="row"><input class="grow ctl" type="url" id="radioUrl" placeholder="http://…" aria-label="電台網址" data-i18n-aria="url.aria" disabled><button id="btnRadio" class="ctl" data-i18n="url.play" disabled>播放</button><button id="btnRadioFav" class="ctl" data-i18n="url.save" disabled>存到卡上</button></div>
+      <details class="card fold">
+        <summary data-i18n="url.title">直接輸入網址</summary>
+        <input class="ctl" type="url" id="radioUrl" placeholder="http://…" aria-label="電台網址" data-i18n-aria="url.aria" disabled>
+        <div class="pair"><button id="btnRadio" class="ctl" data-i18n="url.play" disabled>播放</button><button id="btnRadioFav" class="ctl" data-i18n="url.save" disabled>存到卡上</button></div>
         <div class="mut rnote" id="radioNote"></div>
-      </div>
+      </details>
     </div>
   </div>
 </section>
 
 <!-- ============ #/ambient ============ -->
-<section class="page" id="p-ambient" data-page="ambient" aria-labelledby="t-ambient" hidden>
-  <div class="ph"><h2 id="t-ambient" data-i18n="nav.ambient">環境音</h2><button class="hbtn" type="button" aria-pressed="false" aria-label="顯示或隱藏這一頁的說明" data-i18n-aria="help.btn"><svg class="ic" data-ic="help"></svg></button></div>
+<section class="page" id="p-ambient" data-page="ambient" data-title="nav.ambient" aria-label="環境音" data-i18n-aria="nav.ambient" data-help hidden>
   <div class="card">
     <h3 data-i18n="amb.quick">一鍵睡眠</h3>
-    <div class="row"><button id="btBed" class="ctl" disabled><svg class="ic" data-ic="night"></svg><span data-i18n="bed.sleep">睡眠模式</span></button><button id="btWake" class="ctl" disabled data-i18n="bed.wake">結束夜間模式</button></div>
+    <div class="pair"><button id="btBed" class="ctl" disabled><svg class="ic" data-ic="night"></svg><span data-i18n="bed.sleep">睡眠模式</span></button><button id="btWake" class="ctl" disabled data-i18n="bed.wake">結束夜間模式</button></div>
     <div class="mut help" data-i18n="bed.hint">睡眠模式：播放噪音或場景、30 分鐘後淡出、開夜間音效、燈光調暗。</div>
   </div>
   <div class="cols">
-    <div class="card"><h3 data-i18n="noise.title">白噪音</h3><div class="row" id="noise"></div></div>
+    <div class="card"><h3 data-i18n="noise.title">白噪音</h3><div class="grid4" id="noise"></div></div>
     <div class="card"><h3 data-i18n="scenes.title">場景（多層環境音）</h3><ul id="scenes"><li class="mut" style="cursor:default" data-i18n="scenes.wait">連線後自動載入</li></ul></div>
   </div>
 </section>
 
 <!-- ============ #/settings: the grid ============ -->
-<section class="page" id="p-settings" data-page="settings" aria-labelledby="t-settings" hidden>
-  <div class="ph"><h2 id="t-settings" data-i18n="nav.settings">設定</h2></div>
+<section class="page" id="p-settings" data-page="settings" data-title="nav.settings" aria-label="設定" data-i18n-aria="nav.settings" hidden>
   <h3 class="gh" data-i18n="set.group.sound">聲音</h3>
   <div class="entries">
     <a class="ent" href="#/settings/output" id="ent-output"><span class="ent-ic"><svg class="ic" data-ic="output"></svg></span><span class="ent-t"><b data-i18n="set.output">輸出與音量</b><small></small></span><span class="badge" hidden aria-label="需要注意" data-i18n-aria="set.problem">!</span><svg class="ic chev" data-ic="chev"></svg></a>
@@ -209,23 +217,22 @@
 </section>
 
 <!-- ============ #/settings/output ============ -->
-<section class="page" id="p-output" data-page="settings/output" aria-labelledby="t-output" hidden>
-  <div class="ph"><a class="back" href="#/settings" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-output" data-i18n="set.output">輸出與音量</h2><button class="hbtn" type="button" aria-pressed="false" aria-label="顯示或隱藏這一頁的說明" data-i18n-aria="help.btn"><svg class="ic" data-ic="help"></svg></button></div>
+<section class="page" id="p-output" data-page="settings/output" data-title="set.output" aria-label="輸出與音量" data-i18n-aria="set.output" data-help hidden>
   <div class="card">
     <h3 data-i18n="vmax.title">音量上限</h3>
     <div class="row"><input class="grow ctl" type="range" id="vmax" min="0" max="100" value="100" aria-label="音量上限" data-i18n-aria="vmax.title" disabled><span class="mut val" id="vmaxv">100</span></div>
-    <div class="mut help" data-i18n="vmax.hint">不論用哪種方式調整，音量都不會超過這個數字；下面的音量滑桿也只能調到這裡。</div>
-    <div class="mut help" data-i18n="output.perOut">每個輸出（小尾巴、藍牙耳機、廣播）各自記住自己的音量；音量列會標示現在調的是哪一個。</div>
+    <div class="mut help" data-i18n="vmax.hint">不論用哪種方式調整，音量都不會超過這個數字；播放控制裡的音量滑桿也只能調到這裡。</div>
+    <div class="mut help" data-i18n="output.perOut">每個輸出（小尾巴、藍牙耳機、廣播）各自記住自己的音量；音量滑桿上方會標示現在調的是哪一個。</div>
   </div>
   <div class="card">
-    <h3 data-i18n="rate.title">最高取樣率</h3>
-    <div class="seg" id="dacmax"><button class="ctl" data-v="0" data-i18n="out.auto" disabled>自動</button><button class="ctl" data-v="48000" disabled>48 kHz</button><button class="ctl" data-v="96000" disabled>96 kHz</button><button class="ctl" data-v="192000" disabled>192 kHz</button><button class="ctl" data-v="384000" disabled>384 kHz</button></div>
+    <h3 data-i18n="rate.title">最高取樣率（kHz）</h3>
+    <div class="seg eq" id="dacmax"><button class="ctl" data-v="0" data-i18n="out.auto" disabled>自動</button><button class="ctl" data-v="48000" disabled>48</button><button class="ctl" data-v="96000" disabled>96</button><button class="ctl" data-v="192000" disabled>192</button><button class="ctl" data-v="384000" disabled>384</button></div>
     <div class="mut help" data-i18n="rate.help">取樣率比這個高的檔案會先降到這個值再播放。「自動」由裝置依 DAC 的能力決定。</div>
   </div>
   <div class="card" id="rtCard">
     <h3 data-i18n="rt.title">測試這個 USB DAC 支援的取樣率</h3>
     <div class="rt-warn" data-i18n="rt.warn">測試會停止目前的播放，並透過 DAC 播放安靜的測試音，每個取樣率約 2 秒。結果只代表資料有被 DAC 接受，不代表聽起來如何。</div>
-    <div class="row"><button id="rtStart" class="ctl" data-i18n="rt.start" disabled>開始測試</button><button id="rtCancel" class="ctl" data-i18n="rt.cancel" disabled>取消</button></div>
+    <div class="pair"><button id="rtStart" class="ctl" data-i18n="rt.start" disabled>開始測試</button><button id="rtCancel" class="ctl" data-i18n="rt.cancel" disabled>取消</button></div>
     <div class="mut rt-state" id="rtState" role="status" data-i18n="rt.state.none">還沒有測試結果</div>
     <div class="rt-bar" id="rtBar" hidden><i></i></div>
     <div class="rt-tw" id="rtTable" hidden>
@@ -236,8 +243,7 @@
 </section>
 
 <!-- ============ #/settings/fx ============ -->
-<section class="page" id="p-fx" data-page="settings/fx" aria-labelledby="t-fx" hidden>
-  <div class="ph"><a class="back" href="#/settings" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-fx" data-i18n="set.fx">音效與等化器</h2><button class="hbtn" type="button" aria-pressed="false" aria-label="顯示或隱藏這一頁的說明" data-i18n-aria="help.btn"><svg class="ic" data-ic="help"></svg></button></div>
+<section class="page" id="p-fx" data-page="settings/fx" data-title="set.fx" aria-label="音效與等化器" data-i18n-aria="set.fx" data-help hidden>
   <div class="card">
     <div class="mut castnote" id="fxCast" hidden data-i18n="fx.castNote">廣播期間，較吃資源的音效會暫停。</div>
     <div class="mut castnote" id="fxShed" hidden data-i18n="fx.shedNote">裝置太忙，較吃資源的音效已暫停；這次播放結束後會自動恢復。</div>
@@ -247,44 +253,39 @@
 </section>
 
 <!-- ============ #/settings/night ============ -->
-<section class="page" id="p-night" data-page="settings/night" aria-labelledby="t-night" hidden>
-  <div class="ph"><a class="back" href="#/settings" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-night" data-i18n="set.night">夜間模式</h2><button class="hbtn" type="button" aria-pressed="false" aria-label="顯示或隱藏這一頁的說明" data-i18n-aria="help.btn"><svg class="ic" data-ic="help"></svg></button></div>
+<section class="page" id="p-night" data-page="settings/night" data-title="set.night" aria-label="夜間模式" data-i18n-aria="set.night" data-help hidden>
   <div class="card">
     <div class="mut help" data-i18n="night.help">小音量補償、防突然大聲、燈光調暗。</div>
-    <div class="row"><div class="seg" id="night"><button class="ctl" data-v="on" data-i18n="night.on" disabled>開</button><button class="ctl" data-v="off" data-i18n="night.off" disabled>關</button></div></div>
+    <div class="seg eq" id="night"><button class="ctl" data-v="on" data-i18n="night.on" disabled>開</button><button class="ctl" data-v="off" data-i18n="night.off" disabled>關</button></div>
     <h3 data-i18n="night.auto">自動</h3>
-    <div class="row"><input type="time" id="nFrom" class="ctl" aria-label="夜間開始" data-i18n-aria="night.fromAria" disabled><span class="mut" data-i18n="night.to">到</span><input type="time" id="nTo" class="ctl" aria-label="夜間結束" data-i18n-aria="night.toAria" disabled><button id="btnNight" class="ctl" data-i18n="night.set" disabled>設定</button><button id="btnNightOff" class="ctl" data-i18n="night.clear" disabled>取消</button></div>
     <div class="mut" id="nightv"></div>
+    <div class="trange"><input type="text" id="nFrom" class="ctl t24" value="22:30" maxlength="5" inputmode="numeric" placeholder="HH:MM" aria-label="夜間開始" data-i18n-aria="night.fromAria" disabled><span class="mut" data-i18n="night.to">到</span><input type="text" id="nTo" class="ctl t24" value="06:30" maxlength="5" inputmode="numeric" placeholder="HH:MM" aria-label="夜間結束" data-i18n-aria="night.toAria" disabled></div>
+    <div class="pair"><button id="btnNight" class="ctl" data-i18n="night.set" disabled>設定</button><button id="btnNightOff" class="ctl" data-i18n="night.clear" disabled>取消</button></div>
   </div>
 </section>
 
 <!-- ============ #/settings/viz ============ -->
-<section class="page" id="p-viz" data-page="settings/viz" aria-labelledby="t-viz" hidden>
-  <div class="ph"><a class="back" href="#/settings" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-viz" data-i18n="set.viz">視覺樣式</h2></div>
+<section class="page" id="p-viz" data-page="settings/viz" data-title="set.viz" aria-label="視覺樣式" data-i18n-aria="set.viz" hidden>
   <div class="card"><div id="vizOpts"><span class="mut" data-i18n="common.loading">載入中…</span></div></div>
 </section>
 
 <!-- ============ #/settings/wifi ============ -->
-<section class="page" id="p-wifi" data-page="settings/wifi" aria-labelledby="t-wifi" hidden>
-  <div class="ph"><a class="back" href="#/settings" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-wifi" data-i18n="wifi.title">Wi-Fi</h2><button class="hbtn" type="button" aria-pressed="false" aria-label="顯示或隱藏這一頁的說明" data-i18n-aria="help.btn"><svg class="ic" data-ic="help"></svg></button></div>
+<section class="page" id="p-wifi" data-page="settings/wifi" data-title="wifi.title" aria-label="Wi-Fi" data-i18n-aria="wifi.title" data-help hidden>
   <div class="card"><div id="wifiBox"><span class="mut" data-i18n="card.wait">連線後自動載入</span></div></div>
 </section>
 
 <!-- ============ #/settings/time ============ -->
-<section class="page" id="p-time" data-page="settings/time" aria-labelledby="t-time" hidden>
-  <div class="ph"><a class="back" href="#/settings" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-time" data-i18n="time.title">時間</h2></div>
+<section class="page" id="p-time" data-page="settings/time" data-title="time.title" aria-label="時間" data-i18n-aria="time.title" hidden>
   <div class="card"><div id="timeBox"><span class="mut" data-i18n="card.wait">連線後自動載入</span></div></div>
 </section>
 
 <!-- ============ #/settings/card ============ -->
-<section class="page" id="p-card" data-page="settings/card" aria-labelledby="t-card" hidden>
-  <div class="ph"><a class="back" href="#/settings" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-card" data-i18n="card.title">記憶卡</h2><button class="hbtn" type="button" aria-pressed="false" aria-label="顯示或隱藏這一頁的說明" data-i18n-aria="help.btn"><svg class="ic" data-ic="help"></svg></button></div>
+<section class="page" id="p-card" data-page="settings/card" data-title="card.title" aria-label="記憶卡" data-i18n-aria="card.title" data-help hidden>
   <div class="card"><div id="cardBox"><span class="mut" data-i18n="card.wait">連線後自動載入</span></div></div>
 </section>
 
 <!-- ============ #/settings/keys ============ -->
-<section class="page" id="p-keys" data-page="settings/keys" aria-labelledby="t-keys" hidden>
-  <div class="ph"><a class="back" href="#/settings" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-keys" data-i18n="keys.title">耳機線控按鍵</h2><button class="hbtn" type="button" aria-pressed="false" aria-label="顯示或隱藏這一頁的說明" data-i18n-aria="help.btn"><svg class="ic" data-ic="help"></svg></button></div>
+<section class="page" id="p-keys" data-page="settings/keys" data-title="keys.title" aria-label="耳機線控按鍵" data-i18n-aria="keys.title" data-help hidden>
   <div class="card">
     <div class="mut help" id="keyHints"><div data-i18n="keys.hint.wired">需要把有線耳機插在 USB-C 音效轉接頭（USB DAC）上。</div><div data-i18n="keys.hint.bt">藍牙耳機自己的按鍵另外運作，不在這裡設定。</div></div>
     <div id="keyPresets">
@@ -301,15 +302,13 @@
 </section>
 
 <!-- ============ #/settings/led ============ -->
-<section class="page" id="p-led" data-page="settings/led" aria-labelledby="t-led" hidden>
-  <div class="ph"><a class="back" href="#/settings" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-led" data-i18n="led.title">指示燈亮度</h2></div>
+<section class="page" id="p-led" data-page="settings/led" data-title="led.title" aria-label="指示燈亮度" data-i18n-aria="led.title" hidden>
   <div class="card warnbox" id="ledOff" role="status" hidden><span data-i18n="led.offNote">指示燈已在硬體設定中停用，所以沒有亮度可以調整。要修改請用 USB 到燒錄頁。</span> <a href="flash/" data-i18n="about.flash">燒錄與硬體設定</a></div>
   <div class="card" id="ledCard"><div class="row"><input class="grow ctl" type="range" id="led" min="0" max="60" value="12" aria-label="指示燈亮度" data-i18n-aria="led.title" disabled><span class="mut val" id="ledv">12</span></div></div>
 </section>
 
 <!-- ============ #/settings/lang ============ -->
-<section class="page" id="p-lang" data-page="settings/lang" aria-labelledby="t-lang" hidden>
-  <div class="ph"><a class="back" href="#/settings" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-lang" data-i18n="set.lang">語言與說明</h2></div>
+<section class="page" id="p-lang" data-page="settings/lang" data-title="set.lang" aria-label="語言與說明" data-i18n-aria="set.lang" hidden>
   <div class="card">
     <h3 data-i18n="lang.title">語言</h3>
     <select id="langSel" class="viz-select" style="max-width:16rem" aria-label="語言" data-i18n-aria="lang.title">
@@ -323,36 +322,34 @@
 </section>
 
 <!-- ============ #/settings/schedule ============ -->
-<section class="page" id="p-schedule" data-page="settings/schedule" aria-labelledby="t-schedule" hidden>
-  <div class="ph"><a class="back" href="#/settings" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-schedule" data-i18n="sch.title">定時播放</h2></div>
+<section class="page" id="p-schedule" data-page="settings/schedule" data-title="sch.title" aria-label="定時播放" data-i18n-aria="sch.title" data-help hidden>
   <div class="card">
-    <label class="check"><input type="checkbox" id="schOn" disabled> <b data-i18n="sch.master">啟用定時播放</b></label>
-    <p class="mut" data-i18n="sch.about">只會播放白雜訊或場景，要先校好時間才會動作。你自己播放的東西永遠優先：停止後 5 秒，排程的聲音會回來播完剩下的時段。每段至少 5 分鐘。</p>
+    <label class="sw"><input type="checkbox" role="switch" id="schOn" disabled><span data-i18n="sch.master">啟用定時播放</span></label>
     <div id="schStatus" role="status" class="mut"></div>
+    <p class="mut help" data-i18n="sch.about">只會播放白雜訊或場景，要先校好時間才會動作。你自己播放的東西永遠優先：停止後 5 秒，排程的聲音會回來播完剩下的時段。暫停超過 10 分鐘視同停止。每段至少 5 分鐘。</p>
   </div>
-  <div id="schSegs"></div>
+  <div class="card">
+    <h3 data-i18n="sch.segs">時段</h3>
+    <ul class="rows" id="schSegs"></ul>
+    <button class="wide" type="button" id="schAdd" aria-haspopup="dialog" disabled><svg class="ic" data-ic="plus"></svg><span data-i18n="sch.add">新增時段</span></button>
+  </div>
   <div class="card">
     <h3 data-i18n="sch.ex.title">排除的日期與時間</h3>
-    <p class="mut" data-i18n="sch.ex.about">這些範圍內不會播放。時間預設從 00:00 到 23:59，也就是整天。</p>
-    <ul class="list" id="schEx"></ul>
-    <div class="schex">
-      <label><span data-i18n="sch.ex.from">從</span> <input type="date" id="schD1"> <input type="text" id="schT1" value="00:00" size="5" maxlength="5" inputmode="numeric" placeholder="HH:MM"></label>
-      <label><span data-i18n="sch.ex.to">到</span> <input type="date" id="schD2"> <input type="text" id="schT2" value="23:59" size="5" maxlength="5" inputmode="numeric" placeholder="HH:MM"></label>
-    </div>
-    <div class="row"><button class="ctl" type="button" id="schExAdd" data-i18n="sch.ex.add">加入排除</button><button class="ctl" type="button" id="schSkip" data-i18n="sch.skip">跳過今天</button></div>
-    <div class="mut" id="schExMsg" role="status"></div>
+    <p class="mut help" data-i18n="sch.ex.about">這些範圍內不會播放。時間預設從 00:00 到 23:59，也就是整天。</p>
+    <ul class="rows" id="schEx"></ul>
+    <div class="pair"><button type="button" id="schExOpen" aria-haspopup="dialog" disabled data-i18n="sch.ex.add">加入排除</button><button type="button" id="schSkip" disabled data-i18n="sch.skip">跳過今天</button></div>
+    <div class="bad" id="schSkipMsg" role="status"></div>
   </div>
 </section>
 
 <!-- ============ #/settings/update ============ -->
-<section class="page" id="p-update" data-page="settings/update" aria-labelledby="t-update" hidden>
-  <div class="ph"><a class="back" href="#/settings" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-update" data-i18n="ota.title">韌體更新</h2></div>
+<section class="page" id="p-update" data-page="settings/update" data-title="ota.title" aria-label="韌體更新" data-i18n-aria="ota.title" hidden>
   <div class="card">
     <div id="otaInfo"><span class="mut" data-i18n="card.wait">連線後自動載入</span></div>
   </div>
   <div class="card">
     <div class="row"><button class="ctl" type="button" id="otaCheck" disabled data-i18n="ota.check">檢查有沒有新版本</button><span class="mut" id="otaState" role="status"></span></div>
-    <div class="row" style="margin-top:.6rem"><button class="ctl primary" type="button" id="otaGo" hidden></button></div>
+    <button class="ctl primary wide" type="button" id="otaGo" hidden></button>
     <div id="otaAsk" role="group" aria-labelledby="otaAskT" hidden>
       <p id="otaAskT" data-i18n="ota.ask">會從 GitHub 下載約 5 MB，播放會停止，完成後盒子自己重新啟動。如果新版本啟動後 30 秒內沒有正常運作，會自動退回目前的版本。</p>
       <div class="row"><button class="ctl primary" type="button" id="otaYes" data-i18n="ota.yes">開始更新</button><button class="ctl" type="button" id="otaNo" data-i18n="ota.no">取消</button></div>
@@ -363,8 +360,7 @@
 </section>
 
 <!-- ============ #/settings/diag ============ -->
-<section class="page" id="p-diag" data-page="settings/diag" aria-labelledby="t-diag" hidden>
-  <div class="ph"><a class="back" href="#/settings" aria-label="返回" data-i18n-aria="nav.back"><svg class="ic" data-ic="back"></svg></a><h2 id="t-diag" data-i18n="set.diag">診斷</h2></div>
+<section class="page" id="p-diag" data-page="settings/diag" data-title="set.diag" aria-label="診斷" data-i18n-aria="set.diag" hidden>
   <div class="card">
     <h3 data-i18n="hl.title">主機狀態</h3>
     <div id="hostBox"><span class="mut" data-i18n="card.wait">連線後自動載入</span></div>
@@ -409,26 +405,64 @@
 </div><!-- .wrap -->
 </div><!-- .content -->
 
-<!-- ============ the control bar: on every screen ============ -->
-<footer class="cbar" id="cbar" aria-label="播放控制" data-i18n-aria="cb.aria">
-  <div class="cb-main">
-    <a class="cb-info" href="#/now" id="cbInfo"><span class="cb-title" id="cbTitle">—</span><span class="cb-sub" id="cbSub"></span></a>
-    <div class="cb-tr">
-      <button id="btnPrev" class="ctl ib" aria-label="上一首" data-i18n-aria="tr.prev" disabled><svg class="ic" data-ic="prev"></svg></button>
-      <button id="btnPlay" class="ctl ib play" aria-label="播放或暫停" data-i18n-aria="tr.play" disabled><svg class="ic" data-ic="play"></svg></button>
-      <button id="btnNext" class="ctl ib" aria-label="下一首" data-i18n-aria="tr.next" disabled><svg class="ic" data-ic="next"></svg></button>
-      <button id="btnStop" class="ctl ib" aria-label="停止" data-i18n-aria="tr.stop" disabled><svg class="ic" data-ic="stop"></svg></button>
-    </div>
-  </div>
-  <div class="cb-vol">
-    <svg class="ic" data-ic="vol" aria-hidden="true"></svg>
-    <input class="ctl" type="range" id="vol" min="0" max="100" value="70" aria-label="音量" data-i18n-aria="vol.label" disabled>
-    <span class="val" id="volv">70</span>
-    <div class="vsb"><button type="button" class="ctl vs" data-vs="-5" aria-label="-5" disabled>−5</button><button type="button" class="ctl vs" data-vs="-1" aria-label="-1" disabled>−1</button><button type="button" class="ctl vs" data-vs="1" aria-label="+1" disabled>+1</button><button type="button" class="ctl vs" data-vs="5" aria-label="+5" disabled>+5</button></div>
-    <a class="cb-out" id="cbOut" href="#/now" hidden><svg class="ic" id="cbOutIc" data-ic="dac"></svg><span id="cbOutTxt"></span><span class="sr" id="volFor"></span></a>
-  </div>
+<!-- ============ the mini player: on every screen but #/now, which shows the whole player panel in the page ============ -->
+<footer class="mini" id="mini" aria-label="播放控制" data-i18n-aria="cb.aria">
+  <div class="mini-prog" aria-hidden="true"><i id="miniProg"></i></div>
+  <a class="mini-info" href="#/now" id="cbInfo"><span class="cb-title" id="cbTitle">—</span><span class="cb-sub" id="cbSub"></span></a>
+  <button id="miniPlay" class="ctl ib play" data-play aria-label="播放或暫停" data-i18n-aria="tr.play" disabled><svg class="ic" data-ic="play"></svg></button>
+  <button id="miniVol" class="ctl mini-vol" type="button" aria-haspopup="dialog" aria-label="音量與播放控制" data-i18n-aria="mini.more" disabled><svg class="ic" data-ic="vol"></svg><span id="miniVolV">70</span></button>
 </footer>
 
 </div><!-- .app -->
+
+<!-- ============ sheets (core/sheet.js): one at a time, a bottom sheet on a phone, a dialog from 720 px ============ -->
+<div class="sheets" id="sheets" hidden>
+  <section class="sheet" id="playerSheet" role="dialog" aria-modal="true" aria-labelledby="playerSheetT" tabindex="-1" hidden>
+    <header class="sheet-h"><h2 id="playerSheetT" data-i18n="cb.aria">播放控制</h2><button type="button" class="sheet-x" data-close aria-label="關閉" data-i18n-aria="sheet.close"><svg class="ic" data-ic="close"></svg></button></header>
+    <div class="sheet-b" id="playerSheetB"></div>
+  </section>
+
+  <section class="sheet" id="modeSheet" role="dialog" aria-modal="true" aria-labelledby="modeSheetT" tabindex="-1" hidden>
+    <header class="sheet-h"><h2 id="modeSheetT" data-i18n="mode.title">播放方式</h2><button type="button" class="sheet-x" data-close aria-label="關閉" data-i18n-aria="sheet.close"><svg class="ic" data-ic="close"></svg></button></header>
+    <div class="sheet-b">
+      <div class="seg g2" id="mode"><button class="ctl" data-v="folder" data-i18n="mode.folder" disabled>資料夾循環</button><button class="ctl" data-v="shuffle" data-i18n="mode.shuffle" disabled>隨機</button><button class="ctl" data-v="one" data-i18n="mode.one" disabled>單曲重複</button><button class="ctl" data-v="once" data-i18n="mode.once" disabled>播完停止</button></div>
+      <label class="sw"><input type="checkbox" role="switch" id="gapless" class="ctl" disabled><span data-i18n="gapless.label">無縫接續</span></label>
+      <div class="mut help" data-i18n="gapless.note">只對取樣率相同的連續曲目有效，曲目之間不會有空檔。</div>
+      <h3 data-i18n="rg.title">音量平衡（ReplayGain）</h3>
+      <div class="seg eq" id="rg"><button class="ctl" data-v="off" data-i18n="rg.off" disabled>關</button><button class="ctl" data-v="track" data-i18n="rg.track" disabled>單曲</button><button class="ctl" data-v="album" data-i18n="rg.album" disabled>專輯</button></div>
+      <div class="mut help" data-i18n="rg.hint">使用檔案內的標籤，從下一首開始生效。</div>
+    </div>
+  </section>
+
+  <section class="sheet" id="schSheet" role="dialog" aria-modal="true" aria-labelledby="schSheetT" tabindex="-1" hidden>
+    <header class="sheet-h"><h2 id="schSheetT"></h2><button type="button" class="sheet-x" data-close aria-label="關閉" data-i18n-aria="sheet.close"><svg class="ic" data-ic="close"></svg></button></header>
+    <div class="sheet-b">
+      <h3 data-i18n="sch.days">星期</h3>
+      <div class="chips" id="schDays" role="group" aria-label="星期" data-i18n-aria="sch.days"></div>
+      <div class="pair">
+        <label class="fld"><span data-i18n="sch.start">開始</span><input type="text" id="schStart" class="t24" value="22:30" maxlength="5" inputmode="numeric" placeholder="HH:MM"></label>
+        <label class="fld"><span data-i18n="sch.end">結束</span><input type="text" id="schEnd" class="t24" value="06:30" maxlength="5" inputmode="numeric" placeholder="HH:MM"></label>
+      </div>
+      <div class="mut" id="schLen"></div>
+      <label class="fld"><span data-i18n="sch.src">聲音</span><select id="schSrc" class="viz-select"></select></label>
+      <h3 data-i18n="sch.vol">音量</h3>
+      <label class="sw"><input type="checkbox" role="switch" id="schKeep"><span data-i18n="sch.keep">維持目前音量</span></label>
+      <div class="steps" id="schVol" role="group" aria-label="音量" data-i18n-aria="sch.vol"><button type="button" data-vs="-5" aria-label="-5">−5</button><button type="button" data-vs="-1" aria-label="-1">−1</button><output class="stepv" id="schVolV">40</output><button type="button" data-vs="1" aria-label="+1">+1</button><button type="button" data-vs="5" aria-label="+5">+5</button></div>
+      <div class="bad" id="schMsg" role="status"></div>
+    </div>
+    <footer class="sheet-f"><button type="button" class="quiet-bad" id="schDel" data-i18n="sch.del">刪除</button><span class="grow"></span><button type="button" data-close data-i18n="btn.cancel">取消</button><button type="button" class="primary" id="schSave" data-i18n="sch.save">儲存</button></footer>
+  </section>
+
+  <section class="sheet" id="schExSheet" role="dialog" aria-modal="true" aria-labelledby="schExSheetT" tabindex="-1" hidden>
+    <header class="sheet-h"><h2 id="schExSheetT" data-i18n="sch.ex.add">加入排除</h2><button type="button" class="sheet-x" data-close aria-label="關閉" data-i18n-aria="sheet.close"><svg class="ic" data-ic="close"></svg></button></header>
+    <div class="sheet-b">
+      <p class="mut" data-i18n="sch.ex.about">這些範圍內不會播放。時間預設從 00:00 到 23:59，也就是整天。</p>
+      <div class="dt"><span data-i18n="sch.ex.from">從</span><input type="date" id="schD1" aria-label="開始日期" data-i18n-aria="sch.ex.d1"><input type="text" id="schT1" class="t24" value="00:00" maxlength="5" inputmode="numeric" placeholder="HH:MM" aria-label="開始時間" data-i18n-aria="sch.ex.t1"></div>
+      <div class="dt"><span data-i18n="sch.ex.to">到</span><input type="date" id="schD2" aria-label="結束日期" data-i18n-aria="sch.ex.d2"><input type="text" id="schT2" class="t24" value="23:59" maxlength="5" inputmode="numeric" placeholder="HH:MM" aria-label="結束時間" data-i18n-aria="sch.ex.t2"></div>
+      <div class="bad" id="schExMsg" role="status"></div>
+    </div>
+    <footer class="sheet-f"><span class="grow"></span><button type="button" data-close data-i18n="btn.cancel">取消</button><button type="button" class="primary" id="schExAdd" data-i18n="sch.ex.addgo">加入</button></footer>
+  </section>
+</div>
 </body>
 </html>

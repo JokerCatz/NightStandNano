@@ -18,6 +18,7 @@
 static const char *TAG = "sched";
 #define FADE_IN_S 30
 #define FADE_OUT_S 30
+#define PAUSE_STOP_US (10LL * 60 * 1000000)   /* a pause this long counts as a stop: the window may start (the user forgot it paused) */
 #define RESUME_DELAY_US (5LL * 1000000)       /* after the user's playback ends, the scheduled sound comes back this much later */
 
 static SemaphoreHandle_t s_mx;
@@ -85,13 +86,18 @@ static const char *source_of(const sch_seg_t *s)
 static void runner(void *arg)
 {
     (void)arg;
-    int64_t idle_since = 0, last_active_us = 0; bool was_active = false; int32_t last_day = INT32_MIN;
+    int64_t idle_since = 0, last_active_us = 0, paused_since = 0; bool was_active = false; int32_t last_day = INT32_MIN;
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(1000));
         int32_t now; int sec;
         bool clk = local_now(&now, &sec);
         int64_t us = esp_timer_get_time();
         bool act = nsn_player_active(); uint32_t gen = nsn_player_play_gen();
+        static nsn_player_info_t pi; bool paused = false;
+        if (act) { nsn_player_info(&pi); paused = pi.paused; }
+        if (!paused) paused_since = 0; else if (!paused_since) paused_since = us;
+        bool long_pause = paused && us - paused_since >= PAUSE_STOP_US;
+        if (long_pause && s_owner) long_pause = false;                  /* only somebody else's playback can be taken over, not our own */
         if (was_active && !act) idle_since = us;
         if (!was_active && act) idle_since = 0;
         was_active = act; (void)last_active_us;
@@ -111,7 +117,7 @@ static void runner(void *arg)
                 else { s_key = key; nsn_player_sleep_s(left); s_run_left_set = left; }
             }
         }
-        if (!s_owner && seg >= 0 && !act && key != s_suppress && sch_can_start(left) && (idle_since == 0 ? true : us - idle_since >= RESUME_DELAY_US)) {
+        if (!s_owner && seg >= 0 && (!act || long_pause) && key != s_suppress && sch_can_start(left) && (idle_since == 0 ? true : us - idle_since >= RESUME_DELAY_US)) {
             const sch_seg_t *sg = &s_seg[seg];
             const char *src = source_of(sg);
             if (sg->vol >= 0) nsn_player_set_volume(sg->vol);

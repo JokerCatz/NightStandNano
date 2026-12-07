@@ -287,6 +287,7 @@ export function startDemo() {
     fake.st = "playing"; fake.bm = 0; return ["play: ESP_OK"];
   };
   const reply = cmd => {
+    if (cmd === "hb") { globalThis.NSN_DEMO_HB = (globalThis.NSN_DEMO_HB || 0) + 1; return ["hb ok"]; }   // the heartbeat (core/idle.js); the count is for the UI test
     if (cmd === "ver") return ["ver 0.2.6 idf=v6.1 chip=esp32s31 built=874f52d83"];
     if (cmd === "ota" || cmd.startsWith("ota ")) return otaReply(cmd);
     if (cmd === "sched" || cmd.startsWith("sched ")) return schedReply(cmd);
@@ -320,6 +321,7 @@ export function startDemo() {
     if (cmd === "cardfmt" || cmd.startsWith("cardfmt ")) return cfReply(cmd);
     if (cmd === "cardcheck run") return cardSt === "ok" ? ["cardcheck: started"] : ["cardcheck: refused no card"];
     if (cmd === "cardcheck") return cardSt !== "ok" ? ["cardcheck state none problems=0"] : [`cardcheck state done problems=${CC_DEMO.length}`, ...CC_DEMO.map(p => "cardcheck problem " + p)];
+    if (cmd.startsWith("mode ")) { const i = ["folder", "shuffle", "one", "once"].indexOf(cmd.slice(5)); if (i >= 0) fake.mode = i; return ["mode " + cmd.slice(5)]; }
     if (cmd.startsWith("rg ")) { const m = cmd.slice(3); fake.rg = Math.max(0, ["off", "track", "album"].indexOf(m)); return ["rg: " + m]; }
     if (cmd === "pause") { if (fake.st === "playing") fake.st = "paused"; return []; }
     if (cmd === "stop") { if (fake.st !== "idle") { fake.bm = fake.len > 0 ? 1 : 0; fake.st = "idle"; } return []; }

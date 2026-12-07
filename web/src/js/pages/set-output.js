@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// #/settings/output: the volume limit (the volume slider itself is in the control bar and stops at this number), the highest sample rate
+// #/settings/output: the volume limit (the volume slider itself is in the player panel and stops at this number), the highest sample rate
 // the DAC is run at (`dacmax`), and the DAC's sample-rate test (`ratetest`).
 // The test: `ratetest` starts it (the box stops playback and plays a quiet tone at each rate), `ratetest status` is read once when the page opens
 // and then every second for as long as a test runs AND this page is the current route; nothing is sent from other pages.
 import { app, $, on, t, setT, segSet, segBind } from "../core/app.js";
 import { send } from "../core/link.js";
 import { refreshStatus } from "../core/status.js";
+import { showVol } from "../core/bar.js";
 import { parseRatetest, parseRatetestReply, khz } from "../lib/fw.js";
 
 const here = () => app.route === "settings/output" && app.link === "on";
@@ -84,7 +85,7 @@ export function loadRatetest() { msg = null; return readStatus(); }
 export function initOutput() {
   $("vmax").oninput = () => {
     const v = +$("vmax").value; app.vmaxUntil = Date.now() + 3000; $("vmaxv").textContent = v; $("vol").max = v;
-    if (+$("vol").value > v) { $("vol").value = v; $("volv").textContent = v; }
+    if (+$("vol").value > v) showVol(v);
   };
   $("vmax").onchange = async () => { app.vmaxUntil = Date.now() + 3000; await send("vollimit " + $("vmax").value); app.vmaxUntil = 0; refreshStatus(); };
   segBind("dacmax", async v => { dacUntil = Date.now() + 3000; await send("dacmax " + (v === "0" ? "auto" : v)); dacUntil = 0; refreshStatus(); });

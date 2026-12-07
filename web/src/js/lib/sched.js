@@ -51,3 +51,12 @@ export function exAddCmd(d1, t1, d2, t2) { return `sched ex add ${d1} ${t1 || "0
 export const exDelCmd = r => `sched ex del ${r.from.slice(0, 10)} ${r.from.slice(11)}`;
 // the weekday (0 = Monday) of a "YYYY-MM-DD HH:MM" text
 export function weekdayOf(s) { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s); if (!m) return -1; return (new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay() + 6) % 7; }
+// how the ticked days read in a summary: { k: "none" } | { k: "every" } | { k: "range", a, b } (three or more days in a row, 0 = Monday)
+// | { k: "list", d: [day, ...] }
+export function daysKind(days) {
+  const d = days.map((x, i) => (x ? i : -1)).filter(i => i >= 0);
+  if (!d.length) return { k: "none" };
+  if (d.length === 7) return { k: "every" };
+  if (d.length >= 3 && d[d.length - 1] - d[0] === d.length - 1) return { k: "range", a: d[0], b: d[d.length - 1] };
+  return { k: "list", d };
+}

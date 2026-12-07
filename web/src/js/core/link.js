@@ -131,7 +131,7 @@ async function reconnectLoop() {
 export function setConn(on) { app.link = on ? "on" : "off"; setLinkUI(); }
 export function setLinkUI() {
   const on = app.link === "on", rc = app.link === "reconnecting";
-  app.connected = on;
+  app.connected = on; document.body.dataset.link = app.link;
   $("dConn").className = "dot" + (on ? " on" : rc ? " warn" : "");
   setT($("connTxt"), app.castStarting && app.link !== "off" ? "conn.castStarting" : on ? "conn.on" : rc ? "conn.reconnecting" : "conn.off");
   setT($("btnConnect"), on ? "btn.disconnect" : rc ? "btn.cancel" : "btn.connect");
@@ -139,9 +139,12 @@ export function setLinkUI() {
   if (app.link === "off") { app.target.fill(0); app.state = null; emit("linkoff"); }
   emit("linkui");
 }
+// Let go of the link and do not try to get it back (the Disconnect / Cancel button, the idle disconnect). -> false when there was nothing to end.
+export function disconnect() {
+  if (app.link === "reconnecting") { app.userDisc = true; try { app.dev.gatt.disconnect(); } catch { /* gone */ } endLink(); return true; }   // "cancel"
+  if (app.link === "on" && app.dev && app.dev.gatt.connected) { app.userDisc = true; app.dev.gatt.disconnect(); return true; }
+  return false;
+}
 export function initLink() {
-  $("btnConnect").onclick = () => {
-    if (app.link === "reconnecting") { app.userDisc = true; try { app.dev.gatt.disconnect(); } catch { /* gone */ } endLink(); return; }   // "cancel"
-    if (app.link === "on" && app.dev && app.dev.gatt.connected) { app.userDisc = true; app.dev.gatt.disconnect(); } else connect();
-  };
+  $("btnConnect").onclick = () => { if (!disconnect()) connect(); };
 }
