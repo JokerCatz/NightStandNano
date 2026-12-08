@@ -456,6 +456,19 @@ await check("library: the entry shows the count, search finds by title / artist 
   return "ok";
 });
 
+await check("restart: the button asks first, Cancel sends nothing, Restart sends `reboot yes`", async () => {
+  await go("settings/diag"); await sleep(800);
+  need(!(await page.$eval("#rbOpen", e => e.disabled)), "the button is disabled while connected");
+  await page.click("#rbOpen"); await sleep(300);
+  need(!(await page.$eval("#rbSheet", e => e.hidden)), "no confirmation sheet");
+  await page.click("#rbSheet footer [data-close]"); await sleep(300);
+  need(!/> reboot/.test(await page.$eval("#log", e => e.textContent)), "reboot sent after Cancel");
+  if (BOX) return "skipped on the real box (it would restart)";
+  await page.click("#rbOpen"); await sleep(300); await page.click("#rbYes"); await sleep(600);
+  need(/> reboot yes/.test(await page.$eval("#log", e => e.textContent)), "no `reboot yes`");
+  return "ok";
+});
+
 await check("update: check shows the latest version; the update waits for the agreement, shows progress", async () => {
   await go("settings/update"); await sleep(1500);
   need(!(await page.$eval("#otaCheck", e => e.disabled)), "check button disabled");

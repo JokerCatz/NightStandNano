@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // #/settings/diag: status line, sparklines of CPU load and free memory (the last 2 minutes, kept in memory only), build stamp, log.
 import { app, $, on, t, setRaw, setT } from "../core/app.js";
-import { sendQuiet } from "../core/link.js";
+import { send, sendQuiet } from "../core/link.js";
 import { parseSys, healthRows } from "../lib/health.js";
 import { EQ } from "../lib/eq.js";
 import { KEY_ACTS } from "./keys.js";
 import { describeEvent, skipView } from "../lib/events.js";
 import { EV, fetchEvents } from "../core/evfeed.js";
+import { openSheet, closeSheet } from "../core/sheet.js";
 
 // the stamp is a content hash of src/ put in by build.mjs (see web/README.md); "dev" when the page runs unbundled
 export const BUILD = typeof __BUILD__ === "string" ? __BUILD__ : "dev";
@@ -79,6 +80,11 @@ function renderEvents() {
 }
 const pollEvents = force => { if (app.route === "settings/diag") fetchEvents(force); };
 export function initDiag() {
+  // restart: the box answers nothing once it goes down, so the command is sent without waiting for the reply; the page's reconnect loop brings the link back
+  $("rbOpen").onclick = () => openSheet("rbSheet");
+  $("rbYes").onclick = () => { closeSheet(); send("reboot yes").catch(() => {}); };
+  const rbState = () => { $("rbOpen").disabled = app.link !== "on"; };
+  on("status", rbState); on("linkoff", rbState); rbState();
   $("evRefresh").onclick = () => pollEvents(true);
   $("evClear").onclick = () => { EV.list.length = 0; renderEvents(); };
   setInterval(pollEvents, 3000);

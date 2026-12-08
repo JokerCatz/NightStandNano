@@ -835,6 +835,13 @@
         "lib.results": { en: "{n} found, {k} shown", "zh-TW": "\u627E\u5230 {n} \u7B46\uFF0C\u986F\u793A {k} \u7B46", "zh-CN": "\u627E\u5230 {n} \u6761\uFF0C\u663E\u793A {k} \u6761" },
         "lib.none": { en: "Nothing found", "zh-TW": "\u627E\u4E0D\u5230", "zh-CN": "\u627E\u4E0D\u5230" },
         "lib.refused": { en: "The box did not start the scan (no card, or it is already scanning).", "zh-TW": "\u76D2\u5B50\u6C92\u6709\u958B\u59CB\u6383\u63CF\uFF08\u6C92\u6709\u5361\uFF0C\u6216\u6B63\u5728\u6383\u63CF\u4E2D\uFF09\u3002", "zh-CN": "\u76D2\u5B50\u6CA1\u6709\u5F00\u59CB\u626B\u63CF\uFF08\u6CA1\u6709\u5361\uFF0C\u6216\u6B63\u5728\u626B\u63CF\u4E2D\uFF09\u3002" },
+        "rb.title": { en: "Restart", "zh-TW": "\u91CD\u65B0\u555F\u52D5", "zh-CN": "\u91CD\u65B0\u542F\u52A8" },
+        "rb.about": { en: "The box restarts, which frees all memory, and the page reconnects by itself after about ten seconds. What is playing stops.", "zh-TW": "\u76D2\u5B50\u6703\u91CD\u65B0\u958B\u6A5F\uFF0C\u91CB\u653E\u6240\u6709\u8A18\u61B6\u9AD4\uFF0C\u7D04\u5341\u79D2\u5F8C\u81EA\u52D5\u9023\u56DE\u4F86\u3002\u6B63\u5728\u64AD\u653E\u7684\u8072\u97F3\u6703\u505C\u6B62\u3002", "zh-CN": "\u76D2\u5B50\u4F1A\u91CD\u65B0\u5F00\u673A\uFF0C\u91CA\u653E\u6240\u6709\u5185\u5B58\uFF0C\u7EA6\u5341\u79D2\u540E\u81EA\u52A8\u8FDE\u56DE\u6765\u3002\u6B63\u5728\u64AD\u653E\u7684\u58F0\u97F3\u4F1A\u505C\u6B62\u3002" },
+        "rb.open": { en: "Restart the box", "zh-TW": "\u91CD\u65B0\u555F\u52D5\u76D2\u5B50", "zh-CN": "\u91CD\u65B0\u542F\u52A8\u76D2\u5B50" },
+        "rb.ask": { en: "Restart the box? What is playing stops, and the page reconnects after about ten seconds.", "zh-TW": "\u8981\u91CD\u65B0\u555F\u52D5\u76D2\u5B50\u55CE\uFF1F\u6B63\u5728\u64AD\u653E\u7684\u8072\u97F3\u6703\u505C\u6B62\uFF0C\u7D04\u5341\u79D2\u5F8C\u6703\u81EA\u52D5\u9023\u56DE\u4F86\u3002", "zh-CN": "\u8981\u91CD\u65B0\u542F\u52A8\u76D2\u5B50\u5417\uFF1F\u6B63\u5728\u64AD\u653E\u7684\u58F0\u97F3\u4F1A\u505C\u6B62\uFF0C\u7EA6\u5341\u79D2\u540E\u4F1A\u81EA\u52A8\u8FDE\u56DE\u6765\u3002" },
+        "rb.go": { en: "Restart", "zh-TW": "\u91CD\u65B0\u555F\u52D5", "zh-CN": "\u91CD\u65B0\u542F\u52A8" },
+        "ota.err.no_wifi_credentials": { en: "no Wi-Fi network is set (Settings > Wi-Fi)", "zh-TW": "\u9084\u6C92\u8A2D\u5B9A Wi-Fi \u7DB2\u8DEF\uFF08\u8A2D\u5B9A > Wi-Fi\uFF09", "zh-CN": "\u8FD8\u6CA1\u8BBE\u7F6E Wi-Fi \u7F51\u7EDC\uFF08\u8BBE\u7F6E > Wi-Fi\uFF09" },
+        "ota.err.clock_not_set": { en: "the clock is not set yet (it is set from the network after Wi-Fi connects); try again in a minute", "zh-TW": "\u6642\u9418\u9084\u6C92\u6821\u6E96\uFF08\u9023\u4E0A Wi-Fi \u5F8C\u6703\u5F9E\u7DB2\u8DEF\u6821\u6642\uFF09\uFF0C\u8ACB\u4E00\u5206\u9418\u5F8C\u518D\u8A66", "zh-CN": "\u65F6\u949F\u8FD8\u6CA1\u6821\u51C6\uFF08\u8FDE\u4E0A Wi-Fi \u540E\u4F1A\u4ECE\u7F51\u7EDC\u6821\u65F6\uFF09\uFF0C\u8BF7\u4E00\u5206\u949F\u540E\u518D\u8BD5" },
         "idle.notice": { en: "Disconnected after {m} minutes without use, so that other devices can connect. Tap Connect to continue.", "zh-TW": "{m} \u5206\u9418\u6C92\u6709\u64CD\u4F5C\uFF0C\u5DF2\u81EA\u52D5\u4E2D\u65B7\u9023\u7DDA\uFF0C\u8B93\u5176\u4ED6\u88DD\u7F6E\u53EF\u4EE5\u9023\u7DDA\u3002\u6309\u300C\u9023\u7DDA\u300D\u7E7C\u7E8C\u4F7F\u7528\u3002", "zh-CN": "{m} \u5206\u949F\u6CA1\u6709\u64CD\u4F5C\uFF0C\u5DF2\u81EA\u52A8\u65AD\u5F00\u8FDE\u63A5\uFF0C\u8BA9\u5176\u4ED6\u8BBE\u5907\u53EF\u4EE5\u8FDE\u63A5\u3002\u6309\u201C\u8FDE\u63A5\u201D\u7EE7\u7EED\u4F7F\u7528\u3002" },
         "cb.aria": { en: "Playback controls", "zh-TW": "\u64AD\u653E\u63A7\u5236", "zh-CN": "\u64AD\u653E\u63A7\u5236" },
         "tr.playOnly": { en: "Play", "zh-TW": "\u64AD\u653E", "zh-CN": "\u64AD\u653E" },
@@ -8220,6 +8227,18 @@
     $("evEmpty").hidden = EV.list.length > 0;
   }
   function initDiag() {
+    $("rbOpen").onclick = () => openSheet("rbSheet");
+    $("rbYes").onclick = () => {
+      closeSheet();
+      send("reboot yes").catch(() => {
+      });
+    };
+    const rbState = () => {
+      $("rbOpen").disabled = app.link !== "on";
+    };
+    on("status", rbState);
+    on("linkoff", rbState);
+    rbState();
     $("evRefresh").onclick = () => pollEvents(true);
     $("evClear").onclick = () => {
       EV.list.length = 0;
@@ -8265,7 +8284,8 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "f7f0600c" : "dev";
+      init_sheet();
+      BUILD = true ? "c86f4b92" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;

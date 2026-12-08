@@ -399,6 +399,11 @@
     <ul class="evlist" id="evList" aria-live="off"></ul>
     <div class="mut" id="evEmpty" data-i18n="ev.empty">還沒有事件。</div>
   </div>
+  <div class="card">
+    <h3 data-i18n="rb.title">重新啟動</h3>
+    <div class="mut" data-i18n="rb.about">盒子會重新開機，釋放所有記憶體，約十秒後自動連回來。正在播放的聲音會停止。</div>
+    <div class="row"><button type="button" id="rbOpen" data-i18n="rb.open" disabled>重新啟動盒子</button></div>
+  </div>
   <div class="card"><h3 data-i18n="sys.log">紀錄</h3><pre id="log"></pre></div>
 </section>
 
@@ -432,6 +437,12 @@
       <ul id="libRes" class="filelist libres"></ul>
     </div>
     <footer class="sheet-f"><button type="button" id="libScan" data-i18n="lib.rescan">重新掃描</button><span class="grow"></span><button type="button" class="primary" id="libShuffle" data-i18n="lib.shuffleAll">全部隨機播放</button></footer>
+  </section>
+
+  <section class="sheet" id="rbSheet" role="dialog" aria-modal="true" aria-labelledby="rbSheetT" tabindex="-1" hidden>
+    <header class="sheet-h"><h2 id="rbSheetT" data-i18n="rb.title">重新啟動</h2><button type="button" class="sheet-x" data-close aria-label="關閉" data-i18n-aria="sheet.close"><svg class="ic" data-ic="close"></svg></button></header>
+    <div class="sheet-b"><p data-i18n="rb.ask">要重新啟動盒子嗎？正在播放的聲音會停止，約十秒後會自動連回來。</p></div>
+    <footer class="sheet-f"><span class="grow"></span><button type="button" data-close data-i18n="btn.cancel">取消</button><button type="button" class="primary" id="rbYes" data-i18n="rb.go">重新啟動</button></footer>
   </section>
 
   <section class="sheet" id="modeSheet" role="dialog" aria-modal="true" aria-labelledby="modeSheetT" tabindex="-1" hidden>

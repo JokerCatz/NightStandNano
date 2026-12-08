@@ -291,9 +291,14 @@ static bool need_noargs(o_t *o, const char *args)
     return false;
 }
 
+/* reboot: restart the box (frees every allocation, a clean start). Over the wired console `reboot`; over Bluetooth `reboot yes` (the page's confirm: a stray line cannot
+ * restart it; the box can already be updated over Bluetooth, which restarts it too). The reply goes out first. */
 static void h_reboot(o_t *o, char *args)
 {
-    if (!need_noargs(o, args)) return;
+    if (args && strcmp(args, "yes")) { say(o, "?"); return; }
+    if (!args && !o->local) { say(o, "reboot: needs yes"); return; }
+    say(o, "reboot: restarting");
+    vTaskDelay(pdMS_TO_TICKS(400));
     esp_restart();
 }
 
@@ -1036,7 +1041,7 @@ typedef struct {
 } cmd_t;
 
 static const cmd_t k_cmds[] = {
-    { "reboot",  h_reboot,  true  },
+    { "reboot",  h_reboot,  false },
     { "st",      h_st,      false },
     { "sys",     h_sys,     false },     /* read only: health for the diagnostics page */
     { "putx",    h_putx,    true  },

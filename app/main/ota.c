@@ -19,6 +19,8 @@
 #include "esp_log.h"
 #include "esp_ota_ops.h"
 #include "esp_timer.h"
+#include "esp_heap_caps.h"
+#include "clock.h"
 #include "ota.h"
 
 static const char *TAG = "ota";
@@ -241,11 +243,22 @@ static esp_http_client_config_t http_cfg(const char *url, sink_t *k)
     return c;
 }
 
+/* The network the check needs: Wi-Fi up (started here when it is not, waiting up to 20 s for the connection) and the clock set (the box has no RTC; the HTTPS
+ * certificate check needs the date, so a check made before the first time sync failed as "not reachable"). NULL, or an error word. */
+static const char *net_ready(void)
+{
+    if (!nsn_wifi_enabled() && nsn_wifi_start() == ESP_ERR_NOT_FOUND) return "no_wifi_credentials";
+    for (int i = 0; i < 200 && !nsn_wifi_connected(); i++) vTaskDelay(pdMS_TO_TICKS(100));
+    if (!nsn_wifi_connected()) return "no_wifi";
+    for (int i = 0; i < 150 && !nsn_clock_valid(); i++) vTaskDelay(pdMS_TO_TICKS(100));
+    return nsn_clock_valid() ? NULL : "clock_not_set";
+}
+
 /* manifest.json of the latest release -> L; returns an error word or NULL */
 static const char *check_latest(void)
 {
     L.known = false; L.newer = false;
-    if (!nsn_wifi_connected()) return "no_wifi";
+    { const char *ne = net_ready(); if (ne) return ne; }
     sink_t k = { calloc(1, 8192), 0, 8192 };
     if (!k.b) return "no_memory";
     esp_http_client_config_t c = http_cfg(RELEASE_URL "manifest.json", &k);
@@ -255,7 +268,8 @@ static const char *check_latest(void)
     else {
         esp_err_t e = esp_http_client_perform(h);
         int st = esp_http_client_get_status_code(h);
-        if (e != ESP_OK) err = "release_not_reachable"; else if (st != 200) err = "release_not_found";
+        if (e != ESP_OK) { err = "release_not_reachable"; ESP_LOGW(TAG, "check: %s (http status %d, free internal %u)", esp_err_to_name(e), st, (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL)); }
+        else if (st != 200) err = "release_not_found";
         esp_http_client_cleanup(h);
     }
     if (!err) {
