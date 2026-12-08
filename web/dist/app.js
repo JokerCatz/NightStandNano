@@ -9442,7 +9442,7 @@
       loaded = false;
       fwVersion = () => ver;
       ledDisabled = () => hw && hw.led ? hw.led.on === 0 : null;
-      WEB = true ? "0.4.2" : "";
+      WEB = true ? "0.4.3" : "";
       word = (prefix, v, fallbackOnly) => new RegExp("^(" + fallbackOnly + ")$").test(v) ? { key: prefix + v } : { raw: v || "" };
       renderFlashHint = () => {
         $("flashHint").hidden = !(app.link === "off" && (app.route === "now" || app.route === "settings"));
@@ -10398,7 +10398,7 @@
         globalThis.NSN_DEMO_HB = (globalThis.NSN_DEMO_HB || 0) + 1;
         return ["hb ok"];
       }
-      if (cmd === "ver") return [`ver ${new URLSearchParams(location.search).get("fw") === "old" ? "0.2.6" : "0.4.2"} idf=v6.1 chip=esp32s31 built=874f52d83`];
+      if (cmd === "ver") return [`ver ${new URLSearchParams(location.search).get("fw") === "old" ? "0.2.6" : "0.4.3"} idf=v6.1 chip=esp32s31 built=874f52d83`];
       if (cmd === "ota" || cmd.startsWith("ota ")) return otaReply(cmd);
       if (cmd === "lib" || cmd.startsWith("lib ")) return libReply(cmd);
       if (cmd === "sched" || cmd.startsWith("sched ")) return schedReply(cmd);
