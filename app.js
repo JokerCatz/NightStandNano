@@ -460,7 +460,7 @@
         "rg.album": { en: "Album", "zh-TW": "\u5C08\u8F2F", "zh-CN": "\u4E13\u8F91" },
         "rg.hint": { en: "Uses the tags in the files; applies from the next track.", "zh-TW": "\u4F7F\u7528\u6A94\u6848\u5167\u7684\u6A19\u7C64\uFF0C\u5F9E\u4E0B\u4E00\u9996\u958B\u59CB\u751F\u6548\u3002", "zh-CN": "\u4F7F\u7528\u6587\u4EF6\u5185\u7684\u6807\u7B7E\uFF0C\u4ECE\u4E0B\u4E00\u9996\u5F00\u59CB\u751F\u6548\u3002" },
         "keys.title": { en: "Headset buttons", "zh-TW": "\u8033\u6A5F\u7DDA\u63A7\u6309\u9375", "zh-CN": "\u8033\u673A\u7EBF\u63A7\u6309\u952E" },
-        "keys.hint.wired": { en: "Needs a wired headset plugged into the USB-C DAC dongle.", "zh-TW": "\u9700\u8981\u628A\u6709\u7DDA\u8033\u6A5F\u63D2\u5728 USB-C \u97F3\u6548\u8F49\u63A5\u982D\uFF08USB DAC\uFF09\u4E0A\u3002", "zh-CN": "\u9700\u8981\u628A\u6709\u7EBF\u8033\u673A\u63D2\u5728 USB-C \u97F3\u9891\u8F6C\u63A5\u5934\uFF08USB DAC\uFF09\u4E0A\u3002" },
+        "keys.hint.wired": { en: "The three headset keys need a wired headset plugged into the USB-C DAC dongle; the BOOT key on the board works without.", "zh-TW": "\u4E09\u500B\u8033\u6A5F\u6309\u9375\u9700\u8981\u628A\u6709\u7DDA\u8033\u6A5F\u63D2\u5728 USB-C \u97F3\u6548\u8F49\u63A5\u982D\uFF08USB DAC\uFF09\u4E0A\uFF1B\u677F\u5B50\u4E0A\u7684 BOOT \u9375\u4E0D\u7528\u8033\u6A5F\u4E5F\u80FD\u7528\u3002", "zh-CN": "\u4E09\u4E2A\u8033\u673A\u6309\u952E\u9700\u8981\u628A\u6709\u7EBF\u8033\u673A\u63D2\u5728 USB-C \u97F3\u9891\u8F6C\u63A5\u5934\uFF08USB DAC\uFF09\u4E0A\uFF1B\u677F\u5B50\u4E0A\u7684 BOOT \u952E\u4E0D\u7528\u8033\u673A\u4E5F\u80FD\u7528\u3002" },
         "keys.hint.bt": { en: "The buttons on Bluetooth headphones work on their own and are not set here.", "zh-TW": "\u85CD\u7259\u8033\u6A5F\u81EA\u5DF1\u7684\u6309\u9375\u53E6\u5916\u904B\u4F5C\uFF0C\u4E0D\u5728\u9019\u88E1\u8A2D\u5B9A\u3002", "zh-CN": "\u84DD\u7259\u8033\u673A\u81EA\u5E26\u7684\u6309\u952E\u72EC\u7ACB\u5DE5\u4F5C\uFF0C\u4E0D\u5728\u8FD9\u91CC\u8BBE\u7F6E\u3002" },
         "keys.hint.delay": { en: "A button with no two-click and no three-click action acts the instant you press it; otherwise a single click waits 0.4 s to see whether another click follows.", "zh-TW": "\u6C92\u6709\u8A2D\u5B9A\u9023\u6309\u5169\u4E0B\u3001\u9023\u6309\u4E09\u4E0B\u7684\u6309\u9375\uFF0C\u6309\u4E0B\u53BB\u7ACB\u523B\u52D5\u4F5C\uFF1B\u5426\u5247\u6309\u4E00\u4E0B\u8981\u7B49 0.4 \u79D2\uFF0C\u78BA\u8A8D\u6C92\u6709\u63A5\u8457\u9023\u6309\u3002", "zh-CN": "\u6CA1\u6709\u8BBE\u7F6E\u8FDE\u6309\u4E24\u4E0B\u3001\u8FDE\u6309\u4E09\u4E0B\u7684\u6309\u952E\uFF0C\u6309\u4E0B\u53BB\u7ACB\u5373\u751F\u6548\uFF1B\u5426\u5219\u6309\u4E00\u4E0B\u8981\u7B49 0.4 \u79D2\uFF0C\u786E\u8BA4\u6CA1\u6709\u63A5\u7740\u8FDE\u6309\u3002" },
         "keys.preset.1": { en: "1-button headset", "zh-TW": "\u55AE\u9375\u8033\u6A5F", "zh-CN": "\u5355\u952E\u8033\u673A" },
@@ -470,6 +470,7 @@
         "keys.btn.c": { en: "Centre", "zh-TW": "\u4E2D\u9375", "zh-CN": "\u4E2D\u952E" },
         "keys.btn.p": { en: "Plus", "zh-TW": "\u52A0\u9375", "zh-CN": "\u52A0\u952E" },
         "keys.btn.m": { en: "Minus", "zh-TW": "\u6E1B\u9375", "zh-CN": "\u51CF\u952E" },
+        "keys.btn.b": { en: "BOOT key on the board", "zh-TW": "\u677F\u5B50\u4E0A\u7684 BOOT \u9375", "zh-CN": "\u677F\u5B50\u4E0A\u7684 BOOT \u952E" },
         "keys.g.1": { en: "1 click", "zh-TW": "\u6309\u4E00\u4E0B", "zh-CN": "\u6309\u4E00\u4E0B" },
         "keys.g.2": { en: "2 clicks", "zh-TW": "\u9023\u6309\u5169\u4E0B", "zh-CN": "\u8FDE\u6309\u4E24\u4E0B" },
         "keys.g.3": { en: "3 clicks", "zh-TW": "\u9023\u6309\u4E09\u4E0B", "zh-CN": "\u8FDE\u6309\u4E09\u4E0B" },
@@ -1954,7 +1955,7 @@
       const c = chipDetail(m[2]);
       if (c) return { kind: "skip", file: m[1], chips: c.chips, mixed: c.mixed };
     }
-    if (m = /^wired ([cpm])([123h]) (\S+)$/.exec(text)) return { kind: "wired", b: m[1], g: m[2], a: m[3] };
+    if (m = /^wired ([cpmb])([123h]) (\S+)$/.exec(text)) return { kind: "wired", b: m[1], g: m[2], a: m[3] };
     if (m = /^bt 0x([0-9a-fA-F]{1,4}) (\S+)$/.exec(text)) {
       const n = parseInt(m[1], 16);
       return { kind: "bt", code: "0x" + n.toString(16).toUpperCase().padStart(2, "0"), name: AVRCP_NAMES[n] || null, a: m[2] };
@@ -7784,6 +7785,8 @@
     for (const b of KEY_BTNS) {
       const row2 = document.createElement("div");
       row2.className = "keyrow";
+      row2.dataset.b = b;
+      row2.hidden = b === "b";
       const h = document.createElement("strong");
       setT2(h, "keys.btn." + b);
       row2.appendChild(h);
@@ -7816,14 +7819,14 @@
   function parseKeys(r) {
     const map2 = {};
     for (const l of r) {
-      const m = /^keys ([cpm])((?: [123h]=\S+)+)\s*$/.exec(l);
+      const m = /^keys ([cpmb])((?: [123h]=\S+)+)\s*$/.exec(l);
       if (!m) continue;
       map2[m[1]] = {};
       for (const x of m[2].trim().split(/\s+/)) map2[m[1]][x[0]] = x.slice(2);
     }
     const last = r.find((l) => /^keys last\b/.test(l)) || "";
-    const lm = /^keys last ([cpm])([123h]) (\S+) (\d+) s ago/.exec(last);
-    return { map: KEY_BTNS.every((b) => map2[b]) ? map2 : null, last: lm ? { b: lm[1], g: lm[2], a: lm[3], s: +lm[4] } : last ? "none" : null };
+    const lm = /^keys last ([cpmb])([123h]) (\S+) (\d+) s ago/.exec(last);
+    return { map: KEY_WIRED.every((b) => map2[b]) ? map2 : null, last: lm ? { b: lm[1], g: lm[2], a: lm[3], s: +lm[4] } : last ? "none" : null };
   }
   function renderKeyLast(last) {
     if (last === null) return;
@@ -7841,7 +7844,8 @@
   function renderKeys(p) {
     if (p.map) {
       keyMap = p.map;
-      for (const b of KEY_BTNS) for (const g2 of KEY_GS) {
+      for (const row2 of $("keyGrid").children) if (row2.dataset.b === "b") row2.hidden = !p.map.b;
+      for (const b of KEY_BTNS) if (p.map[b]) for (const g2 of KEY_GS) {
         const sel = keySel[b + g2], v = p.map[b][g2] || "none";
         for (const o of [...sel.options]) if (o.dataset.extra) o.remove();
         if (!(v in KEY_ACTS)) {
@@ -7854,7 +7858,7 @@
         sel.value = v;
       }
       let match = 0;
-      for (const n of [1, 2, 3]) if (KEY_BTNS.every((b) => KEY_GS.every((g2, i) => p.map[b][g2] === KEY_PRESETS[n][b].split(" ")[i]))) match = n;
+      for (const n of [1, 2, 3]) if (KEY_WIRED.every((b) => KEY_GS.every((g2, i) => p.map[b][g2] === KEY_PRESETS[n][b].split(" ")[i]))) match = n;
       for (const btn of $("keyPresets").children) btn.classList.toggle("on", +btn.dataset.n === match);
       $("keyCustom").hidden = !!match;
       keyMatch = match;
@@ -7891,12 +7895,13 @@
     buildKeys();
     setInterval(pollKeysLast, 2e3);
   }
-  var KEY_BTNS, KEY_GS, KEY_ACTS, KEY_PRESETS, keyMap, keySel, keyPollBusy, keyMatch, keyName, keysMatch;
+  var KEY_WIRED, KEY_BTNS, KEY_GS, KEY_ACTS, KEY_PRESETS, keyMap, keySel, keyPollBusy, keyMatch, keyName, keysMatch;
   var init_keys = __esm({
     "src/js/pages/keys.js"() {
       init_app();
       init_link();
-      KEY_BTNS = ["c", "p", "m"];
+      KEY_WIRED = ["c", "p", "m"];
+      KEY_BTNS = [...KEY_WIRED, "b"];
       KEY_GS = ["1", "2", "3", "h"];
       KEY_ACTS = { none: "keys.a.none", play: "keys.a.play", next: "keys.a.next", prev: "keys.a.prev", "vol+": "keys.a.volup", "vol-": "keys.a.voldn", stop: "keys.a.stop" };
       KEY_PRESETS = {
@@ -8326,7 +8331,7 @@
       init_events();
       init_evfeed();
       init_sheet();
-      BUILD = true ? "bb337e88" : "dev";
+      BUILD = true ? "187bef67" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
@@ -9437,7 +9442,7 @@
       loaded = false;
       fwVersion = () => ver;
       ledDisabled = () => hw && hw.led ? hw.led.on === 0 : null;
-      WEB = true ? "0.4.2" : "";
+      WEB = true ? "0.4.3" : "";
       word = (prefix, v, fallbackOnly) => new RegExp("^(" + fallbackOnly + ")$").test(v) ? { key: prefix + v } : { raw: v || "" };
       renderFlashHint = () => {
         $("flashHint").hidden = !(app.link === "off" && (app.route === "now" || app.route === "settings"));
@@ -10086,13 +10091,13 @@
       2: ["none none none none", "vol+ next none vol+", "vol- prev none vol-"],
       3: ["play next prev none", "vol+ none none vol+", "vol- none none vol-"]
     };
-    const keyMap2 = { c: {}, p: {}, m: {} }, keyLoad = (n) => ["c", "p", "m"].forEach((b, i) => KP[n][i].split(" ").forEach((a, j) => {
+    const keyMap2 = { c: {}, p: {}, m: {}, b: { 1: "play", 2: "next", 3: "prev", h: "stop" } }, keyLoad = (n) => ["c", "p", "m"].forEach((b, i) => KP[n][i].split(" ").forEach((a, j) => {
       keyMap2[b]["123h"[j]] = a;
     }));
     keyLoad(3);
     let keyLastAt = 0, keyLastG = null;
     setInterval(() => {
-      keyLastG = "cpm"[Math.floor(Math.random() * 3)] + "123h"[Math.floor(Math.random() * 4)];
+      keyLastG = "cpmb"[Math.floor(Math.random() * 4)] + "123h"[Math.floor(Math.random() * 4)];
       keyLastAt = Date.now();
     }, 7e3);
     const keysReply = (cmd) => {
@@ -10107,6 +10112,7 @@
         line2("c"),
         line2("p"),
         line2("m"),
+        ...new URLSearchParams(location.search).get("boot") === "old" ? [] : [line2("b")],
         keyLastG ? `keys last ${keyLastG} ${keyMap2[keyLastG[0]][keyLastG[1]]} ${Math.floor((Date.now() - keyLastAt) / 1e3)} s ago` : "keys last none"
       ];
     };
@@ -10392,7 +10398,7 @@
         globalThis.NSN_DEMO_HB = (globalThis.NSN_DEMO_HB || 0) + 1;
         return ["hb ok"];
       }
-      if (cmd === "ver") return [`ver ${new URLSearchParams(location.search).get("fw") === "old" ? "0.2.6" : "0.4.2"} idf=v6.1 chip=esp32s31 built=874f52d83`];
+      if (cmd === "ver") return [`ver ${new URLSearchParams(location.search).get("fw") === "old" ? "0.2.6" : "0.4.3"} idf=v6.1 chip=esp32s31 built=874f52d83`];
       if (cmd === "ota" || cmd.startsWith("ota ")) return otaReply(cmd);
       if (cmd === "lib" || cmd.startsWith("lib ")) return libReply(cmd);
       if (cmd === "sched" || cmd.startsWith("sched ")) return schedReply(cmd);
