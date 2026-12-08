@@ -147,3 +147,13 @@ This was the state of the code, not a decision taken at the time; it is written 
 **What switches it on again:** playing an HTTP radio station (`start_u` calls `nsn_wifi_ensure(15 s)` and waits), `ota check` / `get` (waits for the connection and then for the clock, because the HTTPS check needs the date), `wifi on` / `set`, and the clock hunt: with Wi-Fi off and the clock never set, or the last NTP sync older than 7 days, it comes on every 10 minutes (once the 10 minutes since the stop have passed) until the clock is set, so a box that booted before the router did still gets its time for the schedule. Every start asks for a new time sync (`esp_sntp_restart`). A `wifi off` typed by hand is respected (no clock hunt, no auto-on except what the user asks for).
 
 **Status.** `wifi` keeps its old line and adds `wifi policy auto=<n> asleep=<0|1>` (old pages ignore the line). The page shows "off to save power" while asleep.
+
+## Restart and the USB DAC (recorded 2026-12-09, checked on the board with 0.4.2)
+
+**What happened.** Pressing "Restart the box" while a track was playing left the USB DAC without sound after the restart. A restart resets the chip but not the DAC (it stays powered), so the DAC was still in its streaming state, waiting for data. This matches the older note in `uac_host.c`: a DAC that is not brought back to its idle interface can stop answering on the control endpoint.
+
+**What is done before every restart** (`reboot` in `cmd.c`, and the restart after a firmware update in `ota.c`): `nsn_player_stop()` (the stream ends, the DAC's streaming alt goes back to 0), then `nsn_uac_detach()` (close the device, power the USB root port off), then a wait of two seconds, then `esp_restart()`. After this the DAC had sound again on the board.
+
+**What is not known.** Whether the stream end or the port power-off is the part that matters (the owner thinks the stream end; both are kept, they cost two seconds). The port power-off does not cut the DAC's 5 V (the board has no VBUS switch known to the firmware); a DAC that only recovers when its power is cut cannot be helped in software.
+
+**Rule for changes.** A restart path must end the DAC stream first. A path that restarts by itself (a crash, a watchdog) cannot, and may leave the DAC silent until it is plugged in again.
