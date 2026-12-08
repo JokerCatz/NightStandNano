@@ -13,6 +13,7 @@ void      nsn_player_stop(void);
 bool      nsn_player_active(void);
 void nsn_player_set_rg(int mode);                 /* ReplayGain: 0 off, 1 track, 2 album (from the file's tags; untagged files are left alone) */
 int  nsn_player_rg(void);
+esp_err_t nsn_player_start_any(void);              /* what a bare Play does when idle: resume the bookmark; with none, shuffle the whole card (sets the play mode to shuffle). ESP_ERR_NOT_FOUND: nothing to play */
 esp_err_t nsn_player_resume(void);                /* continue the bookmarked file (its folder as the playlist) from where it stopped */
 void nsn_player_set_bookmark(const char *path, uint32_t pos);   /* boot: what NVS remembered */
 bool nsn_player_bookmark_dirty(char *path, size_t n, uint32_t *pos);   /* main task: the bookmark changed, store it */

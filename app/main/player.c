@@ -1128,6 +1128,16 @@ esp_err_t nsn_player_resume(void)
     return e;
 }
 
+esp_err_t nsn_player_start_any(void)
+{
+    if (nsn_player_resume() == ESP_OK) return ESP_OK;
+    int old = nsn_player_mode();
+    nsn_player_set_mode(1);
+    esp_err_t e = nsn_player_play("/sdcard");
+    if (e != ESP_OK) { nsn_player_set_mode(old); return ESP_ERR_NOT_FOUND; }
+    return ESP_OK;
+}
+
 void nsn_player_stop(void)
 {
     api_lock();

@@ -60,7 +60,7 @@ static void act(int k, int g)
     switch (a) {
     case A_PLAY:
         nsn_player_info(&p);
-        if (!p.active) nsn_player_resume(); else nsn_player_pause(!p.paused);
+        if (!p.active) nsn_player_start_any(); else nsn_player_pause(!p.paused);
         break;
     case A_NEXT: nsn_player_skip(1); break;
     case A_PREV: nsn_player_skip(-1); break;

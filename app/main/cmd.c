@@ -574,6 +574,7 @@ static void h_resume(o_t *o, char *args)
     nsn_player_info_t p; nsn_player_info(&p);
     if (p.active) { nsn_player_pause(false); say(o, "resumed"); return; }
     if (nsn_player_resume() == ESP_OK) say(o, "resumed %s", nsn_player_bookmark());     /* idle: go on from the bookmark */
+    else if (nsn_player_start_any() == ESP_OK) say(o, "resumed: shuffling the whole card");   /* no bookmark: shuffle everything */
     else say(o, "nothing to resume");
 }
 
