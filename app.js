@@ -835,6 +835,18 @@
         "lib.results": { en: "{n} found, {k} shown", "zh-TW": "\u627E\u5230 {n} \u7B46\uFF0C\u986F\u793A {k} \u7B46", "zh-CN": "\u627E\u5230 {n} \u6761\uFF0C\u663E\u793A {k} \u6761" },
         "lib.none": { en: "Nothing found", "zh-TW": "\u627E\u4E0D\u5230", "zh-CN": "\u627E\u4E0D\u5230" },
         "lib.refused": { en: "The box did not start the scan (no card, or it is already scanning).", "zh-TW": "\u76D2\u5B50\u6C92\u6709\u958B\u59CB\u6383\u63CF\uFF08\u6C92\u6709\u5361\uFF0C\u6216\u6B63\u5728\u6383\u63CF\u4E2D\uFF09\u3002", "zh-CN": "\u76D2\u5B50\u6CA1\u6709\u5F00\u59CB\u626B\u63CF\uFF08\u6CA1\u6709\u5361\uFF0C\u6216\u6B63\u5728\u626B\u63CF\u4E2D\uFF09\u3002" },
+        "rb.title": { en: "Restart", "zh-TW": "\u91CD\u65B0\u555F\u52D5", "zh-CN": "\u91CD\u65B0\u542F\u52A8" },
+        "rb.about": { en: "The box restarts, which frees all memory, and the page reconnects by itself after about ten seconds. What is playing stops.", "zh-TW": "\u76D2\u5B50\u6703\u91CD\u65B0\u958B\u6A5F\uFF0C\u91CB\u653E\u6240\u6709\u8A18\u61B6\u9AD4\uFF0C\u7D04\u5341\u79D2\u5F8C\u81EA\u52D5\u9023\u56DE\u4F86\u3002\u6B63\u5728\u64AD\u653E\u7684\u8072\u97F3\u6703\u505C\u6B62\u3002", "zh-CN": "\u76D2\u5B50\u4F1A\u91CD\u65B0\u5F00\u673A\uFF0C\u91CA\u653E\u6240\u6709\u5185\u5B58\uFF0C\u7EA6\u5341\u79D2\u540E\u81EA\u52A8\u8FDE\u56DE\u6765\u3002\u6B63\u5728\u64AD\u653E\u7684\u58F0\u97F3\u4F1A\u505C\u6B62\u3002" },
+        "rb.open": { en: "Restart the box", "zh-TW": "\u91CD\u65B0\u555F\u52D5\u76D2\u5B50", "zh-CN": "\u91CD\u65B0\u542F\u52A8\u76D2\u5B50" },
+        "rb.ask": { en: "Restart the box? What is playing stops, and the page reconnects after about ten seconds.", "zh-TW": "\u8981\u91CD\u65B0\u555F\u52D5\u76D2\u5B50\u55CE\uFF1F\u6B63\u5728\u64AD\u653E\u7684\u8072\u97F3\u6703\u505C\u6B62\uFF0C\u7D04\u5341\u79D2\u5F8C\u6703\u81EA\u52D5\u9023\u56DE\u4F86\u3002", "zh-CN": "\u8981\u91CD\u65B0\u542F\u52A8\u76D2\u5B50\u5417\uFF1F\u6B63\u5728\u64AD\u653E\u7684\u58F0\u97F3\u4F1A\u505C\u6B62\uFF0C\u7EA6\u5341\u79D2\u540E\u4F1A\u81EA\u52A8\u8FDE\u56DE\u6765\u3002" },
+        "rb.go": { en: "Restart", "zh-TW": "\u91CD\u65B0\u555F\u52D5", "zh-CN": "\u91CD\u65B0\u542F\u52A8" },
+        "ota.err.no_wifi_credentials": { en: "no Wi-Fi network is set (Settings > Wi-Fi)", "zh-TW": "\u9084\u6C92\u8A2D\u5B9A Wi-Fi \u7DB2\u8DEF\uFF08\u8A2D\u5B9A > Wi-Fi\uFF09", "zh-CN": "\u8FD8\u6CA1\u8BBE\u7F6E Wi-Fi \u7F51\u7EDC\uFF08\u8BBE\u7F6E > Wi-Fi\uFF09" },
+        "ota.err.clock_not_set": { en: "the clock is not set yet (it is set from the network after Wi-Fi connects); try again in a minute", "zh-TW": "\u6642\u9418\u9084\u6C92\u6821\u6E96\uFF08\u9023\u4E0A Wi-Fi \u5F8C\u6703\u5F9E\u7DB2\u8DEF\u6821\u6642\uFF09\uFF0C\u8ACB\u4E00\u5206\u9418\u5F8C\u518D\u8A66", "zh-CN": "\u65F6\u949F\u8FD8\u6CA1\u6821\u51C6\uFF08\u8FDE\u4E0A Wi-Fi \u540E\u4F1A\u4ECE\u7F51\u7EDC\u6821\u65F6\uFF09\uFF0C\u8BF7\u4E00\u5206\u949F\u540E\u518D\u8BD5" },
+        "wifi.state.asleep": { en: "Wi-Fi is off to save power (it starts again when needed)", "zh-TW": "Wi-Fi \u70BA\u4E86\u7701\u96FB\u5DF2\u95DC\u9589\uFF08\u9700\u8981\u6642\u6703\u81EA\u52D5\u958B\u555F\uFF09", "zh-CN": "Wi-Fi \u4E3A\u4E86\u7701\u7535\u5DF2\u5173\u95ED\uFF08\u9700\u8981\u65F6\u4F1A\u81EA\u52A8\u5F00\u542F\uFF09" },
+        "wifi.auto.label": { en: "Switch off by itself after", "zh-TW": "\u9592\u7F6E\u591A\u4E45\u5F8C\u81EA\u52D5\u95DC\u9589", "zh-CN": "\u95F2\u7F6E\u591A\u4E45\u540E\u81EA\u52A8\u5173\u95ED" },
+        "wifi.auto.never": { en: "Never", "zh-TW": "\u4E0D\u8981\u81EA\u52D5\u95DC\u9589", "zh-CN": "\u4E0D\u8981\u81EA\u52A8\u5173\u95ED" },
+        "wifi.auto.min": { en: "{m} minutes", "zh-TW": "{m} \u5206\u9418", "zh-CN": "{m} \u5206\u949F" },
+        "wifi.auto.note": { en: "Wi-Fi connects when the box starts (to set the clock) and switches off when nothing uses it. It starts again by itself for an internet radio station, an update, or when the clock has not been set.", "zh-TW": "\u76D2\u5B50\u958B\u6A5F\u6642\u6703\u9023\u4E0A Wi-Fi \u6821\u6642\uFF0C\u6C92\u6709\u4EBA\u4F7F\u7528\u5C31\u81EA\u52D5\u95DC\u9589\u3002\u64AD\u653E\u7DB2\u8DEF\u5EE3\u64AD\u3001\u66F4\u65B0\u97CC\u9AD4\uFF0C\u6216\u6642\u9418\u9084\u6C92\u6821\u6E96\u6642\uFF0C\u6703\u81EA\u52D5\u518D\u958B\u555F\u3002", "zh-CN": "\u76D2\u5B50\u5F00\u673A\u65F6\u4F1A\u8FDE\u4E0A Wi-Fi \u6821\u65F6\uFF0C\u6CA1\u6709\u4EBA\u4F7F\u7528\u5C31\u81EA\u52A8\u5173\u95ED\u3002\u64AD\u653E\u7F51\u7EDC\u5E7F\u64AD\u3001\u66F4\u65B0\u56FA\u4EF6\uFF0C\u6216\u65F6\u949F\u8FD8\u6CA1\u6821\u51C6\u65F6\uFF0C\u4F1A\u81EA\u52A8\u518D\u5F00\u542F\u3002" },
         "idle.notice": { en: "Disconnected after {m} minutes without use, so that other devices can connect. Tap Connect to continue.", "zh-TW": "{m} \u5206\u9418\u6C92\u6709\u64CD\u4F5C\uFF0C\u5DF2\u81EA\u52D5\u4E2D\u65B7\u9023\u7DDA\uFF0C\u8B93\u5176\u4ED6\u88DD\u7F6E\u53EF\u4EE5\u9023\u7DDA\u3002\u6309\u300C\u9023\u7DDA\u300D\u7E7C\u7E8C\u4F7F\u7528\u3002", "zh-CN": "{m} \u5206\u949F\u6CA1\u6709\u64CD\u4F5C\uFF0C\u5DF2\u81EA\u52A8\u65AD\u5F00\u8FDE\u63A5\uFF0C\u8BA9\u5176\u4ED6\u8BBE\u5907\u53EF\u4EE5\u8FDE\u63A5\u3002\u6309\u201C\u8FDE\u63A5\u201D\u7EE7\u7EED\u4F7F\u7528\u3002" },
         "cb.aria": { en: "Playback controls", "zh-TW": "\u64AD\u653E\u63A7\u5236", "zh-CN": "\u64AD\u653E\u63A7\u5236" },
         "tr.playOnly": { en: "Play", "zh-TW": "\u64AD\u653E", "zh-CN": "\u64AD\u653E" },
@@ -1340,6 +1352,13 @@
     }
     return null;
   }
+  function parsePolicy(lines) {
+    for (const raw of lines || []) {
+      const m = /^wifi policy auto=(\d+) asleep=([01])/.exec(String(raw).trimEnd());
+      if (m) return { auto: +m[1], asleep: m[2] === "1" };
+    }
+    return null;
+  }
   function parseScan(lines) {
     const r = { aps: [], status: null, n: 0 };
     for (const raw of lines || []) {
@@ -1388,7 +1407,7 @@
       setT4(e, key, params);
       return e;
     };
-    const S2 = { info: null, scan: { busy: false, aps: null, msg: null }, msg: null, joining: false, tok: 0, lastWifi: void 0 };
+    const S2 = { info: null, policy: null, scan: { busy: false, aps: null, msg: null }, msg: null, joining: false, tok: 0, lastWifi: void 0 };
     let timer5 = 0, refreshing = null;
     const head = el5("div", "cstate"), facts = el5("div", "ckv");
     const scanRow = el5("div", "row"), scanBtn = elT2("button", "ctl", "wifi.scan.btn"), scanMsg = el5("span", "mut grow");
@@ -1417,6 +1436,13 @@
     };
     const pwRow = el5("div", "wpw");
     pwRow.append(pwIn, pwBtn);
+    const autoSel = el5("select", "ctl");
+    for (const m of [0, 5, 15, 30, 60]) {
+      const op = el5("option");
+      op.value = String(m);
+      autoSel.append(op);
+    }
+    const autoRow = lab("wifi.auto.label", autoSel), autoNote = elT2("div", "mut cnote help", "wifi.auto.note");
     const note = elT2("div", "mut cnote", "wifi.insecure");
     const limits = elT2("div", "mut cnote help", "wifi.limits");
     const joinBtn = elT2("button", "ctl primary", "wifi.join"), forgetBtn = elT2("button", "ctl", "wifi.forget");
@@ -1426,7 +1452,7 @@
     const msgEl = el5("div", "cmsg");
     msgEl.setAttribute("role", "status");
     box.textContent = "";
-    box.append(head, facts, scanRow, scanList, lab("wifi.name.label", nameIn), lab("wifi.pw.label", pwRow), note, limits, act2, msgEl);
+    box.append(head, facts, autoRow, autoNote, scanRow, scanList, lab("wifi.name.label", nameIn), lab("wifi.pw.label", pwRow), note, limits, act2, msgEl);
     scanRow.style.marginTop = ".8rem";
     function setMsg(key, params, kind) {
       S2.msg = key ? { key, params, kind } : null;
@@ -1446,7 +1472,7 @@
       head.className = "cstate";
       if (!p) setT4(head, on2 ? "wifi.reading" : "card.wait");
       else {
-        const k2 = stateKey(p.state);
+        const k2 = S2.policy && S2.policy.asleep && p.state === "off" ? "wifi.state.asleep" : stateKey(p.state);
         if (I2.has(k2)) setT4(head, k2);
         else setRaw4(head, p.state);
         if (/wrong|not found/i.test(p.state)) head.classList.add("bad");
@@ -1467,6 +1493,21 @@
         if (p.state === "connected" && p.ip && p.ip !== "0.0.0.0") row2("wifi.k.ip", (v) => setRaw4(v, p.ip));
         if (p.src !== "none") row2("wifi.k.src", (v) => setT4(v, "wifi.src." + p.src));
       }
+      autoRow.hidden = autoNote.hidden = !S2.policy;
+      if (S2.policy) {
+        for (const op of autoSel.options) {
+          const m = +op.value;
+          setRaw4(op, m === 0 ? t6("wifi.auto.never") : t6("wifi.auto.min", { m }));
+        }
+        if (![...autoSel.options].some((op) => +op.value === S2.policy.auto)) {
+          const op = el5("option");
+          op.value = String(S2.policy.auto);
+          autoSel.append(op);
+          setRaw4(op, t6("wifi.auto.min", { m: S2.policy.auto }));
+        }
+        autoSel.value = String(S2.policy.auto);
+      }
+      autoSel.disabled = !on2;
       scanBtn.disabled = !on2 || S2.scan.busy;
       setT4(scanBtn, S2.scan.busy ? "wifi.scan.busyBtn" : "wifi.scan.btn");
       joinBtn.disabled = !on2 || S2.joining;
@@ -1510,8 +1551,9 @@
       refreshing = (async () => {
         try {
           if (!isOn()) return;
-          const p = parseWifi(await send2("wifi"));
+          const r = await send2("wifi"), p = parseWifi(r), pol = parsePolicy(r);
           if (p) S2.info = p;
+          S2.policy = pol;
         } finally {
           refreshing = null;
           render6();
@@ -1625,6 +1667,11 @@
       pwBtn.setAttribute("aria-pressed", String(show));
       setT4(pwBtn, show ? "wifi.pw.hide" : "wifi.pw.show");
     };
+    autoSel.onchange = async () => {
+      const m = autoSel.value;
+      await send2("wifi auto " + (m === "0" ? "off" : m));
+      refresh();
+    };
     joinBtn.onclick = join;
     forgetBtn.onclick = forget;
     for (const e of [nameIn, pwIn]) e.onkeydown = (ev) => {
@@ -1644,6 +1691,7 @@
     }
     function reset() {
       S2.info = null;
+      S2.policy = null;
       S2.tok++;
       S2.joining = false;
       S2.lastWifi = void 0;
@@ -8220,6 +8268,18 @@
     $("evEmpty").hidden = EV.list.length > 0;
   }
   function initDiag() {
+    $("rbOpen").onclick = () => openSheet("rbSheet");
+    $("rbYes").onclick = () => {
+      closeSheet();
+      send("reboot yes").catch(() => {
+      });
+    };
+    const rbState = () => {
+      $("rbOpen").disabled = app.link !== "on";
+    };
+    on("status", rbState);
+    on("linkoff", rbState);
+    rbState();
     $("evRefresh").onclick = () => pollEvents(true);
     $("evClear").onclick = () => {
       EV.list.length = 0;
@@ -8265,7 +8325,8 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "f7f0600c" : "dev";
+      init_sheet();
+      BUILD = true ? "bb337e88" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
@@ -9376,7 +9437,7 @@
       loaded = false;
       fwVersion = () => ver;
       ledDisabled = () => hw && hw.led ? hw.led.on === 0 : null;
-      WEB = true ? "0.4.0" : "";
+      WEB = true ? "0.4.1" : "";
       word = (prefix, v, fallbackOnly) => new RegExp("^(" + fallbackOnly + ")$").test(v) ? { key: prefix + v } : { raw: v || "" };
       renderFlashHint = () => {
         $("flashHint").hidden = !(app.link === "off" && (app.route === "now" || app.route === "settings"));
@@ -10196,10 +10257,15 @@
       }
       return ["time: unknown"];
     };
+    const wfAuto = { min: 5 };
     const wifiReply = (cmd) => {
       wfTick();
       let m;
-      if (cmd === "wifi") return [`wifi ${wf.state} ip=${wf.ip} rssi=${wf.rssi} time=${tm.src === "none" ? "(unsynced) " : ""}${tmLocal().replace("T", " ")} src=${wf.src} ssid="${wfEsc(wf.ssid)}"`];
+      if (m = /^wifi auto (off|\d+)$/.exec(cmd)) {
+        wfAuto.min = m[1] === "off" ? 0 : +m[1];
+        return [`wifi policy auto=${wfAuto.min} asleep=0`];
+      }
+      if (cmd === "wifi") return [...[`wifi ${wf.state} ip=${wf.ip} rssi=${wf.rssi} time=${tm.src === "none" ? "(unsynced) " : ""}${tmLocal().replace("T", " ")} src=${wf.src} ssid="${wfEsc(wf.ssid)}"`], ...new URLSearchParams(location.search).get("wifi") === "old" ? [] : [`wifi policy auto=${wfAuto.min} asleep=0`]];
       if (cmd === "wifi scan") {
         const aps = SCAN.map(([r, k2, n]) => `wifi ap ${r} ${k2} "${wfEsc(n)}"`);
         return { chunks: [[2e3, aps], [2400, [`wifi scan: ${aps.length} found`]]] };
@@ -10326,7 +10392,7 @@
         globalThis.NSN_DEMO_HB = (globalThis.NSN_DEMO_HB || 0) + 1;
         return ["hb ok"];
       }
-      if (cmd === "ver") return [`ver ${new URLSearchParams(location.search).get("fw") === "old" ? "0.2.6" : "0.4.0"} idf=v6.1 chip=esp32s31 built=874f52d83`];
+      if (cmd === "ver") return [`ver ${new URLSearchParams(location.search).get("fw") === "old" ? "0.2.6" : "0.4.1"} idf=v6.1 chip=esp32s31 built=874f52d83`];
       if (cmd === "ota" || cmd.startsWith("ota ")) return otaReply(cmd);
       if (cmd === "lib" || cmd.startsWith("lib ")) return libReply(cmd);
       if (cmd === "sched" || cmd.startsWith("sched ")) return schedReply(cmd);
