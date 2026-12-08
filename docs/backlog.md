@@ -213,6 +213,7 @@ Compiled: 2026-11-25. Based on the owner's principle: "Nano just has no screen; 
 | Alarm clock (including multiple, weekdays, alarm safeguard, snooze) | NS `hostctl/cues.py`; CC; JC `wake_alarm.c`; R `pc/pc_clockapp.h` | Night of 2026-11-24: the box has no speaker, nobody may hear it; removed from firmware and web (D2, F7) |
 | Radio time-shift buffer (pause, rewind) | `ideas.md` #9 | Night of 2026-11-24: not doing it |
 | Headphones as buttons (headphone on/off triggers bedtime, snooze) | `ideas.md` #2 | Night of 2026-11-24: not doing it (headphone buttons and the USB DAC dongle (小尾巴) inline controls are kept) |
+| JukeDial's "flatten" folders (`export` / `music` / `音乐` / `音樂`, later a list in `_player/flatten.txt`) and its T9 pinyin / zhuyin song search (a ~290 KB reading table) | JD `pc_library.c`, `pc_search.c` | 2026-12-09: not taken over. Nano plays the whole card as one range and shows real folders in the file list, so the tree shape the flattening changes is not shown; a phone types Chinese directly. If a folder / artist browsing page is added later, take the configurable version (list on the card, the index remembers its hash and rescans) |
 | Night program schedule (cues: source plus time window plus fade in/out) | NS `hostctl/cues.py`, `panel` "Schedule" | Night of 2026-11-24: not doing it |
 | LED time light / sunrise brightening | `ideas.md` #6 | Night of 2026-11-24: not doing it |
 | OTA update | R `docs/web-hosting.md`; requirements F13 | Not doing it; reflash on failure (web Web Serial flashing is a separate matter, see B) |
