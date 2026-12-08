@@ -13,7 +13,7 @@ set(PC_SRCS
     "src/pc_fxapp_parts.c" "src/pc_fxapp_reverb.c" "src/pc_fxapp_stereo.c" "src/pc_fxapp_tone.c"
     "src/pc_fxapp_tube.c" "src/pc_fxchain.c" "src/pc_fxstate.c" "src/pc_i18n.c"
     "src/pc_hls.c" "src/pc_i18n_data.c" "src/pc_icy.c" "src/pc_id3.c" "src/pc_inflate.c"
-    "src/pc_io.c" "src/pc_kv.c" "src/pc_lh5.c" "src/pc_loop.c"
+    "src/pc_io.c" "src/pc_kv.c" "src/pc_library.c" "src/pc_shuffle.c" "src/pc_lh5.c" "src/pc_loop.c"
     "src/pc_lowrate.c" "src/pc_mp4.c" "src/pc_noisegen.c" "src/pc_preset.c"
     "src/pc_radio.c" "src/pc_rate.c" "src/pc_rg.c" "src/pc_ring.c"
     "src/pc_rsq.c" "src/pc_stream.c" "src/pc_toml.c" "src/pc_ts.c" "src/pc_utf.c"
