@@ -10,6 +10,7 @@ import { initLyrics } from "./pages/lyrics.js";
 import { initDiag } from "./pages/diag.js";
 import { initDevice } from "./pages/device.js";
 import { initMusic } from "./pages/music.js";
+import { initLibrary } from "./pages/library.js";
 import { initRadio } from "./pages/radio.js";
 import { initAmbient } from "./pages/ambient.js";
 import { initFx } from "./pages/fx.js";
@@ -38,6 +39,7 @@ initLyrics();      // status: the lyrics fetch comes before the card / Wi-Fi han
 initDiag();
 initDevice();      // status: card, then Wi-Fi
 initMusic();
+initLibrary();
 initRadio();
 initAmbient();
 initFx();

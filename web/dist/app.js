@@ -822,6 +822,19 @@
         "fwold.about": { en: "The box downloads the update from GitHub itself, so it must be connected to Wi-Fi. A failed update goes back to the current version by itself.", "zh-TW": "\u66F4\u65B0\u7531\u76D2\u5B50\u81EA\u5DF1\u5F9E GitHub \u4E0B\u8F09\uFF0C\u9700\u8981\u76D2\u5B50\u5DF2\u9023\u4E0A Wi-Fi\u3002\u66F4\u65B0\u5931\u6557\u6703\u81EA\u52D5\u9000\u56DE\u73FE\u5728\u7684\u7248\u672C\u3002", "zh-CN": "\u66F4\u65B0\u7531\u76D2\u5B50\u81EA\u5DF1\u4ECE GitHub \u4E0B\u8F7D\uFF0C\u9700\u8981\u76D2\u5B50\u5DF2\u8FDE\u4E0A Wi-Fi\u3002\u66F4\u65B0\u5931\u8D25\u4F1A\u81EA\u52A8\u9000\u56DE\u73B0\u5728\u7684\u7248\u672C\u3002" },
         "fwold.later": { en: "Later", "zh-TW": "\u7A0D\u5F8C", "zh-CN": "\u7A0D\u540E" },
         "fwold.go": { en: "Go to update", "zh-TW": "\u524D\u5F80\u66F4\u65B0", "zh-CN": "\u524D\u5F80\u66F4\u65B0" },
+        "lib.title": { en: "Music library", "zh-TW": "\u97F3\u6A02\u5EAB", "zh-CN": "\u97F3\u4E50\u5E93" },
+        "lib.search": { en: "Search title, artist, album", "zh-TW": "\u641C\u5C0B\u66F2\u540D\u3001\u6F14\u51FA\u8005\u3001\u5C08\u8F2F", "zh-CN": "\u641C\u7D22\u66F2\u540D\u3001\u6F14\u51FA\u8005\u3001\u4E13\u8F91" },
+        "lib.searchAria": { en: "Search the library", "zh-TW": "\u641C\u5C0B\u97F3\u6A02\u5EAB", "zh-CN": "\u641C\u7D22\u97F3\u4E50\u5E93" },
+        "lib.rescan": { en: "Rescan", "zh-TW": "\u91CD\u65B0\u6383\u63CF", "zh-CN": "\u91CD\u65B0\u626B\u63CF" },
+        "lib.shuffleAll": { en: "Shuffle everything", "zh-TW": "\u5168\u90E8\u96A8\u6A5F\u64AD\u653E", "zh-CN": "\u5168\u90E8\u968F\u673A\u64AD\u653E" },
+        "lib.sum.ready": { en: "{n} songs in {f} folders", "zh-TW": "{n} \u9996\u6B4C\uFF0C{f} \u500B\u8CC7\u6599\u593E", "zh-CN": "{n} \u9996\u6B4C\uFF0C{f} \u4E2A\u6587\u4EF6\u5939" },
+        "lib.sum.scanning": { en: "Scanning\u2026 {d} files", "zh-TW": "\u6383\u63CF\u4E2D\u2026 {d} \u500B\u6A94\u6848", "zh-CN": "\u626B\u63CF\u4E2D\u2026 {d} \u4E2A\u6587\u4EF6" },
+        "lib.sum.none": { en: "Not scanned yet", "zh-TW": "\u5C1A\u672A\u6383\u63CF", "zh-CN": "\u5C1A\u672A\u626B\u63CF" },
+        "lib.skipped": { en: "{k} files were left out (too large or the path is too long).", "zh-TW": "\u6709 {k} \u500B\u6A94\u6848\u6C92\u6709\u5217\u5165\uFF08\u592A\u5927\u6216\u8DEF\u5F91\u592A\u9577\uFF09\u3002", "zh-CN": "\u6709 {k} \u4E2A\u6587\u4EF6\u6CA1\u6709\u5217\u5165\uFF08\u592A\u5927\u6216\u8DEF\u5F84\u592A\u957F\uFF09\u3002" },
+        "lib.hint": { en: "Type to search. Tap a result to play it. The scan runs in the background and the index is kept on the card.", "zh-TW": "\u8F38\u5165\u6587\u5B57\u5C31\u6703\u641C\u5C0B\uFF0C\u9EDE\u4E00\u4E0B\u7D50\u679C\u5C31\u6703\u64AD\u653E\u3002\u6383\u63CF\u5728\u80CC\u666F\u9032\u884C\uFF0C\u7D22\u5F15\u5B58\u5728\u5361\u4E0A\u3002", "zh-CN": "\u8F93\u5165\u6587\u5B57\u5C31\u4F1A\u641C\u7D22\uFF0C\u70B9\u4E00\u4E0B\u7ED3\u679C\u5C31\u4F1A\u64AD\u653E\u3002\u626B\u63CF\u5728\u540E\u53F0\u8FDB\u884C\uFF0C\u7D22\u5F15\u5B58\u5728\u5361\u4E0A\u3002" },
+        "lib.results": { en: "{n} found, {k} shown", "zh-TW": "\u627E\u5230 {n} \u7B46\uFF0C\u986F\u793A {k} \u7B46", "zh-CN": "\u627E\u5230 {n} \u6761\uFF0C\u663E\u793A {k} \u6761" },
+        "lib.none": { en: "Nothing found", "zh-TW": "\u627E\u4E0D\u5230", "zh-CN": "\u627E\u4E0D\u5230" },
+        "lib.refused": { en: "The box did not start the scan (no card, or it is already scanning).", "zh-TW": "\u76D2\u5B50\u6C92\u6709\u958B\u59CB\u6383\u63CF\uFF08\u6C92\u6709\u5361\uFF0C\u6216\u6B63\u5728\u6383\u63CF\u4E2D\uFF09\u3002", "zh-CN": "\u76D2\u5B50\u6CA1\u6709\u5F00\u59CB\u626B\u63CF\uFF08\u6CA1\u6709\u5361\uFF0C\u6216\u6B63\u5728\u626B\u63CF\u4E2D\uFF09\u3002" },
         "idle.notice": { en: "Disconnected after {m} minutes without use, so that other devices can connect. Tap Connect to continue.", "zh-TW": "{m} \u5206\u9418\u6C92\u6709\u64CD\u4F5C\uFF0C\u5DF2\u81EA\u52D5\u4E2D\u65B7\u9023\u7DDA\uFF0C\u8B93\u5176\u4ED6\u88DD\u7F6E\u53EF\u4EE5\u9023\u7DDA\u3002\u6309\u300C\u9023\u7DDA\u300D\u7E7C\u7E8C\u4F7F\u7528\u3002", "zh-CN": "{m} \u5206\u949F\u6CA1\u6709\u64CD\u4F5C\uFF0C\u5DF2\u81EA\u52A8\u65AD\u5F00\u8FDE\u63A5\uFF0C\u8BA9\u5176\u4ED6\u8BBE\u5907\u53EF\u4EE5\u8FDE\u63A5\u3002\u6309\u201C\u8FDE\u63A5\u201D\u7EE7\u7EED\u4F7F\u7528\u3002" },
         "cb.aria": { en: "Playback controls", "zh-TW": "\u64AD\u653E\u63A7\u5236", "zh-CN": "\u64AD\u653E\u63A7\u5236" },
         "tr.playOnly": { en: "Play", "zh-TW": "\u64AD\u653E", "zh-CN": "\u64AD\u653E" },
@@ -1376,7 +1389,7 @@
       return e;
     };
     const S2 = { info: null, scan: { busy: false, aps: null, msg: null }, msg: null, joining: false, tok: 0, lastWifi: void 0 };
-    let timer4 = 0, refreshing = null;
+    let timer5 = 0, refreshing = null;
     const head = el5("div", "cstate"), facts = el5("div", "ckv");
     const scanRow = el5("div", "row"), scanBtn = elT2("button", "ctl", "wifi.scan.btn"), scanMsg = el5("span", "mut grow");
     scanMsg.setAttribute("role", "status");
@@ -1427,7 +1440,7 @@
       for (let i = 1; i <= 4; i++) s.append(el5("i", i <= level ? "on" : ""));
       return s;
     };
-    function render5() {
+    function render6() {
       const on2 = isOn(), p = S2.info;
       facts.textContent = "";
       head.className = "cstate";
@@ -1490,7 +1503,7 @@
         };
         scanList.append(li);
       }
-      render5();
+      render6();
     }
     function refresh() {
       if (refreshing) return refreshing;
@@ -1501,12 +1514,12 @@
           if (p) S2.info = p;
         } finally {
           refreshing = null;
-          render5();
+          render6();
         }
       })();
       return refreshing;
     }
-    const load = () => refresh();
+    const load2 = () => refresh();
     async function scan() {
       if (S2.scan.busy || !isOn()) return;
       S2.scan.busy = true;
@@ -1538,7 +1551,7 @@
         return;
       }
       S2.joining = true;
-      render5();
+      render6();
       const tok = ++S2.tok;
       const reply = send2("wifi set " + ssid + "|" + pw);
       pwIn.value = "";
@@ -1553,7 +1566,7 @@
       const line2 = r.find((l) => /^wifi set:/.test(l)) || "";
       let m;
       if (/^wifi set: ok/.test(line2)) {
-        render5();
+        render6();
         await watch(ssid, tok);
         return;
       }
@@ -1627,7 +1640,7 @@
         S2.lastWifi = w;
         if (!first2 && isOn() && !S2.scan.busy) refresh();
       }
-      render5();
+      render6();
     }
     function reset() {
       S2.info = null;
@@ -1639,13 +1652,13 @@
       setMsg(null);
       renderScan();
     }
-    timer4 = setInterval(() => {
+    timer5 = setInterval(() => {
       if (isOn() && tabOpen() && !document.hidden && !S2.scan.busy && !S2.joining) refresh();
     }, 1e4);
-    render5();
+    render6();
     renderScan();
-    return { load, onState, reset, rerender: () => {
-      render5();
+    return { load: load2, onState, reset, rerender: () => {
+      render6();
     }, info: () => S2.info };
   }
   var sleep2, unesc, RE_WIFI, stateKey;
@@ -6320,13 +6333,13 @@
   function drawResponse(cv, bands, preamp) {
     const s = setup(cv);
     if (!s) return;
-    const { x, w, h } = s, L = 30, R = 6, T2 = 8, B = 14, pw = w - L - R, ph = h - T2 - B;
+    const { x, w, h } = s, L2 = 30, R = 6, T2 = 8, B = 14, pw = w - L2 - R, ph = h - T2 - B;
     const N = Math.max(40, Math.round(pw / 2)), fa = Math.log(20), fb = Math.log(2e4);
     const freqs = [];
     for (let i = 0; i < N; i++) freqs.push(Math.exp(fa + (fb - fa) * i / (N - 1)));
     const db = response(bands, preamp, freqs);
     const peak = Math.max(0, ...db.map(Math.abs)), rng = [6, 12, 18, 24, 36].find((r) => r >= peak) || 48, rngv = Math.max(12, rng);
-    const X = (f) => L + pw * (Math.log(f) - fa) / (fb - fa), Y = (d4) => T2 + ph * (0.5 - clamp(d4, -rngv, rngv) / (2 * rngv));
+    const X = (f) => L2 + pw * (Math.log(f) - fa) / (fb - fa), Y = (d4) => T2 + ph * (0.5 - clamp(d4, -rngv, rngv) / (2 * rngv));
     x.font = "10px system-ui, sans-serif";
     x.lineWidth = 1;
     x.strokeStyle = s.line;
@@ -6337,11 +6350,11 @@
       const y = Math.round(Y(d4)) + 0.5;
       x.globalAlpha = d4 === 0 ? 1 : 0.5;
       x.beginPath();
-      x.moveTo(L, y);
-      x.lineTo(L + pw, y);
+      x.moveTo(L2, y);
+      x.lineTo(L2 + pw, y);
       x.stroke();
       x.globalAlpha = 1;
-      if (d4 === 0 || Math.abs(d4) === rngv) x.fillText((d4 > 0 ? "+" : "") + d4, L - 4, y);
+      if (d4 === 0 || Math.abs(d4) === rngv) x.fillText((d4 > 0 ? "+" : "") + d4, L2 - 4, y);
     }
     x.textAlign = "center";
     x.textBaseline = "alphabetic";
@@ -6699,8 +6712,8 @@
     rs.onclick = eqReset;
     bar.append(eq.title, eq.addBtn, rs);
     eq.list = eqEl("div");
-    const det = eqEl("details", "eqimp"), sum = eqEl("summary"), ta = eqEl("textarea"), ib = eqEl("button", "ctl"), note = eqEl("div", "mut eqnote");
-    setT2(sum, "eq.imp.title");
+    const det = eqEl("details", "eqimp"), sum2 = eqEl("summary"), ta = eqEl("textarea"), ib = eqEl("button", "ctl"), note = eqEl("div", "mut eqnote");
+    setT2(sum2, "eq.imp.title");
     ta.rows = 6;
     ta.spellcheck = false;
     ta.placeholder = "Preamp: -6.1 dB\nFilter 1: ON PK Fc 105 Hz Gain -3.2 dB Q 0.70";
@@ -6712,7 +6725,7 @@
       setT2(note, eqNote.key, eqNote.p);
       det.open = true;
     }
-    det.append(sum, ta, ib, note);
+    det.append(sum2, ta, ib, note);
     rows.append(eq.cv, bar, eq.list, det);
     eqRenderBands();
   }
@@ -7494,7 +7507,7 @@
       else if (searched) say(status, "rn.results", { n: vis.length });
       else say(status, null);
     }
-    async function load(append) {
+    async function load2(append) {
       const my = ++token;
       if (!append) {
         rows = [];
@@ -7530,17 +7543,17 @@
       }
       renderResults();
     }
-    go.onclick = () => load(false);
+    go.onclick = () => load2(false);
     q.onkeydown = (e) => {
       if (isSubmitKey(e)) {
         e.preventDefault();
-        load(false);
+        load2(false);
       }
     };
     more.onclick = () => {
-      if (!loading) load(true);
+      if (!loading) load2(true);
     };
-    for (const s of [country, tag]) s.onchange = () => load(false);
+    for (const s of [country, tag]) s.onchange = () => load2(false);
     for (const s of [codec, kbps]) s.onchange = renderResults;
     renderSaved("fav.hint");
     if (connected()) reload();
@@ -8252,7 +8265,7 @@
       init_keys();
       init_events();
       init_evfeed();
-      BUILD = true ? "98aa6a0c" : "dev";
+      BUILD = true ? "f7f0600c" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
@@ -8954,13 +8967,13 @@
         if (m && F10.phase === "running") {
           if (m[1] === "done") {
             setPhase("result", { result: { ok: true } });
-            load();
+            load2();
           } else if (m[1] === "failed") {
             setPhase("result", { result: { ok: false, why: (m[2] || "").trim() } });
-            load();
+            load2();
           } else if (m[1] === "idle") {
             setPhase("idle");
-            load();
+            load2();
           }
         }
       } finally {
@@ -8975,7 +8988,7 @@
       renderFmt();
       schedule2();
     }
-    function load() {
+    function load2() {
       if (loading) return loading;
       loading = (async () => {
         try {
@@ -9006,7 +9019,7 @@
       if (st2 && (k2 !== lastCard || st2.cc !== lastCc)) {
         lastCard = k2;
         lastCc = st2.cc;
-        if (isOn()) load();
+        if (isOn()) load2();
       }
       if ((F10.phase === "plan1" || F10.phase === "plan2") && k2 !== "bad") {
         clearInterval(cdTimer);
@@ -9028,11 +9041,11 @@
       renderAll();
     }
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && isOn() && tabOpen()) load();
+      if (!document.hidden && isOn() && tabOpen()) load2();
       else schedule2();
     });
     renderAll();
-    return { onState, load, reset, rerender: renderAll, info: () => S2.card };
+    return { onState, load: load2, reset, rerender: renderAll, info: () => S2.card };
   }
   var I, t5, setT3, setRaw3, TTL, el3, elT, num2, mbs, when, reasonKey, reasonP;
   var init_card = __esm({
@@ -9371,6 +9384,140 @@
     }
   });
 
+  // src/js/lib/library.js
+  function parseLib(lines) {
+    for (const l of lines || []) {
+      if (!/^lib state=/.test(l)) continue;
+      const o = {};
+      for (const m of l.matchAll(/(\w+)=(\S*)/g)) o[m[1]] = m[2];
+      return { state: o.state, tracks: +o.tracks || 0, folders: +o.folders || 0, done: +o.done || 0, gen: +o.gen || 0, skipped: +o.skipped || 0 };
+    }
+    return null;
+  }
+  function parseTracks(lines) {
+    const out = [];
+    for (const l of lines || []) {
+      if (!l.startsWith("lib t	")) continue;
+      const f = l.split("	");
+      if (f.length < 7) continue;
+      out.push({ idx: +f[1], file: f[2], title: f[3], artist: f[4], album: f[5], path: f[6] });
+    }
+    return out;
+  }
+  function parseFind(lines) {
+    for (const l of lines || []) {
+      const m = /^lib find n=(\d+) shown=(\d+)/.exec(l);
+      if (m) return { n: +m[1], shown: +m[2] };
+    }
+    return null;
+  }
+  var subLine;
+  var init_library = __esm({
+    "src/js/lib/library.js"() {
+      subLine = (t6) => [t6.artist, t6.album].filter(Boolean).join(" \xB7 ");
+    }
+  });
+
+  // src/js/pages/library.js
+  function sum() {
+    if (!L) return "";
+    if (L.state === "scanning") return t2("lib.sum.scanning", { d: L.done });
+    return L.tracks ? t2("lib.sum.ready", { n: L.tracks, f: L.folders }) : t2("lib.sum.none");
+  }
+  function render3() {
+    $("libOpen").hidden = !(app.link === "on" && L);
+    setRaw2($("libSum"), sum());
+    const st2 = $("libStatus");
+    st2.textContent = sum() + (L && L.skipped ? " \xB7 " + t2("lib.skipped", { k: L.skipped }) : "");
+    $("libScan").disabled = !L || L.state === "scanning";
+    $("libShuffle").disabled = !L || !L.tracks;
+    if (!$("libQ").value.trim()) {
+      const n = $("libNote");
+      n.textContent = t2("lib.hint");
+      $("libRes").textContent = "";
+    }
+  }
+  async function load(quiet) {
+    const r = await (quiet ? sendQuiet : send)("lib");
+    L = parseLib(r);
+    render3();
+    clearTimeout(timer3);
+    if (L && (L.state === "scanning" || sheetOpen() === "libSheet") && app.link === "on") timer3 = setTimeout(() => load(true), L.state === "scanning" ? 2e3 : 5e3);
+  }
+  async function search() {
+    const q = $("libQ").value.trim(), tok = ++qTok;
+    if (!q) {
+      render3();
+      return;
+    }
+    const r = await send("lib find " + q);
+    if (tok !== qTok) return;
+    const rows = parseTracks(r), f = parseFind(r), ul = $("libRes");
+    ul.textContent = "";
+    $("libNote").textContent = f ? t2("lib.results", { n: f.n, k: f.shown }) : "";
+    if (!rows.length) {
+      ul.appendChild(emptyLi("lib.none"));
+      return;
+    }
+    for (const x of rows) {
+      const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("small");
+      li.tabIndex = 0;
+      li.dataset.name = x.path;
+      a.className = "lt";
+      a.textContent = x.title || x.file;
+      b.textContent = subLine(x);
+      li.append(a);
+      if (b.textContent) li.append(b);
+      li.onclick = async () => {
+        await send("play " + x.path);
+        refreshStatus();
+      };
+      ul.appendChild(li);
+    }
+  }
+  function initLibrary() {
+    $("libOpen").onclick = () => {
+      openSheet("libSheet", { onClose: () => clearTimeout(timer3) });
+      load(false);
+    };
+    $("libQ").oninput = () => {
+      clearTimeout(qTimer);
+      qTimer = setTimeout(search, 300);
+    };
+    $("libScan").onclick = async () => {
+      const r = await send("lib scan");
+      if (r.some((l) => /refused/.test(l))) $("libNote").textContent = t2("lib.refused");
+      await load(false);
+    };
+    $("libShuffle").onclick = async () => {
+      await send("mode shuffle");
+      await send("play /sdcard");
+      refreshStatus();
+    };
+    on("linkoff", () => {
+      L = null;
+      clearTimeout(timer3);
+      render3();
+    });
+    on("lang", render3);
+    render3();
+  }
+  var L, timer3, qTok, qTimer, loadLib;
+  var init_library2 = __esm({
+    "src/js/pages/library.js"() {
+      init_app();
+      init_link();
+      init_status();
+      init_sheet();
+      init_library();
+      L = null;
+      timer3 = 0;
+      qTok = 0;
+      qTimer = 0;
+      loadLib = () => load(true);
+    }
+  });
+
   // src/js/core/session.js
   function loadOnce() {
     app.ui.time.sync();
@@ -9383,6 +9530,7 @@
     loadKeys();
     app.ui.card.load();
     loadFw();
+    loadLib();
   }
   async function afterConnectLoads() {
     await ls(app.cwd);
@@ -9415,6 +9563,7 @@
       init_diag();
       init_set_output();
       init_fw2();
+      init_library2();
       ENTER = {
         "now/lyrics": () => {
           lyrScroll();
@@ -10179,6 +10328,7 @@
       }
       if (cmd === "ver") return [`ver ${new URLSearchParams(location.search).get("fw") === "old" ? "0.2.6" : "0.3.3"} idf=v6.1 chip=esp32s31 built=874f52d83`];
       if (cmd === "ota" || cmd.startsWith("ota ")) return otaReply(cmd);
+      if (cmd === "lib" || cmd.startsWith("lib ")) return libReply(cmd);
       if (cmd === "sched" || cmd.startsWith("sched ")) return schedReply(cmd);
       if (cmd === "hw") return hwReply();
       if (cmd === "ratetest" || cmd.startsWith("ratetest ")) return rtReply(cmd);
@@ -10445,6 +10595,24 @@
     for (const r of schedF.ex) out.push(`sched ex ${r.from} ${r.to}`);
     return out;
   }
+  function libReply(cmd) {
+    const q = new URLSearchParams(location.search).get("lib"), t6 = cmd.split(/\s+/).slice(1);
+    if (q === "none") return ["?"];
+    const scanning = q === "scan" && !libF.scanned && Date.now() - libF.t0 < 6e3;
+    if (q === "scan" && !scanning) libF.scanned = true;
+    if (t6[0] === "scan") {
+      if (scanning) return ["lib: refused already scanning"];
+      libF.t0 = Date.now();
+      libF.scanned = false;
+      return ["lib: scanning"];
+    }
+    if (t6[0] === "find") {
+      const w = t6.slice(1).map((x) => x.toLowerCase()), hits = LIBSONGS.map((x, i) => [i, x]).filter(([, x]) => w.every((k2) => x.join("	").toLowerCase().includes(k2)));
+      return [`lib find n=${hits.length} shown=${hits.length}`, ...hits.map(([i, x]) => `lib t	${i}	${x[3].split("/").pop()}	${x[0]}	${x[1]}	${x[2]}	${x[3]}`)];
+    }
+    if (t6.length) return ["lib: refused"];
+    return [scanning ? `lib state=scanning tracks=0 folders=0 done=${Math.round((Date.now() - libF.t0) / 20)} gen=0 skipped=0` : `lib state=ready tracks=${LIBSONGS.length} folders=3 done=${LIBSONGS.length} gen=1 skipped=0`];
+  }
   function otaJob() {
     const q = new URLSearchParams(location.search);
     const el5 = (Date.now() - otaF.t0) / 1e3, total = 5119360;
@@ -10479,13 +10647,22 @@
     const pct = j.total ? Math.floor(j.done * 100 / j.total) : 0;
     return [`ota slot=ota_0 state=valid other=ota_1 other_ver=_ latest=${known2 ? otaF.latest : "_"} avail=${known2 && otaF.latest !== "0.2.6" ? 1 : 0} job=${j.phase} done=${j.done} total=${j.total} pct=${pct} kbps=${j.phase === "download" ? 640 : 0} err=${j.err}`];
   }
-  var schedF, otaF;
+  var schedF, libF, LIBSONGS, otaF;
   var init_box = __esm({
     "src/js/demo/box.js"() {
       init_app();
       init_link();
       init_frame();
       schedF = { on: false, segs: Array.from({ length: 5 }, () => ({ on: 0, days: "0000000", start: "00:00", end: "00:00", src: "last", vol: "keep" })), ex: [] };
+      libF = { t0: Date.now(), scanned: false };
+      LIBSONGS = [
+        ["Moon River", "Audrey", "Breakfast", "/sdcard/Jazz/moon.mp3"],
+        ["Blue in Green", "Miles Davis", "Kind of Blue", "/sdcard/Jazz/blue.flac"],
+        ["\u591C\u66F2", "\u5468\u6770\u502B", "\u5341\u4E00\u6708\u7684\u856D\u90A6", "/sdcard/C-Pop/\u591C\u66F2.mp3"],
+        ["Everything In Its Right Place", "Radiohead", "Kid A", "/sdcard/Rock/kida1.flac"],
+        ["Paranoid Android", "Radiohead", "OK Computer", "/sdcard/Rock/okc2.flac"],
+        ["Brown noise", "", "", "/sdcard/brown.mp3"]
+      ];
       otaF = { t0: 0, kind: "", latest: "", cancel: false };
     }
   });
@@ -10587,7 +10764,7 @@
       if (key) setT4(msgEl, key, params);
       else setRaw4(msgEl, "");
     }
-    function render5() {
+    function render6() {
       const on2 = isOn();
       syncBtn.disabled = !on2 || busy5;
       if (!T2) {
@@ -10617,7 +10794,7 @@
         T2 = p;
         at = performance.now();
       }
-      render5();
+      render6();
       return p;
     }
     const nowSec = () => Math.floor(Date.now() / 1e3);
@@ -10645,7 +10822,7 @@
     async function syncNow() {
       if (busy5 || !isOn()) return;
       busy5 = true;
-      render5();
+      render6();
       setMsg(null);
       try {
         const r = await send2("time set " + nowSec() + (chk.checked ? " " + tzString() : ""));
@@ -10657,7 +10834,7 @@
         await read2();
       } finally {
         busy5 = false;
-        render5();
+        render6();
       }
     }
     syncBtn.onclick = syncNow;
@@ -10672,17 +10849,17 @@
       T2 = null;
       busy5 = false;
       setMsg(null);
-      render5();
+      render6();
     }
     setInterval(() => {
       if (isOn() && tabOpen() && !document.hidden && !syncing && !busy5) read2();
     }, 3e4);
-    render5();
+    render6();
     return {
       sync,
       load: read2,
       reset,
-      rerender: render5,
+      rerender: render6,
       info: () => T2,
       clock: () => !T2 || T2.src === "none" ? null : fmtLocal(T2.unix + Math.floor((performance.now() - at) / 1e3), T2.offsetMin)
     };
@@ -10716,6 +10893,7 @@
 
   // src/js/main.js
   init_music();
+  init_library2();
   init_radio2();
   init_ambient();
   init_fx();
@@ -10746,7 +10924,7 @@
   init_sched();
   var S = null;
   var busy4 = false;
-  var timer3 = 0;
+  var timer4 = 0;
   var scenes = [];
   var ed = null;
   var NOISE = ["white", "pink", "brown", "blue", "violet", "grey", "green", "velvet"];
@@ -10864,7 +11042,7 @@
     b.dataset.seg = i + 1;
     return el4("li", {}, el4("label", { className: "sw" }, sw), b);
   }
-  function render3() {
+  function render4() {
     const on_ = app.link === "on", dis = !on_ || !S;
     const free = S ? S.segs.findIndex(segEmpty) : -1;
     $("schOn").disabled = dis;
@@ -10928,12 +11106,12 @@
       if (s) S = s;
     } finally {
       busy4 = false;
-      render3();
+      render4();
     }
   }
   var loop2 = () => {
-    clearInterval(timer3);
-    timer3 = setInterval(poll2, 5e3);
+    clearInterval(timer4);
+    timer4 = setInterval(poll2, 5e3);
     poll2();
   };
   function initSchedule() {
@@ -11002,18 +11180,18 @@
       if (key === "settings/schedule") {
         await loadScenes2();
         loop2();
-      } else clearInterval(timer3);
+      } else clearInterval(timer4);
     });
     on("linkoff", () => {
       S = null;
       if (sheetOpen() === "schSheet" || sheetOpen() === "schExSheet") closeSheet();
-      render3();
+      render4();
     });
-    on("lang", render3);
+    on("lang", render4);
     on("status", () => {
-      if (app.route === "settings") render3();
+      if (app.route === "settings") render4();
     });
-    render3();
+    render4();
   }
 
   // src/js/pages/settings.js
@@ -11100,7 +11278,7 @@
     a.classList.toggle("bad", level === "bad");
     badge.hidden = !level;
   }
-  function render4() {
+  function render5() {
     const st2 = app.state, on_ = app.link === "on" && !!st2, off = ["conn.off"];
     ent("output", on_ && typeof st2.vmax === "number" ? st2.dacmax > 0 ? ["ent.output.rate", { n: st2.vmax, r: khz(st2.dacmax) }] : ["ent.output", { n: st2.vmax }] : on_ ? null : off);
     const n = fxOnCount();
@@ -11144,14 +11322,14 @@
     ent("diag", on_ ? ["ent.diag", { kb: Math.round(st2.mem / 1024), n: st2.und }] : t2("diag.build") + " " + BUILD);
   }
   function initSettings() {
-    on("status", render4);
-    on("linkoff", render4);
-    on("lang", render4);
-    on("fw", render4);
+    on("status", render5);
+    on("linkoff", render5);
+    on("lang", render5);
+    on("fw", render5);
     on("route", (key) => {
-      if (key === "settings") render4();
+      if (key === "settings") render5();
     });
-    render4();
+    render5();
   }
 
   // src/js/pages/lang.js
@@ -11311,6 +11489,7 @@
   initDiag();
   initDevice();
   initMusic();
+  initLibrary();
   initRadio();
   initAmbient();
   initFx();

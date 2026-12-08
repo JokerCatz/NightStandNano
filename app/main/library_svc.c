@@ -162,9 +162,9 @@ static void emit_track(nsn_lib_emit_t emit, void *ctx, int i)
 {
     const pc_track_t *t = &s_lib.tracks[i];
     const char *p = pc_str(&s_lib, t->path), *b = strrchr(p, '/');
-    char f[160], ti[128], ar[96], al[128], line[640];
-    clean(f, sizeof f, b ? b + 1 : p); clean(ti, sizeof ti, pc_str(&s_lib, t->title)); clean(ar, sizeof ar, pc_str(&s_lib, t->artist)); clean(al, sizeof al, pc_str(&s_lib, t->album));
-    snprintf(line, sizeof line, "lib t\t%d\t%s\t%s\t%s\t%s", i, f, ti, ar, al);
+    char f[160], ti[128], ar[96], al[128], pa[160], line[800];
+    clean(f, sizeof f, b ? b + 1 : p); clean(ti, sizeof ti, pc_str(&s_lib, t->title)); clean(ar, sizeof ar, pc_str(&s_lib, t->artist)); clean(al, sizeof al, pc_str(&s_lib, t->album)); clean(pa, sizeof pa, p);
+    snprintf(line, sizeof line, "lib t\t%d\t%s\t%s\t%s\t%s\t%s", i, f, ti, ar, al, pa);
     emit(ctx, line);
 }
 

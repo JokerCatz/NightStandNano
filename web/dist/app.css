@@ -2189,5 +2189,21 @@ div.warnbox {
 .sheet .seg + .sw {
   margin-top: .5rem;
 }
+.libq {
+  width: 100%;
+  margin: .6rem 0 .2rem;
+}
+.libres li {
+  display: block;
+}
+.libres .lt {
+  display: block;
+}
+.libres small {
+  display: block;
+  color: var(--mut);
+  font-size: .82rem;
+  overflow-wrap: anywhere;
+}
 
 /* src/css/app.css */

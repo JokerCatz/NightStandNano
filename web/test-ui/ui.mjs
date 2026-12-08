@@ -433,6 +433,29 @@ for (const [w, h] of [[360, 740], [412, 860]]) {
   });
 }
 
+await check("library: the entry shows the count, search finds by title / artist / CJK, a result plays, Rescan, Shuffle everything", async () => {
+  await go("music"); await sleep(1200);
+  need(!(await page.$eval("#libOpen", e => e.hidden)), "no library entry");
+  need(/6 首歌/.test(await page.textContent("#libSum")), "summary: " + await page.textContent("#libSum"));
+  await page.click("#libOpen"); await sleep(500);
+  await page.fill("#libQ", "radiohead"); await sleep(900);
+  need((await page.$$("#libRes li")).length === 2, "radiohead: " + (await page.$$("#libRes li")).length);
+  await page.fill("#libQ", "夜曲"); await sleep(900);
+  need(/周杰倫/.test(await page.textContent("#libRes")), "CJK search");
+  await page.fill("#libQ", "zzzz"); await sleep(900);
+  need(/找不到/.test(await page.textContent("#libRes")), "empty result");
+  await page.fill("#libQ", "moon"); await sleep(900);
+  await page.click("#libRes li"); await sleep(600);
+  need(/play \/sdcard\/Jazz\/moon\.mp3/.test(await page.$eval("#log", e => e.textContent)), "the result did not play");
+  await page.click("#libScan"); await sleep(600);
+  need(/> lib scan/.test(await page.$eval("#log", e => e.textContent)), "no scan command");
+  await page.click("#libShuffle"); await sleep(600);
+  const lg = await page.$eval("#log", e => e.textContent);
+  need(/> mode shuffle/.test(lg) && /> play \/sdcard(\n|$)/.test(lg), "shuffle everything");
+  await page.click("#libSheet [data-close].sheet-x"); await sleep(300);
+  return "ok";
+});
+
 await check("update: check shows the latest version; the update waits for the agreement, shows progress", async () => {
   await go("settings/update"); await sleep(1500);
   need(!(await page.$eval("#otaCheck", e => e.disabled)), "check button disabled");

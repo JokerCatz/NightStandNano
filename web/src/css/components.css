@@ -283,3 +283,9 @@ div.warnbox{border-radius:10px;padding:.5rem .7rem}
 #schVol[hidden]{display:none}
 .dt{display:grid;grid-template-columns:1.6em minmax(0,1fr) 5.2em;gap:8px;align-items:center;margin-top:.6rem}
 .sheet .seg+.sw{margin-top:.5rem}
+
+/* the library sheet: search box, two-line results */
+.libq{width:100%;margin:.6rem 0 .2rem}
+.libres li{display:block}
+.libres .lt{display:block}
+.libres small{display:block;color:var(--mut);font-size:.82rem;overflow-wrap:anywhere}

@@ -13,8 +13,9 @@ import { lyrScroll } from "../pages/lyrics.js";
 import { drawSparks } from "../pages/diag.js";
 import { loadRatetest } from "../pages/set-output.js";
 import { loadFw } from "../pages/fw.js";
+import { loadLib } from "../pages/library.js";
 
-function loadOnce() { app.ui.time.sync(); app.ui.wifi.load(); loadOut(); loadNight(); loadStations(); loadScenes(); loadFx(); loadKeys(); app.ui.card.load(); loadFw(); }
+function loadOnce() { app.ui.time.sync(); app.ui.wifi.load(); loadOut(); loadNight(); loadStations(); loadScenes(); loadFx(); loadKeys(); app.ui.card.load(); loadFw(); loadLib(); }
 export async function afterConnectLoads() { await ls(app.cwd); loadOnce(); }
 
 // opening a page: draw what needs a visible canvas / scroll position, then (when connected) reload what that page shows

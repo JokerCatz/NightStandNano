@@ -290,6 +290,7 @@ export function startDemo() {
     if (cmd === "hb") { globalThis.NSN_DEMO_HB = (globalThis.NSN_DEMO_HB || 0) + 1; return ["hb ok"]; }   // the heartbeat (core/idle.js); the count is for the UI test
     if (cmd === "ver") return [`ver ${new URLSearchParams(location.search).get("fw") === "old" ? "0.2.6" : (typeof __WEB_VERSION__ === "string" && __WEB_VERSION__) || "0.2.6"} idf=v6.1 chip=esp32s31 built=874f52d83`];
     if (cmd === "ota" || cmd.startsWith("ota ")) return otaReply(cmd);
+    if (cmd === "lib" || cmd.startsWith("lib ")) return libReply(cmd);
     if (cmd === "sched" || cmd.startsWith("sched ")) return schedReply(cmd);
     if (cmd === "hw") return hwReply();
     if (cmd === "ratetest" || cmd.startsWith("ratetest ")) return rtReply(cmd);
@@ -429,6 +430,27 @@ function schedReply(cmd) {
   schedF.segs.forEach((g, i) => out.push(`sched seg ${i + 1} on=${g.on} days=${g.days} start=${g.start} end=${g.end} src=${g.src} vol=${g.vol}`));
   for (const r of schedF.ex) out.push(`sched ex ${r.from} ${r.to}`);
   return out;
+}
+
+// ---- the fake library: ?demo&lib=none (an older firmware: `lib` is not known) / lib=scan (a scan in progress, ends after 6 s) ----
+const libF = { t0: Date.now(), scanned: false };
+const LIBSONGS = [
+  ["Moon River", "Audrey", "Breakfast", "/sdcard/Jazz/moon.mp3"], ["Blue in Green", "Miles Davis", "Kind of Blue", "/sdcard/Jazz/blue.flac"],
+  ["夜曲", "周杰倫", "十一月的蕭邦", "/sdcard/C-Pop/夜曲.mp3"], ["Everything In Its Right Place", "Radiohead", "Kid A", "/sdcard/Rock/kida1.flac"],
+  ["Paranoid Android", "Radiohead", "OK Computer", "/sdcard/Rock/okc2.flac"], ["Brown noise", "", "", "/sdcard/brown.mp3"],
+];
+function libReply(cmd) {
+  const q = new URLSearchParams(location.search).get("lib"), t = cmd.split(/\s+/).slice(1);
+  if (q === "none") return ["?"];
+  const scanning = q === "scan" && !libF.scanned && Date.now() - libF.t0 < 6000;
+  if (q === "scan" && !scanning) libF.scanned = true;
+  if (t[0] === "scan") { if (scanning) return ["lib: refused already scanning"]; libF.t0 = Date.now(); libF.scanned = false; return ["lib: scanning"]; }
+  if (t[0] === "find") {
+    const w = t.slice(1).map(x => x.toLowerCase()), hits = LIBSONGS.map((x, i) => [i, x]).filter(([, x]) => w.every(k => x.join("\t").toLowerCase().includes(k)));
+    return [`lib find n=${hits.length} shown=${hits.length}`, ...hits.map(([i, x]) => `lib t\t${i}\t${x[3].split("/").pop()}\t${x[0]}\t${x[1]}\t${x[2]}\t${x[3]}`)];
+  }
+  if (t.length) return ["lib: refused"];
+  return [scanning ? `lib state=scanning tracks=0 folders=0 done=${Math.round((Date.now() - libF.t0) / 20)} gen=0 skipped=0` : `lib state=ready tracks=${LIBSONGS.length} folders=3 done=${LIBSONGS.length} gen=1 skipped=0`];
 }
 
 // ---- the fake updater: ?demo&ota=same (latest = running) | fail (the download ends in a hash mismatch) | nowifi ----
