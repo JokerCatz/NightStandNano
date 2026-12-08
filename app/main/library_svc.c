@@ -18,6 +18,23 @@
 #include "storage.h"
 
 static const char *TAG = "lib";
+#define LIB_RULES 1u                       /* bump when the scan rules in this file or in pc_library change (the index format has its own version, VERSION in pc_library.c) */
+#define LIB_PATH_MAX 159                   /* the player's playlist entries are 160 bytes */
+
+/* What decides which files a scan lists, as one number: LIB_RULES, the path limit and which of the known extensions the player can play now (a decoder that is
+ * added or taken out changes it). The index keeps the value it was made with; another value at boot means the scan is redone. */
+static uint32_t rules_hash(void)
+{
+    static const char *const ext[] = { "mp3", "flac", "ogg", "oga", "opus", "m4a", "mp4", "aac", "wav", "aif", "aiff", "mpc", "tta", "ahx", "hvl", "p8", "ym", "s98", "sid", "adx", "vag", "brstm",
+        "nsf", "nsfe", "gbs", "gym", "hes", "kss", "sap", "spc", "vgm", "vgz", "ay", "mod", "xm", "s3m", "it", "stm", "okt", "med", "dro", "imf", "laa", "cmf", "rad", "d00", "wma", "ape", "wv", "dsf", "mid" };
+    uint32_t h = 2166136261u ^ LIB_RULES;
+    h = (h * 16777619u) ^ LIB_PATH_MAX;
+    for (unsigned i = 0; i < sizeof ext / sizeof *ext; i++) {
+        char n[16]; snprintf(n, sizeof n, "x.%s", ext[i]);
+        h = (h * 16777619u) ^ (nsn_player_can_play(n) ? 1u : 2u);
+    }
+    return h ? h : 1;
+}
 #define CARD "/sdcard"
 
 static pc_library_t s_lib;                 /* what readers see */
@@ -86,11 +103,18 @@ void nsn_lib_start(void)
     if (!s_mu) s_mu = xSemaphoreCreateMutex();
     pc_bigmem_set(big_realloc, big_free);
     pc_library_set_audio(nsn_player_can_play);
-    pc_library_set_path_max(159);              /* the player's playlist entries are 160 bytes */
+    pc_library_set_path_max(LIB_PATH_MAX);
+    pc_library_set_rules(rules_hash());
     if (!nsn_storage_mounted()) return;
     pc_library_t l;
     int rc = pc_library_load(&l, PC_LIB_INDEX);
-    if (!rc) { ESP_LOGI(TAG, "index loaded: %d tracks, %d folders", l.n, l.nfolders); swap_in(&l); return; }
+    if (!rc) {
+        const bool stale = l.rules_hash != pc_library_rules();
+        ESP_LOGI(TAG, "index loaded: %d tracks, %d folders%s", l.n, l.nfolders, stale ? " (made with other scan rules: rebuilding)" : "");
+        swap_in(&l);
+        if (stale) nsn_lib_rescan();                    /* the loaded one serves until the new one is swapped in */
+        return;
+    }
     ESP_LOGI(TAG, "no usable index (%d)", rc);
     if (pc_library_card_has_music(CARD)) nsn_lib_rescan();
 }

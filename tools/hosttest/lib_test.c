@@ -44,6 +44,7 @@ int main(void)
         memcpy(t, "ID3\3\0\0", 6); size_t body = n - 10; t[6] = t[7] = 0; t[8] = (unsigned char)(body >> 7); t[9] = (unsigned char)(body & 127);
         char p2[300]; snprintf(p2, sizeof p2, "%s/tagged.mp3", root); FILE *fp = fopen(p2, "wb"); fwrite(t, 1, n, fp); fwrite("\xff\xfb\x90\x00", 1, 4, fp); fclose(fp);
     }
+    pc_library_set_rules(0xBEEF1234u);
     pc_library_t lib;
     CK(pc_library_scan_card(root, &lib, NULL, NULL) == 0);
     // songs: root a_root.flac b_root.mp3 tagged.mp3 | Jazz: j.m4a | Rock: y.mp3 z.mp3, Rock/Live: l1.ogg l2.ogg  (Empty, Jazz/Empty, _player, System Volume Information, FOUND.000 are not in it)
@@ -80,6 +81,7 @@ int main(void)
     CK(pc_library_save(&lib, idx) == 0);
     pc_library_t b;
     CK(pc_library_load(&b, idx) == 0);
+    CK(b.rules_hash == 0xBEEF1234u && lib.rules_hash == 0xBEEF1234u);                                     // the rules the index was made with come back
     CK(b.n == lib.n && b.nfolders == lib.nfolders && b.root_own == lib.root_own && b.root_nchild == lib.root_nchild && b.pool_len == lib.pool_len);
     CK(memcmp(b.tracks, lib.tracks, sizeof(pc_track_t) * (size_t)b.n) == 0 && memcmp(b.folders, lib.folders, sizeof(pc_folder_t) * (size_t)b.nfolders) == 0);
     pc_library_free(&b);

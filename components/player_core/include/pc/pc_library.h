@@ -44,6 +44,7 @@ typedef struct {
     char *pool; uint32_t pool_len;
     int root_own, root_nchild;             /* the music root's own songs (tracks [0, root_own)) and its direct sub-folders */
     uint32_t newest_date;
+    uint32_t rules_hash;                   /* the scan rules the index was made with (pc_library_set_rules); 0 when none were set. A different value now: the caller rescans */
     uint32_t skipped_big;                  /* audio files above PC_FILE_MAX (2 GiB - 1) that the last scan left out; 0 for a loaded index */
     uint32_t skipped_long;                 /* audio files / folders the last scan left out because their path is 512 bytes or more; 0 for a loaded index */
 } pc_library_t;
@@ -73,6 +74,10 @@ bool pc_library_is_audio(const char *name);
 void pc_library_set_audio(bool (*is_audio)(const char *name));
 /* the longest path (in bytes, without the NUL) a song may have to be listed (default 511); a longer one counts in skipped_long */
 void pc_library_set_path_max(size_t n);
+/* a number that stands for everything outside the index file that decides what a scan lists (which names are audio, the path limit, the app's own rules). It is
+ * stored in the index (rules_hash); when the index loaded has another value, the caller rebuilds it by itself. Same idea as JukeDial's flat_hash. */
+void pc_library_set_rules(uint32_t hash);
+uint32_t pc_library_rules(void);
 /* hires T8e (a rescan keeps playing): the track at exactly this path, the folder at exactly this path; -1 none */
 int pc_library_find(const pc_library_t *lib, const char *path);
 int pc_library_find_folder(const pc_library_t *lib, const char *path);

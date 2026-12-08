@@ -22,6 +22,9 @@ static bool ends_with(const char *n, const char *ext)
 }
 static bool (*s_audio)(const char *);
 static size_t s_pathmax = 511;
+static uint32_t s_rules;
+void pc_library_set_rules(uint32_t h) { s_rules = h; }
+uint32_t pc_library_rules(void) { return s_rules; }
 void pc_library_set_path_max(size_t n) { s_pathmax = n > 0 && n < 511 ? n : 511; }
 void pc_library_set_audio(bool (*f)(const char *)) { s_audio = f; }
 bool pc_library_is_audio(const char *name)
@@ -303,6 +306,7 @@ bool pc_library_card_has_music(const char *card)
 int pc_library_scan_card(const char *card, pc_library_t *lib, pc_scan_cb cb, void *u)
 {
     memset(lib, 0, sizeof *lib);
+    lib->rules_hash = s_rules;
     scan_t s;
     memset(&s, 0, sizeof s);
     s.lib = lib;
@@ -348,7 +352,7 @@ int pc_library_scan_card(const char *card, pc_library_t *lib, pc_scan_cb cb, voi
     return rc;
 }
 
-typedef struct { char magic[4]; uint32_t version, n, nfolders, pool_len, newest, root_own, root_nchild; } hdr_t;
+typedef struct { char magic[4]; uint32_t version, n, nfolders, pool_len, newest, root_own, root_nchild, rules; } hdr_t;
 
 int pc_library_save(const pc_library_t *lib, const char *path)
 {
@@ -357,7 +361,7 @@ int pc_library_save(const pc_library_t *lib, const char *path)
     FILE *f = fopen(tmp, "wb");
     if (!f) return -errno;
     hdr_t h = { .version = VERSION, .n = (uint32_t)lib->n, .nfolders = (uint32_t)lib->nfolders, .pool_len = lib->pool_len, .newest = lib->newest_date,
-                .root_own = (uint32_t)lib->root_own, .root_nchild = (uint32_t)lib->root_nchild };
+                .root_own = (uint32_t)lib->root_own, .root_nchild = (uint32_t)lib->root_nchild, .rules = lib->rules_hash };
     memcpy(h.magic, MAGIC, 4);
     int ok = fwrite(&h, sizeof h, 1, f) == 1;
     if (lib->n) ok &= fwrite(lib->tracks, sizeof *lib->tracks, (size_t)lib->n, f) == (size_t)lib->n;
@@ -426,6 +430,7 @@ int pc_library_load(pc_library_t *lib, const char *path)
     lib->nfolders = (int)h.nfolders;
     lib->pool_len = h.pool_len;
     lib->newest_date = h.newest;
+    lib->rules_hash = h.rules;
     lib->root_own = (int)h.root_own;
     lib->root_nchild = (int)h.root_nchild;
     rc = 0;
