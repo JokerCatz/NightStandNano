@@ -236,6 +236,17 @@ void nsn_uac_stop(void)
     s_streaming = false;
 }
 
+/* Before a restart: end the stream, let go of the device and power the root port off, so the DAC sees the host leave (no more frames, a disconnect on the port) instead
+ * of a host that vanishes in the middle of a conversation. The caller waits a moment, then restarts. Harmless when no host is installed. */
+void nsn_uac_detach(void)
+{
+    if (!s_cli) return;
+    if (s_streaming) nsn_uac_stop();
+    if (s_dev) { usb_host_device_close(s_cli, s_dev); s_dev = NULL; }
+    esp_err_t e = usb_host_lib_set_root_port_power(false);
+    ESP_LOGI(TAG, "detach before restart: root port power off: %s", esp_err_to_name(e));
+}
+
 bool nsn_uac_playing(void) { return s_streaming; }
 void nsn_uac_stats(uint32_t *done, uint32_t *bad) { *done = s_done; *bad = s_bad; }
 uint32_t nsn_uac_frames(void) { return s_frames; }

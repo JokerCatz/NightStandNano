@@ -25,6 +25,7 @@ void      nsn_uac_info(nsn_uac_info_t *out);
 esp_err_t nsn_uac_play(uint32_t rate, nsn_pcm_pull_t pull, void *ctx);
 void      nsn_uac_stop(void);
 bool      nsn_uac_playing(void);
+void      nsn_uac_detach(void);                                  /* before a restart: stop, close the device, power the root port off (the caller waits ~2 s) */
 void      nsn_uac_stats(uint32_t *transfers_done, uint32_t *transfers_bad);
 bool      nsn_uac_info_present(void);
 uint32_t  nsn_uac_frames(void);                                  /* frames of the ISO transfers that completed since boot (with nsn_uac_stats: the measured data rate) */

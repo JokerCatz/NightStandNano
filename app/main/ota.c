@@ -10,6 +10,7 @@
 #include "esp_app_desc.h"
 #include "psa/crypto.h"
 #include "player.h"
+#include "uac_host.h"
 #include "wifi.h"
 #include "esp_http_client.h"
 #include "esp_https_ota.h"
@@ -354,6 +355,7 @@ static void net_task_run(void *arg)
     ESP_LOGI(TAG, "update %s downloaded and checked, restarting", L.ver);
     nsn_event("ota %s written, restarting", L.ver);
     nsn_player_stop();                                  /* a USB DAC stream ends properly before the restart */
+    nsn_uac_detach();
     vTaskDelay(pdMS_TO_TICKS(2500));
     esp_restart();
 out:
