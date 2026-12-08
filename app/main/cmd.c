@@ -44,6 +44,7 @@
 #include "esp_ota_ops.h"
 #include "ota.h"
 #include "schedule.h"
+#include "library_svc.h"
 #include "esp_image_format.h"
 #include "esp_system.h"
 #include "nvs.h"
@@ -894,6 +895,9 @@ static void h_hb(o_t *o, char *args) { say(o, args ? "?" : "hb ok"); }
 static void sched_emit(void *ctx, const char *line) { say((o_t *)ctx, "%s", line); }
 static void h_sched(o_t *o, char *args) { nsn_sched_cmd(args, sched_emit, o); }
 
+/* lib: the music library index (library_svc.h; the command is documented in docs/commands.md) */
+static void h_lib(o_t *o, char *args) { nsn_lib_cmd(args, sched_emit, o); }
+
 /* ota: the update state and the job (ota.h)
  *   ota                       "ota slot=<running slot> state=<valid|pending|..> other=<slot> other_ver=<version or empty> job=<..> done= total= pct= kbps= err="
  *   ota card yes [file]       update from /sdcard/_player/update (the `yes` is the page's confirm: a stray line cannot start it)
@@ -1080,6 +1084,7 @@ static const cmd_t k_cmds[] = {
     { "mkdir",   h_mkdir,   true  },
     { "bt",      h_bt,      false },
     { "ls",      h_ls,      false },
+    { "lib",     h_lib,     false },
     { "card",    h_card,    false },
     { "cardtest", h_cardtest, false },
     { "cardcheck", h_cardcheck, false },   /* read only: what the content check found; `cardcheck run` checks again */

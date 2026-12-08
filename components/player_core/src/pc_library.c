@@ -21,6 +21,8 @@ static bool ends_with(const char *n, const char *ext)
     return l > e && !strcasecmp(n + l - e, ext);
 }
 static bool (*s_audio)(const char *);
+static size_t s_pathmax = 511;
+void pc_library_set_path_max(size_t n) { s_pathmax = n > 0 && n < 511 ? n : 511; }
 void pc_library_set_audio(bool (*f)(const char *)) { s_audio = f; }
 bool pc_library_is_audio(const char *name)
 {
@@ -161,6 +163,7 @@ typedef struct {
 static int add_song(scan_t *s, const char *file, unsigned folder, const char *fname)
 {
     pc_library_t *lib = s->lib;
+    if (strlen(s->path) > s_pathmax) { lib->skipped_long++; return 0; }          /* a path the player cannot hold */
     if (lib->n == s->tcap) {
         int c = s->tcap ? s->tcap * 2 : 256;
         pc_track_t *t = realloc(lib->tracks, (size_t)c * sizeof *t);

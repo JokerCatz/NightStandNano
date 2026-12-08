@@ -71,6 +71,8 @@ static inline const char *pc_str(const pc_library_t *l, uint32_t off) { return l
 /* file names the library lists. The default is the extension list of the formats the player decodes; the player may set its own test (NULL: the default) */
 bool pc_library_is_audio(const char *name);
 void pc_library_set_audio(bool (*is_audio)(const char *name));
+/* the longest path (in bytes, without the NUL) a song may have to be listed (default 511); a longer one counts in skipped_long */
+void pc_library_set_path_max(size_t n);
 /* hires T8e (a rescan keeps playing): the track at exactly this path, the folder at exactly this path; -1 none */
 int pc_library_find(const pc_library_t *lib, const char *path);
 int pc_library_find_folder(const pc_library_t *lib, const char *path);

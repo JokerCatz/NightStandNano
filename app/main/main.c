@@ -30,6 +30,7 @@
 #include "hw.h"
 #include "ota.h"
 #include "schedule.h"
+#include "library_svc.h"
 #include "board/board.h"
 #include "esp_app_desc.h"
 
@@ -83,6 +84,7 @@ void app_main(void)
     ESP_LOGI(TAG, "storage: %s", nsn_storage_mount() == ESP_OK ? "mounted" : nsn_storage_why());
     memlog("storage");
     nsn_card_svc_start();
+    nsn_lib_start();
     if (nsn_storage_mounted()) nsn_cardcheck_start();
     nsn_player_follow_phone();
     nsn_keys_start();

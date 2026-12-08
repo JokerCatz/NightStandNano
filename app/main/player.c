@@ -48,6 +48,7 @@
 #include "ratetest.h"
 #include "pc/pc_lowrate.h"
 #include "pc/pc_dacmax.h"
+#include "library_svc.h"
 
 static const char *TAG = "player";
 #define RING_BYTES (192 * 1024)          /* ~0.5 s of 48 kHz stereo, in PSRAM; a frame is 8 bytes: left-justified int32 L,R (pcm.h) */
@@ -70,6 +71,9 @@ static volatile int s_vol = 70;              /* the volume in force (the playing
 static volatile float s_gain = 0.343f;       /* 0.7^3 */
 static char (*s_list)[NAME_MAX_];
 static int s_n, s_idx;
+static bool s_lib;                           /* the playlist is a range of the library index (not s_list): entry i is track s_lfirst + i */
+static int s_lfirst;
+static pc_recent_t s_lrec;                   /* the last tracks played of that range (absolute indices), the weighted shuffle skips them */
 static bool s_repeat;
 static volatile int s_mode;                  /* g_set.play_mode copy */
 #define HIST_N 20
@@ -648,6 +652,13 @@ static int open_track(const char *path, trk_t *t)
     return 0;
 }
 
+/* entry i of the playlist: from s_list, or from the library index (the path is copied under its lock) */
+static void entry_path(int i, char *out, size_t n)
+{
+    if (!s_lib) { strlcpy(out, s_list[i], n); return; }
+    if (!nsn_lib_track_path(s_lfirst + i, out, n)) out[0] = 0;      /* the index was replaced meanwhile: the entry is skipped like an unreadable one */
+}
+
 /* the playlist's next index (shuffle history included). false: the list is over. */
 static bool advance(bool manual, int dir)
 {
@@ -657,7 +668,11 @@ static bool advance(bool manual, int dir)
         else {
             if (s_hn == HIST_N) { memmove(s_hist, s_hist + 1, sizeof s_hist - sizeof s_hist[0]); s_hn--; }
             s_hist[s_hn++] = s_idx;
-            do next = (int)(esp_random() % (uint32_t)s_n); while (next == s_idx);
+            if (s_lib) {                                       /* the weighted pick over the range, the last 20 left out */
+                pc_recent_push(&s_lrec, s_lfirst + s_idx);
+                int k = nsn_lib_pick(s_lfirst, s_n, &s_lrec);
+                next = k >= 0 ? k - s_lfirst : (s_idx + 1) % s_n;
+            } else do next = (int)(esp_random() % (uint32_t)s_n); while (next == s_idx);
         }
     } else if (s_mode == 2 && !manual) next = s_idx;               /* repeat one */
     else {
@@ -688,9 +703,10 @@ static bool try_chain(trk_t *t, int sink)
     uint32_t rate = t->rate;
     int64_t t0 = esp_timer_get_time();
     close_track(t);
-    if (open_track(s_list[s_idx], t) < 0) { s_adv = ADV_NONE; s_gap = true; return false; }          /* it did not open (refused, damaged): the session moves on from this index, the file is not tried twice */
+    char np[NAME_MAX_]; entry_path(s_idx, np, sizeof np);
+    if (open_track(np, t) < 0) { s_adv = ADV_NONE; s_gap = true; return false; }          /* it did not open (refused, damaged): the session moves on from this index, the file is not tried twice */
     if (t->rate != rate || pick_sink() != sink) { close_track(t); return false; }       /* another rate or output: the retune path takes it from here */
-    strlcpy(s_path, s_list[s_idx], sizeof s_path);
+    strlcpy(s_path, np, sizeof s_path);
     s_adv = ADV_NONE;
     nsn_oc_join(s_wr_frames);
     size_t used = RING_BYTES - xRingbufferGetCurFreeSize(s_ring);
@@ -882,9 +898,9 @@ static void run_session(void)
     nsn_fm_session_start();
     s_eof = false; s_underruns = 0; s_wr_frames = 0;
     s_fadein_us = s_pend_fade_us; s_fadein_t0 = esp_timer_get_time(); s_pend_fade_us = 0;      /* a fade-in belongs to the session it was asked for */
-    s_soft_pending = s_n > 0 && strcmp(s_list[s_idx], "bt:in") != 0;     /* a phone stream has its own volume in front of ours and must not be delayed */
+    s_soft_pending = s_n > 0 && (s_lib || strcmp(s_list[s_idx], "bt:in") != 0);     /* a phone stream has its own volume in front of ours and must not be delayed */
     while (!s_stop && s_n > 0) {
-        strlcpy(s_path, s_list[s_idx], sizeof s_path);
+        entry_path(s_idx, s_path, sizeof s_path);
         int r = play_one();
         if (s_stop || r == 2) break;
         if (r < 0) { if (++fails >= s_n) { ESP_LOGE(TAG, "nothing playable"); break; } } else fails = 0;
@@ -1009,7 +1025,7 @@ static esp_err_t start_u(const char *path, const char *pick, uint32_t off)
     if (!s_ring) { s_ring = xRingbufferCreateWithCaps(RING_BYTES, RINGBUF_TYPE_BYTEBUF, MALLOC_CAP_SPIRAM); if (!s_ring) return ESP_ERR_NO_MEM; }
     if (!s_list) { s_list = heap_caps_calloc(MAX_TRACKS, NAME_MAX_, MALLOC_CAP_SPIRAM); if (!s_list) return ESP_ERR_NO_MEM; }
     drain_ring();
-    s_n = 0; s_idx = 0; s_skip = 0; s_hn = 0;
+    s_n = 0; s_idx = 0; s_skip = 0; s_hn = 0; s_lib = false; memset(&s_lrec, 0, sizeof s_lrec);
     char zpath[NAME_MAX_]; const char *inner = NULL;
     bool is_http = !strncmp(path, "http://", 7) || !strncmp(path, "https://", 8);
     if (!is_http && path[0] == '/' && nsn_zip_split(path, zpath, sizeof zpath, &inner)) {     /* inside a zip archive */
@@ -1032,6 +1048,8 @@ static esp_err_t start_u(const char *path, const char *pick, uint32_t off)
             qsort(s_list, s_n, NAME_MAX_, cmp_name);
             s_repeat = true;
         }
+    } else if (!is_http && is_dir(path) && nsn_lib_range(path, &s_lfirst, &s_n)) {        /* a folder of the library index: everything in it and below it */
+        s_lib = true; s_repeat = true;
     } else if (!is_http && is_dir(path)) {
         DIR *d = opendir(path);
         if (!d) return ESP_ERR_NOT_FOUND;
@@ -1049,10 +1067,14 @@ static esp_err_t start_u(const char *path, const char *pick, uint32_t off)
     }
     if (s_n == 0) return ESP_ERR_NOT_FOUND;
     s_start_off = 0;
-    if (!pick && s_n > 1 && s_mode == 1) s_idx = (int)(esp_random() % (uint32_t)s_n);     /* shuffle: the first track is random too, not the first of the list */
+    if (!pick && s_n > 1 && s_mode == 1) {
+        if (s_lib) { int k = nsn_lib_pick(s_lfirst, s_n, &s_lrec); s_idx = k >= 0 ? k - s_lfirst : 0; }
+        else s_idx = (int)(esp_random() % (uint32_t)s_n);
+    }     /* shuffle: the first track is random too, not the first of the list */
     if (pick) {
         int k = -1;
-        for (int i = 0; i < s_n; i++) if (!strcmp(s_list[i], pick)) k = i;
+        if (s_lib) { int a = nsn_lib_find_in(pick, s_lfirst, s_n); if (a >= 0) k = a - s_lfirst; }
+        else for (int i = 0; i < s_n; i++) if (!strcmp(s_list[i], pick)) k = i;
         if (k < 0) return ESP_ERR_NOT_FOUND;
         s_idx = k; s_start_off = off;
     }
