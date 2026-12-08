@@ -353,6 +353,7 @@ static void net_task_run(void *arg)
     strcpy(J.phase, "reboot");
     ESP_LOGI(TAG, "update %s downloaded and checked, restarting", L.ver);
     nsn_event("ota %s written, restarting", L.ver);
+    nsn_player_stop();                                  /* a USB DAC stream ends properly before the restart */
     vTaskDelay(pdMS_TO_TICKS(2500));
     esp_restart();
 out:

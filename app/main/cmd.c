@@ -298,6 +298,7 @@ static void h_reboot(o_t *o, char *args)
     if (args && strcmp(args, "yes")) { say(o, "?"); return; }
     if (!args && !o->local) { say(o, "reboot: needs yes"); return; }
     say(o, "reboot: restarting");
+    nsn_player_stop();                                 /* ends a USB DAC stream properly (its streaming alt back to 0) before the host goes away */
     vTaskDelay(pdMS_TO_TICKS(400));
     esp_restart();
 }
