@@ -25,7 +25,7 @@ export function describeEvent(text) {
   let m;
   if ((m = /^skip (.+?): (too heavy for \S+)$/.exec(text)) && heavyDetail(m[2])) return { kind: "skip", file: m[1], out: heavyDetail(m[2]) };
   if ((m = /^skip (.+): (chip\s+.+)$/.exec(text))) { const c = chipDetail(m[2]); if (c) return { kind: "skip", file: m[1], chips: c.chips, mixed: c.mixed }; }
-  if ((m = /^wired ([cpm])([123h]) (\S+)$/.exec(text))) return { kind: "wired", b: m[1], g: m[2], a: m[3] };
+  if ((m = /^wired ([cpmb])([123h]) (\S+)$/.exec(text))) return { kind: "wired", b: m[1], g: m[2], a: m[3] };
   if ((m = /^bt 0x([0-9a-fA-F]{1,4}) (\S+)$/.exec(text))) {
     const n = parseInt(m[1], 16);
     return { kind: "bt", code: "0x" + n.toString(16).toUpperCase().padStart(2, "0"), name: AVRCP_NAMES[n] || null, a: m[2] };

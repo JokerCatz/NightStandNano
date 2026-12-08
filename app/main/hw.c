@@ -5,6 +5,7 @@
  * NVS keys (namespace "nsn"), absent = the board default (board/board.h):
  *   hw_sd   "m <clk> <cmd> <d0> <d1> <d2> <d3> <width>"   SDMMC       or   "s <clk> <mosi> <miso> <cs>"   SPI mode
  *   hw_led  "<gpio> <order>"                                gpio -1 = LED off
+ *   hw_btn  "<gpio>"                                        the BOOT key (to ground, internal pull-up); -1 = none
  *   sdpins  (older builds) a 7-byte blob; still read when hw_sd is absent, erased by every write of hw_sd and by `hw reset`
  *
  * Refusals (`hw sd: refused <reason>`, same words for led):
@@ -14,6 +15,7 @@
  *   duplicate <n>             GPIO n given twice inside the SD set
  *   width                     SDMMC width other than 1 or 4, or d1..d3 not -1 at width 1
  *   order                     colour order not one of rgb grb brg rbg gbr bgr
+ *   sd/btn, led/btn conflict <n>  the key pin is an SD or LED pin
  *   sd/led conflict <n>       the LED pin and an SD pin of the stored settings are the same GPIO n
  *   not supported <why>       the chip cannot do it: sdmmc-pins-fixed (the SDMMC host reaches only slot 0's pins, use `hw sd spi ...`)
  *   storage                   NVS did not take the value */
@@ -31,12 +33,15 @@
 static const char *TAG = "hw";
 #define K_SD  "hw_sd"
 #define K_LED "hw_led"
+#define K_BTN "hw_btn"
 #define K_OLD "sdpins"
 
 static nsn_sdpins_t s_sd_run;          /* what this boot runs with */
 static nsn_hw_led_t s_led_run;
+static int s_btn_run = -1;
 
 const nsn_hw_led_t *nsn_hw_led(void) { return &s_led_run; }
+int nsn_hw_btn(void) { return s_btn_run; }
 bool nsn_hw_order_ok(const char *o)
 {
     static const char *const ok[] = { "rgb", "grb", "brg", "rbg", "gbr", "bgr" };
@@ -69,6 +74,7 @@ static bool is_default_sd_pin(int g)
     for (int i = 0; i < n; i++) if (p[i] == g) return true;
     return false;
 }
+static bool is_default_btn_pin(int g) { return board_default_btn() == g; }
 static bool is_default_led_pin(int g) { nsn_hw_led_t d; board_default_led(&d); return d.gpio == g; }
 
 /* pins[0..n) must exist, not be reserved (unless exempt), and be distinct. why gets the reason on failure. */
@@ -169,10 +175,16 @@ static void load_both(nsn_sdpins_t *sd, nsn_hw_led_t *led, bool *sd_custom, bool
     if (*led_custom && led->gpio == dled.gpio && !strcmp(led->order, dled.order)) *led_custom = false;
 }
 
+static bool check_btn(int g, const nsn_sdpins_t *sd, const nsn_hw_led_t *led, char *why, size_t wn);
+static bool load_btn(int *g);
+
 void nsn_hw_load(void)
 {
     bool a, b;
     load_both(&s_sd_run, &s_led_run, &a, &b);
+    { char why[48]; int g; load_btn(&g);
+      if (!check_btn(g, &s_sd_run, &s_led_run, why, sizeof why)) { ESP_LOGW(TAG, "stored button setting refused (%s): default used", why); g = board_default_btn(); }
+      s_btn_run = g; ESP_LOGI(TAG, "button gpio %d", g); }
     nsn_storage_set_pins(&s_sd_run);
     int p[6], n = sd_used(&s_sd_run, p);
     char pins[40]; size_t k = 0;
@@ -201,6 +213,31 @@ static bool save_led(const nsn_hw_led_t *l)
     return nsn_settings_set_str(K_LED, s);
 }
 
+/* the BOOT key: a GPIO that exists, is not reserved (the board's own key is exempt: GPIO61 is a strapping pin) and is not an SD or LED pin; -1 = no key */
+static bool check_btn(int g, const nsn_sdpins_t *sd, const nsn_hw_led_t *led, char *why, size_t wn)
+{
+    if (g < 0) return true;
+    if (!check_pins(&g, 1, is_default_btn_pin, why, wn)) return false;
+    int pins[6], n = sd_used(sd, pins);
+    for (int i = 0; i < n; i++) if (pins[i] == g) { snprintf(why, wn, "sd/btn conflict %d", g); return false; }
+    if (led->gpio == g) { snprintf(why, wn, "led/btn conflict %d", g); return false; }
+    return true;
+}
+static bool load_btn(int *g)                        /* true = a stored (custom) value */
+{
+    char s[12]; int v;
+    *g = board_default_btn();
+    if (!nsn_settings_get_str(K_BTN, s, sizeof s) || sscanf(s, "%d", &v) != 1 || v < -1 || v > 127) return false;
+    *g = v;
+    return v != board_default_btn();
+}
+static bool save_btn(int g)
+{
+    if (g == board_default_btn()) { nsn_settings_erase(K_BTN); return true; }
+    char s[12]; snprintf(s, sizeof s, "%d", g);
+    return nsn_settings_set_str(K_BTN, s);
+}
+
 /* ---- the command ---- */
 
 typedef struct { nsn_out_t out; void *ctx; } sink_t;
@@ -226,12 +263,14 @@ static void show(const sink_t *o)
     say(o, "hw sdmmc routing=iomux clk=%d cmd=%d d0=%d d1=%d d2=%d d3=%d spi=any", SDMMC_SLOT0_IOMUX_PIN_NUM_CLK, SDMMC_SLOT0_IOMUX_PIN_NUM_CMD,
         SDMMC_SLOT0_IOMUX_PIN_NUM_D0, SDMMC_SLOT0_IOMUX_PIN_NUM_D1, SDMMC_SLOT0_IOMUX_PIN_NUM_D2, SDMMC_SLOT0_IOMUX_PIN_NUM_D3);
     say(o, "hw led gpio=%d order=%s on=%d src=%s", led.gpio, led.order, led.gpio >= 0, led_c ? "custom" : "default");
+    int bg; bool btn_c = load_btn(&bg);
+    say(o, "hw btn gpio=%d on=%d src=%s", bg, bg >= 0, btn_c ? "custom" : "default");
     char list[160]; size_t k = 0;
     for (int g = 0; g <= board_gpio_max() && k + 6 < sizeof list; g++) if (board_gpio_reserved(g)) k += (size_t)snprintf(list + k, sizeof list - k, "%s%d", k ? "," : "", g);
     list[k] = 0;
     say(o, "hw reserved %s", list);
     say(o, "hw gpios 0-%d", board_gpio_max());
-    say(o, "hw pending %d", !sd_same(&sd, &s_sd_run) || strcmp(led.order, s_led_run.order) || led.gpio != s_led_run.gpio);
+    say(o, "hw pending %d", !sd_same(&sd, &s_sd_run) || strcmp(led.order, s_led_run.order) || led.gpio != s_led_run.gpio || bg != s_btn_run);
 }
 
 static int split(char *s, char **t, int max)       /* words of s into t; returns the count, max + 1 when there are more */
@@ -293,6 +332,21 @@ static void set_led(const sink_t *o, char *args)
     say(o, save_led(&l) ? "hw led: ok, reboot to apply" : "hw led: refused storage");
 }
 
+/* `hw btn <gpio>` or `hw btn off` */
+static void set_btn(const sink_t *o, char *args)
+{
+    char *t[2]; int k = split(args, t, 1), g = -1;
+    nsn_sdpins_t sd; nsn_hw_led_t led; bool a, b; char why[48];
+    if (k == 1 && !strcmp(t[0], "off")) g = -1;
+    else {
+        if (k != 1 || !num(t[0], &g)) { say(o, "hw btn: refused syntax"); return; }
+        if (g < 0 || g > 127) { say(o, "hw btn: refused range"); return; }
+    }
+    load_both(&sd, &led, &a, &b);
+    if (!check_btn(g, &sd, &led, why, sizeof why)) { say(o, "hw btn: refused %s", why); return; }
+    say(o, save_btn(g) ? "hw btn: ok, reboot to apply" : "hw btn: refused storage");
+}
+
 void nsn_hw_exec(const char *args, bool local, nsn_out_t out, void *ctx)
 {
     sink_t o = { out, ctx };
@@ -304,8 +358,9 @@ void nsn_hw_exec(const char *args, bool local, nsn_out_t out, void *ctx)
     if (rest) *rest++ = 0;
     if (!strcmp(buf, "sd") && rest) set_sd(&o, rest);
     else if (!strcmp(buf, "led") && rest) set_led(&o, rest);
+    else if (!strcmp(buf, "btn") && rest) set_btn(&o, rest);
     else if (!strcmp(buf, "reset") && !rest) {
-        nsn_settings_erase(K_SD); nsn_settings_erase(K_OLD); nsn_settings_erase(K_LED);
+        nsn_settings_erase(K_SD); nsn_settings_erase(K_OLD); nsn_settings_erase(K_LED); nsn_settings_erase(K_BTN);
         say(&o, "hw reset: ok, reboot to apply");
     } else say(&o, "?");
 }

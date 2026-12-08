@@ -527,21 +527,21 @@ static void h_out(o_t *o, char *args)
     say(o, "out %s (playing on %s)", pref ? nsn_sink_name(pref) : "auto", nsn_sink_name(nsn_player_sink()));
 }
 
-/* keys | keys preset 1|2|3 | keys set <c|p|m> <1|2|3|h> <action> : headset line-control buttons (keys.h) */
+/* keys | keys preset 1|2|3 | keys set <c|p|m|b> <1|2|3|h> <action> : headset line-control buttons (keys.h) */
 static void h_keys(o_t *o, char *args)
 {
     char b, g, a[12]; int n;
     if (args && o->local && sscanf(args, "sim %c %c", &b, &g) == 2) {          /* wired console: act out a gesture without a headset */
-        const char *bs = "cpm", *bp = strchr(bs, b);
-        if (!bp) { say(o, "keys sim <c|p|m> <1|2|3|h>"); return; }
+        const char *bs = "cpmb", *bp = strchr(bs, b);
+        if (!bp) { say(o, "keys sim <c|p|m|b> <1|2|3|h>"); return; }
         int k = (int)(bp - bs);
         if (g == 'h') { nsn_keys_event(k, true); vTaskDelay(pdMS_TO_TICKS(1500)); nsn_keys_event(k, false); }
         else for (int i = 0; i < g - '0' && i < 3; i++) { nsn_keys_event(k, true); vTaskDelay(pdMS_TO_TICKS(60)); nsn_keys_event(k, false); vTaskDelay(pdMS_TO_TICKS(120)); }
         vTaskDelay(pdMS_TO_TICKS(600));
     }
     else if (args && sscanf(args, "preset %d", &n) == 1) nsn_keys_preset(n);
-    else if (args && sscanf(args, "set %c %c %11s", &b, &g, a) == 3) { if (!nsn_keys_set(b, g, a)) { say(o, "keys set <c|p|m> <1|2|3|h> <none|play|next|prev|vol+|vol-|stop>"); return; } }
-    else if (args && args[0]) { say(o, "keys | keys preset 1|2|3 | keys set <c|p|m> <1|2|3|h> <action>"); return; }
+    else if (args && sscanf(args, "set %c %c %11s", &b, &g, a) == 3) { if (!nsn_keys_set(b, g, a)) { say(o, "keys set <c|p|m|b> <1|2|3|h> <none|play|next|prev|vol+|vol-|stop>"); return; } }
+    else if (args && args[0]) { say(o, "keys | keys preset 1|2|3 | keys set <c|p|m|b> <1|2|3|h> <action>"); return; }
     char l[96];
     for (int k = 0; k < NSN_KEY_N; k++) { nsn_keys_line(k, l, sizeof l); say(o, "%s", l); }
     nsn_keys_last(l, sizeof l); say(o, "%s", l);

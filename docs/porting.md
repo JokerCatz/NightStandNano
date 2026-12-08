@@ -15,6 +15,7 @@ The TF card pins and the LED pin are needed at initialization, so they are store
 | `hw sd spi <clk> <mosi> <miso> <cs>` | UART only | Same as above |
 | `hw led <gpio> [rgb\|grb\|brg\|rbg\|gbr\|bgr]` | UART only | `hw led: ok, reboot to apply` or `hw led: refused <reason>` |
 | `hw led off` | UART only | Same as above (the LED task is not started, the pin is not touched) |
+| `hw btn <gpio>` / `hw btn off` | UART only | `hw btn: ok, reboot to apply` or `hw btn: refused <reason>`. The board's own key (BOOT): the pin is read as an input with the internal pull-up, pressed = low (to ground); its gestures are the `b` row of `keys` (commands.md). Default GPIO61 (BOOT1 between IO61 and GND, Maple ESP32-S31 Alef schematic); `off` = no key. Refused: `range`, `reserved <n>` (the default 61 is exempt), `sd/btn conflict <n>`, `led/btn conflict <n>` |
 | `hw reset` | UART only | `hw reset: ok, reboot to apply` (everything back to defaults) |
 | `sdpins`, `sdpins a b c d e f w`, `sdpins reset` | Read: everyone; set: UART | Legacy command, still works, same rules as `hw sd` |
 | `ver` | Everyone | `ver <version> idf=<IDF version> chip=esp32s31 built=<first 9 characters of the ELF SHA>` |
@@ -27,6 +28,7 @@ When `width` is 1, `d1`..`d3` must be `-1`.
 hw sd clk=24 cmd=25 d0=20 d1=21 d2=22 d3=23 width=4 src=default state=mounted mode=sdmmc
 hw sdmmc routing=iomux clk=24 cmd=25 d0=20 d1=21 d2=22 d3=23 spi=any
 hw led gpio=60 order=grb on=1 src=default
+hw btn gpio=61 on=1 src=default
 hw reserved 26,27,28,29,30,31,32,33,34,36,37,38,39,40,41,58,59,60,61
 hw gpios 0-61
 hw pending 0
@@ -67,7 +69,7 @@ hw pending 0
 | 38 39 40 | Strapping pins: boot mode 0, 1, 2 | Same as above; `soc/esp32s31/include/soc/boot_mode.h` describes each combination (including download mode) |
 | 58, 59 | UART0 TX / RX of the serial console, also the port used by the flashing tool | `soc/esp32s31/include/soc/uart_pins.h`: `U0TXD_GPIO_NUM 58`, `U0RXD_GPIO_NUM 59`; `sdkconfig`: `CONFIG_ESP_CONSOLE_UART_NUM=0`; boot log "GPIO 59 and 58 are used as console UART I/O pins" |
 | 60 | Strapping pin: boot mode 3. **The board's default LED is here and was verified to boot**, so only the LED default is allowed; other uses are conservatively reserved | `io_mux_reg.h`, GPIO60 |
-| 61 | Strapping pin: boot mode 4, conservatively reserved | `io_mux_reg.h`, GPIO61 |
+| 61 | Strapping pin: boot mode 4, conservatively reserved. **The board's BOOT key is here** (to ground), so only the key default is allowed | `io_mux_reg.h`, GPIO61 |
 
 Not reserved, but worth knowing:
 
@@ -105,6 +107,7 @@ So:
 
 ## 3. WS2812 LED
 
+- `hw btn <gpio>`: the BOOT key; the default is GPIO61 (a strapping pin, read only after boot, so it is a normal input at run time). A board whose key is on another pin sets it here; `hw reset` restores the default.
 - `hw led <gpio> [order]`: the default is GPIO60, order `grb`. The order is the byte order of the colors the LED actually receives; a common WS2812 is `grb`, and some LEDs (such as some WS2811 modules) are `rgb`. If the colors are wrong, change the order.
 - A 5 V WS2812 on a 3.3 V data line: the specification wants a high level of 0.7 × VDD = 3.5 V, and 3.3 V often barely works and often does not. The sound approach is to use a 3.3 V part (SK6812 and the like), or to add level shifting on the data line (a 74HCT125 or similar). Put a 220–470 Ω resistor in series with the data line.
 - Only the first LED is driven (`max_leds = 1`): the firmware assumes only one is connected, and the LEDs after it are not turned off. If you connect a strip, you have to handle that yourself.

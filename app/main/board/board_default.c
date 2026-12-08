@@ -2,6 +2,7 @@
 /* The stock board: ESP32-S31 dev board with a TF card slot (SDMMC slot 0), one WS2812 on GPIO60 and the USB-C port used as a USB host for the DAC.
  * To port the firmware to another board, copy this file, change it, and name it in main/CMakeLists.txt (docs/porting.md). */
 #include "board.h"
+#include "keys.h"
 #include "esp_log.h"
 #include "soc/soc_caps.h"
 
@@ -18,6 +19,8 @@ void board_default_led(nsn_hw_led_t *l)
 {
     *l = (nsn_hw_led_t){ .gpio = 60, .order = "grb" };       /* the dev board's WS2812; a board without one: gpio -1 */
 }
+
+int board_default_btn(void) { return 61; }          /* BOOT1 between IO61 and GND (Maple ESP32-S31 Alef schematic) */
 
 led_model_t board_led_model(void) { return LED_MODEL_WS2812; }
 
@@ -94,8 +97,7 @@ esp_err_t board_display_init(void)
  * the first three stays valid. */
 esp_err_t board_buttons_init(void)
 {
-    /* TODO(board): see the example above */
-    return ESP_OK;
+    return nsn_btn_start(nsn_hw_btn());      /* the BOOT key: GPIO from `hw btn` (default board_default_btn()); the others: see the example above */
 }
 
 /* Extra outputs: called from nsn_player_init_settings() once at boot, after the three built-in sinks (ids 1..3), so a board sink gets id 4.

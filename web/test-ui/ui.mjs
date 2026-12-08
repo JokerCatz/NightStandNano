@@ -518,6 +518,22 @@ if (!BOX) {
   const hb = p => p.evaluate(() => window.NSN_DEMO_HB || 0);
   const linkOn = p => p.$eval("#dConn", e => e.classList.contains("on"));
 
+  await check("keys: the BOOT key row is there with its own map, and hidden for a firmware that does not list it", async () => {
+    const p = await open("", "settings/keys");
+    try {
+      await p.waitForFunction(() => document.querySelector('#keyGrid [data-b="b"]') && !document.querySelector('#keyGrid [data-b="b"]').hidden, null, { timeout: 8000 });
+      need(await p.$eval('#keyGrid [data-b="b"] select', e => e.value) === "play", "the BOOT key's single click is not play");
+      need(await p.$$eval('#keyGrid .keyrow:not([hidden])', r => r.length) === 4, "not four rows");
+    } finally { await p.context().close(); }
+    const q = await open("boot=old", "settings/keys");
+    try {
+      await sleep(1500);
+      need(await q.$eval('#keyGrid [data-b="b"]', e => e.hidden), "the BOOT row shows for a firmware without it");
+      need(await q.$$eval('#keyGrid .keyrow:not([hidden])', r => r.length) === 3, "not three rows");
+    } finally { await q.context().close(); }
+    return "ok";
+  });
+
   await check("old firmware: the page offers the update once, 'Later' is remembered, the button leads to the update page", async () => {
     const p = await open("fw=old", "now");
     try {

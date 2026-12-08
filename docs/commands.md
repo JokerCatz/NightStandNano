@@ -83,7 +83,7 @@ BLE has no encryption: anyone in range can connect and control playback. This is
 | `bt tone`, `bt ldactest` | Tests: a 1 kHz tone sent to the headset; an offline LDAC encoding test |
 | `dacmax [auto\|<Hz>]` | Sample rate limit of the USB DAC (48000 / 96000 / 192000 / 384000, `96k` also works); tracks above it are downsampled |
 | `ratetest [status\|cancel]` | Test the sample rates the DAC advertises one by one; the result is stored in NVS by USB identifier |
-| `keys` | Show the inline-remote key settings and the last detected gesture; `keys preset 1\|2\|3` (preset sets for one-button, two-button and three-button headsets); `keys set <c\|p\|m> <1\|2\|3\|h> <none\|play\|next\|prev\|vol+\|vol-\|stop>` (key × gesture → action) |
+| `keys` | Show the inline-remote key settings and the last detected gesture; `keys preset 1\|2\|3` (preset sets for one-button, two-button and three-button headsets); `keys set <c\|p\|m\|b> <1\|2\|3\|h> <none\|play\|next\|prev\|vol+\|vol-\|stop>` (key × gesture → action). `b` is the board's own BOOT key (GPIO from `hw btn`): 1 click play / pause, 2 next, 3 prev, hold stop by default; `keys preset` does not change it. A stop during a scheduled sound ends only that run of the schedule (it is not restarted), the next segment or day still starts |
 
 ## Sleep and night
 

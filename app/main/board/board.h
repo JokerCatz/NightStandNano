@@ -23,6 +23,7 @@
 /* ---- part 1: data ---- */
 
 void board_default_sd(nsn_sdpins_t *p);                  /* the stock TF card wiring (SDMMC slot 0) */
+int  board_default_btn(void);                            /* the stock BOOT key: GPIO61 (to ground, internal pull-up); -1 = the board has none */
 void board_default_led(nsn_hw_led_t *l);                 /* the stock LED: GPIO60, wire order grb */
 led_model_t board_led_model(void);                       /* WS2812 here; SK6812 / WS2811 timings differ (led_strip_types.h). One pixel is driven (index 0). */
 

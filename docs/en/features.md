@@ -40,8 +40,8 @@
 - A volume per output, a volume limit, a soft start.
 
 **Control**
-- Only over Bluetooth LE (GATT): the Web Bluetooth control page (`web/`), plus the UART serial console (development and setup). Two physical controls as well:
-  the buttons of Bluetooth headphones (AVRCP) and the inline remote of wired headphones on the DAC (up to three buttons, four gestures each, actions can be changed).
+- Only over Bluetooth LE (GATT): the Web Bluetooth control page (`web/`), plus the UART serial console (development and setup). Three physical controls as well:
+  the buttons of Bluetooth headphones (AVRCP), the inline remote of wired headphones on the DAC (up to three buttons, four gestures each, actions can be changed), and the BOOT key on the board (one click play / pause, two next, three previous, hold stop; its pin can be set with `hw btn`).
   Wi-Fi is only for radio and the clock, never for control.
 - The control page: English / Traditional Chinese / Simplified Chinese, follows the system's light or dark theme, phone and desktop layouts, reconnects by itself;
   visuals (spectrum, waterfall, night drive, cassette, from [tunetap](https://github.com/JokerCatz/tunetap)). Add `?demo` to the address to try it without a box.

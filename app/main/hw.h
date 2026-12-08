@@ -11,6 +11,7 @@ typedef struct { int8_t gpio; char order[4]; } nsn_hw_led_t;     /* gpio -1 = no
 
 void nsn_hw_load(void);                       /* boot, after nsn_settings_load and before storage / led: reads the stored settings, hands the SD wiring to storage */
 const nsn_hw_led_t *nsn_hw_led(void);         /* what this boot runs with */
+int nsn_hw_btn(void);                          /* the BOOT-key GPIO this boot runs with, -1 = none */
 bool nsn_hw_order_ok(const char *order);
 void nsn_hw_exec(const char *args, bool local, nsn_out_t out, void *ctx);    /* the `hw` command; args may be NULL */
 void nsn_hw_sdpins_legacy(const char *args, bool local, nsn_out_t out, void *ctx);   /* the older `sdpins` command, same rules */

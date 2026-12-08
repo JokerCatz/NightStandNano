@@ -84,13 +84,13 @@ export function startDemo() {
     }
     return ["fx: bad command"];
   };
-  // the headset buttons, in memory: `keys`, `keys preset N`, `keys set <c|p|m> <1|2|3|h> <action>`; a gesture "arrives" every ~7 s
+  // the headset buttons, in memory: `keys`, `keys preset N`, `keys set <c|p|m|b> <1|2|3|h> <action>`; a gesture "arrives" every ~7 s
   const KP = { 1: ["play next prev none", "none none none none", "none none none none"], 2: ["none none none none", "vol+ next none vol+", "vol- prev none vol-"],
     3: ["play next prev none", "vol+ none none vol+", "vol- none none vol-"] };
-  const keyMap = { c: {}, p: {}, m: {} }, keyLoad = n => ["c", "p", "m"].forEach((b, i) => KP[n][i].split(" ").forEach((a, j) => { keyMap[b]["123h"[j]] = a; }));
+  const keyMap = { c: {}, p: {}, m: {}, b: { 1: "play", 2: "next", 3: "prev", h: "stop" } }, keyLoad = n => ["c", "p", "m"].forEach((b, i) => KP[n][i].split(" ").forEach((a, j) => { keyMap[b]["123h"[j]] = a; }));
   keyLoad(3);
   let keyLastAt = 0, keyLastG = null;
-  setInterval(() => { keyLastG = "cpm"[Math.floor(Math.random() * 3)] + "123h"[Math.floor(Math.random() * 4)]; keyLastAt = Date.now(); }, 7000);
+  setInterval(() => { keyLastG = "cpmb"[Math.floor(Math.random() * 4)] + "123h"[Math.floor(Math.random() * 4)]; keyLastAt = Date.now(); }, 7000);
   const keysReply = cmd => {
     let m;
     if ((m = /^keys preset ([123])$/.exec(cmd))) keyLoad(+m[1]);
@@ -99,7 +99,7 @@ export function startDemo() {
       keyMap[m[1]][m[2]] = m[3];
     } else if (cmd !== "keys") return ["keys: unknown"];
     const line = b => `keys ${b} ` + [..."123h"].map(g => `${g}=${keyMap[b][g]}`).join(" ");
-    return [line("c"), line("p"), line("m"),
+    return [line("c"), line("p"), line("m"), ...(new URLSearchParams(location.search).get("boot") === "old" ? [] : [line("b")]),
       keyLastG ? `keys last ${keyLastG} ${keyMap[keyLastG[0]][keyLastG[1]]} ${Math.floor((Date.now() - keyLastAt) / 1000)} s ago` : "keys last none"];
   };
   // the memory card: ?demo&card=bad|none starts without a readable card (a successful demo format makes it ok). `cardtest` runs ~6 s with

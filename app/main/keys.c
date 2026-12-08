@@ -11,19 +11,22 @@
 #include "player.h"
 #include "events.h"
 #include "settings.h"
+#include "driver/gpio.h"
 
 static const char *TAG = "keys";
 enum { A_NONE, A_PLAY, A_NEXT, A_PREV, A_VOLUP, A_VOLDN, A_STOP, A_N };
 static const char *const ANAME[A_N] = { "none", "play", "next", "prev", "vol+", "vol-", "stop" };
-static const char BTN[NSN_KEY_N] = { 'c', 'p', 'm' };
-static const char *const NVKEY[NSN_KEY_N] = { "key_c", "key_p", "key_m" };
+static const char BTN[NSN_KEY_N] = { 'c', 'p', 'm', 'b' };
+static const char *const NVKEY[NSN_KEY_N] = { "key_c", "key_p", "key_m", "key_b" };
+#define NK_WIRED 3          /* the presets are for the headset buttons; the board key keeps its own map */
 enum { G1, G2, G3, GH, G_N };
 #define CLICK_MS 400        /* how long a click waits for the next one */
 #define HOLD_MS 600
 #define REPEAT_MS 250
 
 static uint8_t s_map[NSN_KEY_N][G_N];
-static const uint8_t PRESET[3][NSN_KEY_N][G_N] = {
+static const uint8_t BOARD_MAP[G_N] = { A_PLAY, A_NEXT, A_PREV, A_STOP };
+static const uint8_t PRESET[3][NK_WIRED][G_N] = {
     /* one button: the usual single-key headset */
     { { A_PLAY, A_NEXT, A_PREV, A_NONE }, { 0 }, { 0 } },
     /* two buttons (+ and -): volume on a click or hold, track on a double click */
@@ -39,7 +42,7 @@ static char s_last[8]; static uint8_t s_last_act; static int64_t s_last_us;
 static void save(int k) { nsn_settings_set_i32(NVKEY[k], s_map[k][0] | s_map[k][1] << 4 | s_map[k][2] << 8 | s_map[k][3] << 12); }
 static void load(void)
 {
-    memcpy(s_map, PRESET[2], sizeof s_map);
+    memcpy(s_map, PRESET[2], sizeof PRESET[2]); memcpy(s_map[NSN_KEY_BOARD], BOARD_MAP, G_N);
     for (int k = 0; k < NSN_KEY_N; k++) {
         int v = nsn_settings_get_i32(NVKEY[k], -1);
         if (v < 0) continue;
@@ -118,7 +121,7 @@ void nsn_keys_event(int key, bool down)
 static int idx(const char *set, char c) { const char *p = strchr(set, c); return p && c ? (int)(p - set) : -1; }
 bool nsn_keys_set(char button, char gesture, const char *action)
 {
-    int k = idx("cpm", button), g = idx("123h", gesture), a = -1;
+    int k = idx("cpmb", button), g = idx("123h", gesture), a = -1;
     for (int i = 0; i < A_N; i++) if (!strcmp(action, ANAME[i])) a = i;
     if (k < 0 || g < 0 || a < 0) return false;
     s_map[k][g] = (uint8_t)a; save(k);
@@ -127,8 +130,8 @@ bool nsn_keys_set(char button, char gesture, const char *action)
 void nsn_keys_preset(int buttons)
 {
     if (buttons < 1 || buttons > 3) return;
-    memcpy(s_map, PRESET[buttons - 1], sizeof s_map);
-    for (int k = 0; k < NSN_KEY_N; k++) save(k);
+    memcpy(s_map, PRESET[buttons - 1], sizeof PRESET[0]);                  /* the first three rows; the board key is not touched */
+    for (int k = 0; k < NK_WIRED; k++) save(k);
 }
 void nsn_keys_line(int k, char *out, int n)
 {
@@ -138,4 +141,27 @@ void nsn_keys_last(char *out, int n)
 {
     if (!s_last[0]) snprintf(out, n, "keys last none");
     else snprintf(out, n, "keys last %s %s %d s ago", s_last, ANAME[s_last_act], (int)((esp_timer_get_time() - s_last_us) / 1000000));
+}
+
+/* ---- the board's own key (BOOT, to ground): polled every 10 ms, a level counts after 3 equal samples (30 ms); the stack is small and in PSRAM (no flash writes here: the actions run in keys_task) ---- */
+static void btn_task(void *arg)
+{
+    const int gpio = (int)(intptr_t)arg;
+    bool down = false; int same = 0;
+    for (;;) {
+        bool now = gpio_get_level((gpio_num_t)gpio) == 0;
+        if (now == down) same = 0;
+        else if (++same >= 3) { down = now; same = 0; nsn_keys_event(NSN_KEY_BOARD, down); }
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+}
+esp_err_t nsn_btn_start(int gpio)
+{
+    if (gpio < 0) { ESP_LOGI(TAG, "no board key"); return ESP_OK; }
+    const gpio_config_t c = { .pin_bit_mask = 1ULL << gpio, .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE };
+    esp_err_t e = gpio_config(&c);
+    if (e != ESP_OK) { ESP_LOGE(TAG, "board key gpio %d: %s", gpio, esp_err_to_name(e)); return e; }
+    if (xTaskCreatePinnedToCoreWithCaps(btn_task, "bootkey", 2048, (void *)(intptr_t)gpio, 3, NULL, 0, MALLOC_CAP_SPIRAM) != pdPASS) return ESP_ERR_NO_MEM;
+    ESP_LOGI(TAG, "board key on gpio %d", gpio);
+    return ESP_OK;
 }
