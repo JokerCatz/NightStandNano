@@ -68,3 +68,10 @@ test('log redaction', () => {
   assert.ok(!W.redact('wifi set a|hunter2hunter2').includes('hunter'));
 });
 
+
+test("parsePolicy: the auto-off line, or null from an older firmware", () => {
+  assert.deepEqual(W.parsePolicy(["wifi connected ip=1.2.3.4 rssi=-50 time=x src=nvs ssid=\"a\"", "wifi policy auto=5 asleep=0"]), { auto: 5, asleep: false });
+  assert.deepEqual(W.parsePolicy(["wifi policy auto=0 asleep=1"]), { auto: 0, asleep: true });
+  assert.equal(W.parsePolicy(["wifi off ip= rssi=0 time=x src=nvs ssid=\"a\""]), null);
+  assert.equal(W.parseWifi(["wifi policy auto=5 asleep=0"]), null);          // the policy line is not a state line (older pages ignore it)
+});

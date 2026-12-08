@@ -61,6 +61,10 @@
 
 Music page > Music library. The box scans the whole card in the background (the first time takes minutes on a big card; it is saved on the card as `_player/index/library.bin`) and knows every song's title, artist and album. You can search by title, artist, album or file name and tap a result to play it, rescan after changing the card, or choose "Shuffle everything". "Play this folder" now plays the folder and everything below it, and at the top of the card that means all your music; shuffle starts on a random song and leans towards newer songs (the last 20 played are not repeated). Over UART or Bluetooth: `lib` (see the command list). The `_player` folder and system folders are never listed.
 
+## Wi-Fi
+
+Settings > Wi-Fi. The box connects at start (to set the clock) and switches Wi-Fi off by itself after 5 idle minutes; you can change the time or turn it off there. It comes back on its own for an internet radio station, a firmware update, or when the clock has never been set (the schedule needs the clock), and it asks for the time again each time it starts. Over UART or Bluetooth: `wifi auto`.
+
 ## Scheduled sleep sound
 
 Settings > Sound > Scheduled sound. Like a repeating alarm, but it only starts white noise or a scene: up to 5 segments (days of the week, start, end, sound, volume) and up to 10 excluded ranges (date and time to date and time; the default 00:00 to 23:59 means whole days). It needs the clock to be set (Wi-Fi time or the page) and uses the box's time zone. Fade in and out take 30 s. What you play yourself always wins: the scheduled sound stops at once and comes back 5 seconds after you stop, for the rest of the window. If you stop the scheduled sound itself, it stays off until the next window. If you leave something paused for 10 minutes it counts as stopped, and the schedule takes over. A run needs at least 5 minutes. Over UART or Bluetooth: `sched` (see the command list).

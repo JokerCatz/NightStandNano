@@ -201,9 +201,11 @@ export function startDemo() {
     if ((m = /^time tz (\S+)$/.exec(cmd))) { if (!tmZoneOk(m[1])) return ["time tz: refused bad zone"]; tm.tz = m[1]; return ["time tz: ok"]; }
     return ["time: unknown"];
   };
+  const wfAuto = { min: 5 };
   const wifiReply = cmd => {
     wfTick(); let m;
-    if (cmd === "wifi") return [`wifi ${wf.state} ip=${wf.ip} rssi=${wf.rssi} time=${tm.src === "none" ? "(unsynced) " : ""}${tmLocal().replace("T", " ")} src=${wf.src} ssid="${wfEsc(wf.ssid)}"`];
+    if ((m = /^wifi auto (off|\d+)$/.exec(cmd))) { wfAuto.min = m[1] === "off" ? 0 : +m[1]; return [`wifi policy auto=${wfAuto.min} asleep=0`]; }
+    if (cmd === "wifi") return [...[`wifi ${wf.state} ip=${wf.ip} rssi=${wf.rssi} time=${tm.src === "none" ? "(unsynced) " : ""}${tmLocal().replace("T", " ")} src=${wf.src} ssid="${wfEsc(wf.ssid)}"`], ...(new URLSearchParams(location.search).get("wifi") === "old" ? [] : [`wifi policy auto=${wfAuto.min} asleep=0`])];
     if (cmd === "wifi scan") {
       const aps = SCAN.map(([r, k, n]) => `wifi ap ${r} ${k} "${wfEsc(n)}"`);
       return { chunks: [[2000, aps], [2400, [`wifi scan: ${aps.length} found`]]] };

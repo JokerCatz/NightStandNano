@@ -55,3 +55,4 @@ void nsn_player_follow_phone(void);              /* speaker mode: play "bt:in" w
 void nsn_player_set_dacmax(uint32_t hz);          /* ceiling for the USB DAC: 0 = auto, else 48000 / 96000 / 192000 / 384000 (anything else is rounded down to a tier); applies from the next track */
 uint32_t nsn_player_dacmax(void);                /* 0 = auto */
 bool nsn_player_can_play(const char *name);       /* a decoder exists for this file name's extension (what `ls` shows inside a zip archive) */
+bool nsn_player_streaming(void);                   /* an http(s) stream is playing or loading */

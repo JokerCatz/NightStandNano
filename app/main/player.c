@@ -49,6 +49,7 @@
 #include "pc/pc_lowrate.h"
 #include "pc/pc_dacmax.h"
 #include "library_svc.h"
+#include "wifi.h"
 
 static const char *TAG = "player";
 #define RING_BYTES (192 * 1024)          /* ~0.5 s of 48 kHz stereo, in PSRAM; a frame is 8 bytes: left-justified int32 L,R (pcm.h) */
@@ -952,6 +953,8 @@ static bool zlist_add(void *ctx, const char *entry)
 }
 static bool playable_name(const char *name) { return backend_for(name) != NULL; }
 bool nsn_player_can_play(const char *name) { return playable_name(name); }
+/* a network stream is playing or loading (Wi-Fi must stay on) */
+bool nsn_player_streaming(void) { return s_active && (!strncmp(s_path, "http://", 7) || !strncmp(s_path, "https://", 8)); }
 
 /* The refusal answer for `play <one VGM or S98>` has to come before the reply, so the file is looked at in the command task's context. Un-gzipping needs far more stack
  * than the console / BLE tasks have (a Stack protection fault was the proof), so the look is done by a small worker with its stack in PSRAM, like the decode task. */
@@ -1028,6 +1031,7 @@ static esp_err_t start_u(const char *path, const char *pick, uint32_t off)
     s_n = 0; s_idx = 0; s_skip = 0; s_hn = 0; s_lib = false; memset(&s_lrec, 0, sizeof s_lrec);
     char zpath[NAME_MAX_]; const char *inner = NULL;
     bool is_http = !strncmp(path, "http://", 7) || !strncmp(path, "https://", 8);
+    if (is_http) nsn_wifi_ensure(15000);                            /* Wi-Fi may be off to save power: bring it up for the stream */
     if (!is_http && path[0] == '/' && nsn_zip_split(path, zpath, sizeof zpath, &inner)) {     /* inside a zip archive */
         nsn_zip_kind_t kind; uint32_t size;
         int rc = nsn_zip_stat(zpath, inner, &kind, &size);

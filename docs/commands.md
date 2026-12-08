@@ -110,7 +110,7 @@ With LDAC or Auracast, heavy effects are suspended automatically; if core 1 is o
 
 | Command | Description |
 |---|---|
-| `wifi` | State and source: `wifi <state> ip= rssi= time= src=nvs\|card\|none ssid="…"`; state is connected / connecting / wrong password / not found / off / no credentials |
+| `wifi` | State and source: `wifi <state> ip= rssi= time= src=nvs\|card\|none ssid="…"`; state is connected / connecting / wrong password / not found / off / no credentials. `wifi` also prints `wifi policy auto=<minutes, 0 = never> asleep=<0\|1>`; `wifi auto off\|on\|<1-240>` sets how many idle minutes switch Wi-Fi off by itself (default 5; `on` = the default). Wi-Fi comes back by itself for an HTTP stream, an update, `wifi on` or `wifi set`, and when the clock was never set (every 10 min) or the last network time sync is over 7 days old. |
 | `wifi on`, `wifi off` | Switch on / off |
 | `wifi set <name>\|<password>` | Save to NVS and reconnect immediately (split at the first `\|`; the password may contain `\|`). The password cannot be read back and does not go into the log; when set over BLE, **the password is sent in plain text** |
 | `wifi forget` | Forget the NVS settings and fall back to `wifi.txt` on the card (if any) |

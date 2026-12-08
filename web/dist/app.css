@@ -2205,5 +2205,9 @@ div.warnbox {
   font-size: .82rem;
   overflow-wrap: anywhere;
 }
+.wlab select.ctl {
+  min-height: 40px;
+  width: 100%;
+}
 
 /* src/css/app.css */

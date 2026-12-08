@@ -95,6 +95,7 @@ void app_main(void)
     ESP_LOGI(TAG, "led: %s", esp_err_to_name(nsn_led_start()));
     nsn_crash_flush();
     if (!nsn_crash_safe_mode()) { nsn_fx_start(); nsn_night_start(); nsn_sched_start(); }
+    nsn_wifi_set_busy(nsn_player_streaming);
     nsn_wifi_start();
     ESP_LOGI(TAG, "ble: %s", esp_err_to_name(nsn_ble_start()));
     ESP_LOGI(TAG, "board display: %s", esp_err_to_name(board_display_init()));      /* extension points (board/board.h): empty on the stock board */

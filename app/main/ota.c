@@ -248,8 +248,7 @@ static esp_http_client_config_t http_cfg(const char *url, sink_t *k)
 static const char *net_ready(void)
 {
     if (!nsn_wifi_enabled() && nsn_wifi_start() == ESP_ERR_NOT_FOUND) return "no_wifi_credentials";
-    for (int i = 0; i < 200 && !nsn_wifi_connected(); i++) vTaskDelay(pdMS_TO_TICKS(100));
-    if (!nsn_wifi_connected()) return "no_wifi";
+    if (!nsn_wifi_ensure(20000)) return "no_wifi";
     for (int i = 0; i < 150 && !nsn_clock_valid(); i++) vTaskDelay(pdMS_TO_TICKS(100));
     return nsn_clock_valid() ? NULL : "clock_not_set";
 }
@@ -295,7 +294,15 @@ static const char *check_latest(void)
     return err;
 }
 
+static void net_task_run(void *arg);
 static void net_task(void *arg)
+{
+    nsn_wifi_hold(1);                                  /* Wi-Fi stays on while the job runs */
+    net_task_run(arg);
+    nsn_wifi_hold(-1);
+    vTaskDelete(NULL);
+}
+static void net_task_run(void *arg)
 {
     bool get = (bool)arg;
     esp_https_ota_handle_t oh = NULL; uint8_t *buf = NULL; bool hashing = false;
@@ -353,7 +360,6 @@ out:
     if (hashing) psa_hash_abort(&sha);
     free(buf);
     J.busy = false;
-    vTaskDelete(NULL);
 }
 
 /* check: only asks the release what is the latest; get: and downloads it (only when it is newer) */

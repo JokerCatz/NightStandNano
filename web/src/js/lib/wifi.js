@@ -31,6 +31,11 @@ export function parseWifi(lines) {
   }
   return null;
 }
+// `wifi policy auto=5 asleep=0` -> { auto: minutes (0 = never off by itself), asleep } | null (an older firmware has no such line)
+export function parsePolicy(lines) {
+  for (const raw of lines || []) { const m = /^wifi policy auto=(\d+) asleep=([01])/.exec(String(raw).trimEnd()); if (m) return { auto: +m[1], asleep: m[2] === "1" }; }
+  return null;
+}
 export function parseScan(lines) {
   const r = { aps: [], status: null, n: 0 };
   for (const raw of lines || []) {
@@ -70,7 +75,7 @@ export function mount(o) {
   const { box, send, sendUntil, getState, isOn, tabOpen } = o;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const elT = (tag, cls, key, params) => { const e = el(tag, cls); setT(e, key, params); return e; };
-  const S = { info: null, scan: { busy: false, aps: null, msg: null }, msg: null, joining: false, tok: 0, lastWifi: undefined };
+  const S = { info: null, policy: null, scan: { busy: false, aps: null, msg: null }, msg: null, joining: false, tok: 0, lastWifi: undefined };
   let timer = 0, refreshing = null;
 
   // ---- layout ----
@@ -85,13 +90,16 @@ export function mount(o) {
   pwBtn.setAttribute("aria-pressed", "false");
   const lab = (key, ...kids) => { const l = el("label", "wlab"); l.append(elT("span", "mut", key), ...kids); return l; };
   const pwRow = el("div", "wpw"); pwRow.append(pwIn, pwBtn);
+  const autoSel = el("select", "ctl");
+  for (const m of [0, 5, 15, 30, 60]) { const op = el("option"); op.value = String(m); autoSel.append(op); }
+  const autoRow = lab("wifi.auto.label", autoSel), autoNote = elT("div", "mut cnote help", "wifi.auto.note");
   const note = elT("div", "mut cnote", "wifi.insecure");
   const limits = elT("div", "mut cnote help", "wifi.limits");
   const joinBtn = elT("button", "ctl primary", "wifi.join"), forgetBtn = elT("button", "ctl", "wifi.forget");
   const act = el("div", "row"); act.style.marginTop = ".7rem"; act.append(joinBtn, forgetBtn);
   const msgEl = el("div", "cmsg"); msgEl.setAttribute("role", "status");
   box.textContent = "";
-  box.append(head, facts, scanRow, scanList, lab("wifi.name.label", nameIn), lab("wifi.pw.label", pwRow), note, limits, act, msgEl);
+  box.append(head, facts, autoRow, autoNote, scanRow, scanList, lab("wifi.name.label", nameIn), lab("wifi.pw.label", pwRow), note, limits, act, msgEl);
   scanRow.style.marginTop = ".8rem";
 
   function setMsg(key, params, kind) { S.msg = key ? { key, params, kind } : null; msgEl.className = "cmsg" + (kind ? " " + kind : ""); if (key) setT(msgEl, key, params); else setRaw(msgEl, ""); }
@@ -104,7 +112,7 @@ export function mount(o) {
     head.className = "cstate";
     if (!p) setT(head, on ? "wifi.reading" : "card.wait");
     else {
-      const k = stateKey(p.state);
+      const k = S.policy && S.policy.asleep && p.state === "off" ? "wifi.state.asleep" : stateKey(p.state);
       if (I.has(k)) setT(head, k); else setRaw(head, p.state);
       if (/wrong|not found/i.test(p.state)) head.classList.add("bad");
       const row = (key, fill) => { facts.append(elT("span", "", key)); const v = el("span"); fill(v); facts.append(v); };
@@ -113,6 +121,13 @@ export function mount(o) {
       if (p.state === "connected" && p.ip && p.ip !== "0.0.0.0") row("wifi.k.ip", v => setRaw(v, p.ip));
       if (p.src !== "none") row("wifi.k.src", v => setT(v, "wifi.src." + p.src));
     }
+    autoRow.hidden = autoNote.hidden = !S.policy;
+    if (S.policy) {
+      for (const op of autoSel.options) { const m = +op.value; setRaw(op, m === 0 ? t("wifi.auto.never") : t("wifi.auto.min", { m })); }
+      if (![...autoSel.options].some(op => +op.value === S.policy.auto)) { const op = el("option"); op.value = String(S.policy.auto); autoSel.append(op); setRaw(op, t("wifi.auto.min", { m: S.policy.auto })); }
+      autoSel.value = String(S.policy.auto);
+    }
+    autoSel.disabled = !on;
     scanBtn.disabled = !on || S.scan.busy;
     setT(scanBtn, S.scan.busy ? "wifi.scan.busyBtn" : "wifi.scan.btn");
     joinBtn.disabled = !on || S.joining;
@@ -143,8 +158,9 @@ export function mount(o) {
     refreshing = (async () => {
       try {
         if (!isOn()) return;
-        const p = parseWifi(await send("wifi"));
+        const r = await send("wifi"), p = parseWifi(r), pol = parsePolicy(r);
         if (p) S.info = p;
+        S.policy = pol;
       } finally { refreshing = null; render(); }
     })();
     return refreshing;
@@ -214,6 +230,7 @@ export function mount(o) {
   }
   function hidePw() { pwIn.type = "password"; pwBtn.setAttribute("aria-pressed", "false"); setT(pwBtn, "wifi.pw.show"); }
   pwBtn.onclick = () => { const show = pwIn.type === "password"; pwIn.type = show ? "text" : "password"; pwBtn.setAttribute("aria-pressed", String(show)); setT(pwBtn, show ? "wifi.pw.hide" : "wifi.pw.show"); };
+  autoSel.onchange = async () => { const m = autoSel.value; await send("wifi auto " + (m === "0" ? "off" : m)); refresh(); };
   joinBtn.onclick = join; forgetBtn.onclick = forget;
   for (const e of [nameIn, pwIn]) e.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); join(); } };
 
@@ -224,7 +241,7 @@ export function mount(o) {
     render();
   }
   function reset() {
-    S.info = null; S.tok++; S.joining = false; S.lastWifi = undefined; S.scan = { busy: false, aps: null, msg: null }; o.onBusy(false);
+    S.info = null; S.policy = null; S.tok++; S.joining = false; S.lastWifi = undefined; S.scan = { busy: false, aps: null, msg: null }; o.onBusy(false);
     setMsg(null); renderScan();
   }
   timer = setInterval(() => { if (isOn() && tabOpen() && !document.hidden && !S.scan.busy && !S.joining) refresh(); }, 10000);   // rssi drifts

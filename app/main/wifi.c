@@ -14,6 +14,8 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/timers.h"
+#include "freertos/task.h"
+#include "esp_timer.h"
 #include "pc/pc_kv.h"
 #include "clock.h"
 #include "settings.h"
@@ -34,6 +36,20 @@ static char s_ip[16];
 static char s_ssid[33];                     /* the network in use (not secret) */
 static TimerHandle_t s_retry;
 static esp_netif_t *s_netif;
+/* ---- power policy: the radio is on only while something needs it (the owner's rule, 2026-12-09: 90 % of the time nothing does) ----
+ * Wi-Fi connects at boot (the clock comes from the network: the box has no RTC), and is switched off by itself after `auto` minutes (default 5) in which nothing used
+ * it. Used = a `wifi on/set/scan`, a firmware update, an HTTP stream playing (busy hook), a hold. It comes back on demand (a radio station, an update, `wifi on`), and by itself
+ * when the clock has never been set (every 10 min, until it is) or the last NTP sync is older than 7 days. Every start asks for a time sync. `wifi off` by hand is respected. */
+#define KEY_AUTO "wifi_auto"
+#define AUTO_DEFAULT_MIN 5
+#define HUNT_EVERY_US (10LL * 60 * 1000000)
+#define RESYNC_AFTER_US (7LL * 24 * 3600 * 1000000)
+static volatile int s_auto_min = AUTO_DEFAULT_MIN;           /* 0 = never switch off by itself */
+static volatile int64_t s_last_use_us, s_stopped_us, s_last_sync_us;
+static volatile int s_hold;
+static volatile bool s_auto_off, s_manual_off;
+static bool (*s_busy)(void);
+static TaskHandle_t s_pol;
 static SemaphoreHandle_t s_lock;            /* start / stop / set / forget / scan: console and BLE tasks may call at the same time */
 
 static void lock(void) { if (s_lock) xSemaphoreTakeRecursive(s_lock, portMAX_DELAY); }
@@ -47,7 +63,7 @@ void nsn_wifi_boot(void)
 
 static void retry_cb(TimerHandle_t t) { if (s_want && !s_scanning) esp_wifi_connect(); }
 
-static void sntp_cb(struct timeval *tv) { nsn_clock_ntp_synced(); ESP_LOGI(TAG, "time from ntp"); }
+static void sntp_cb(struct timeval *tv) { s_last_sync_us = esp_timer_get_time() | 1; nsn_clock_ntp_synced(); ESP_LOGI(TAG, "time from ntp"); }
 
 /* Why the last attempt failed, from the disconnect event: bad passphrase shows as auth failure or a 4-way handshake that never finishes */
 static state_t state_of_reason(int r)
@@ -84,7 +100,8 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         snprintf(s_ip, sizeof s_ip, IPSTR, IP2STR(&e->ip_info.ip));
         s_up = true; s_state = ST_CONNECTED;
         ESP_LOGI(TAG, "connected, ip %s", s_ip);                       /* never the network name */
-        if (!esp_sntp_enabled()) {
+        if (esp_sntp_enabled()) esp_sntp_restart();                    /* a start after a stop: ask for the time now, not at the next hourly poll */
+        else {
             esp_sntp_config_t sc = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
             sc.sync_cb = sntp_cb;
             esp_netif_sntp_init(&sc);
@@ -129,9 +146,12 @@ static esp_err_t driver_up(void)
     return esp_wifi_set_mode(WIFI_MODE_STA);
 }
 
+static void policy_start(void);
 esp_err_t nsn_wifi_start(void)
 {
     lock();
+    s_manual_off = false; s_auto_off = false; nsn_wifi_touch();
+    policy_start();
     if (s_want) { unlock(); return ESP_OK; }
     char ssid[33], pass[64];
     src_t src = load_creds(ssid, pass);
@@ -157,15 +177,67 @@ esp_err_t nsn_wifi_start(void)
     return e;
 }
 
-void nsn_wifi_stop(void)
+void nsn_wifi_touch(void) { s_last_use_us = esp_timer_get_time(); }
+void nsn_wifi_hold(int delta) { s_hold += delta; if (s_hold < 0) s_hold = 0; nsn_wifi_touch(); }
+void nsn_wifi_set_busy(bool (*f)(void)) { s_busy = f; }
+
+static void stop_impl(bool by_policy)
 {
     lock();
+    s_manual_off = !by_policy;
+    s_auto_off = by_policy;
+    s_stopped_us = esp_timer_get_time();
     if (s_want) {
         s_want = false; s_up = false; s_ip[0] = 0; s_state = ST_OFF;
         if (s_retry) xTimerStop(s_retry, 0);
         esp_wifi_disconnect(); esp_wifi_stop(); esp_wifi_deinit();
     } else if (s_state != ST_NOCRED) s_state = ST_OFF;
     unlock();
+}
+void nsn_wifi_stop(void) { stop_impl(false); }
+
+/* on demand: start Wi-Fi when it is off and wait for the connection (the caller's task blocks); false when there is no network */
+bool nsn_wifi_ensure(int timeout_ms)
+{
+    nsn_wifi_touch();
+    if (!s_want) { s_manual_off = false; if (nsn_wifi_start() == ESP_ERR_NOT_FOUND) return false; }
+    for (int i = 0; i < timeout_ms / 100 && !s_up; i++) vTaskDelay(pdMS_TO_TICKS(100));
+    return s_up;
+}
+
+static void policy_tick(void)
+{
+    const int64_t now = esp_timer_get_time();
+    const int mins = s_auto_min;
+    if (s_want) {
+        if (mins <= 0) return;
+        if (s_hold > 0 || s_scanning || (s_busy && s_busy())) { s_last_use_us = now; return; }
+        if (now - s_last_use_us > (int64_t)mins * 60 * 1000000) { ESP_LOGI(TAG, "idle for %d min: Wi-Fi off (it comes back when something needs it)", mins); stop_impl(true); }
+    } else if (mins > 0 && !s_manual_off && s_state == ST_OFF && s_src != SRC_NONE && now - s_stopped_us > HUNT_EVERY_US) {
+        const bool need = !nsn_clock_valid() || (s_last_sync_us && now - s_last_sync_us > RESYNC_AFTER_US);
+        if (need) { ESP_LOGI(TAG, "clock %s: Wi-Fi on for a time sync", nsn_clock_valid() ? "not synced for 7 days" : "never set"); nsn_wifi_start(); }
+        else s_stopped_us = now;                          /* looked, nothing to do: look again in 10 min */
+    }
+}
+static void policy_task(void *a) { (void)a; for (;;) { vTaskDelay(pdMS_TO_TICKS(30000)); policy_tick(); } }
+static void policy_start(void)
+{
+    if (s_pol) return;
+    char b[8];
+    if (nsn_settings_get_str(KEY_AUTO, b, sizeof b)) { int v = atoi(b); if (v >= 0 && v <= 240) s_auto_min = v; }
+    xTaskCreatePinnedToCoreWithCaps(policy_task, "wifipol", 4096, NULL, 2, &s_pol, 0, MALLOC_CAP_SPIRAM);
+}
+
+/* `wifi auto` -> the line; `wifi auto off|on|<minutes>` sets it (0 / off: never off by itself; on: the default) */
+void nsn_wifi_policy_line(char *out, int n) { snprintf(out, n, "wifi policy auto=%d asleep=%d", (int)s_auto_min, s_auto_off ? 1 : 0); }
+const char *nsn_wifi_auto_set(const char *v)
+{
+    int m = !strcmp(v, "off") ? 0 : !strcmp(v, "on") ? AUTO_DEFAULT_MIN : atoi(v);
+    if ((m == 0 && strcmp(v, "off") && strcmp(v, "0")) || m < 0 || m > 240) return "off, on, or 1-240 minutes";
+    char b[8]; snprintf(b, sizeof b, "%d", m);
+    if (!nsn_settings_set_str(KEY_AUTO, b)) return "cannot store";
+    s_auto_min = m; nsn_wifi_touch();
+    return NULL;
 }
 
 bool nsn_wifi_connected(void) { return s_up; }

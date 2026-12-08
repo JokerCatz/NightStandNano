@@ -137,3 +137,13 @@ This was the state of the code, not a decision taken at the time; it is written 
 **Playing.** `play <folder>` that is in the index sets the playlist to the range (`s_lib`, `s_lfirst`, `s_n`); entry paths are read from the index when needed. Shuffle there is the weighted pick (`pc_wscope`: newer ID3 date 4x / 2x, the last 20 tracks 0, the weights built once per range); the first track is random too. A folder that is not in the index (a zip, an empty folder, no index yet) is played the old way. If the index is replaced during playback the indices may shift; a track that is gone is skipped like an unreadable one.
 
 **Web.** Music page > Music library: the count, search (title, artist, album, file name; CJK works because only ASCII is case-folded), Rescan, and "Shuffle everything" (`mode shuffle` + `play /sdcard`).
+
+## Wi-Fi switches itself off (0.4.1, recorded 2026-12-09)
+
+**Rule (owner).** About 90 % of the time nothing needs the network, and the box has no RTC drift problem worth a permanent radio (the system clock runs from the crystal, a couple of seconds a day). So: Wi-Fi connects at boot, only to set the clock, and is switched off by itself after `auto` idle minutes (setting `wifi_auto`, default 5, `0` = never; web: Settings > Wi-Fi). It is a setting, but off-by-itself is the default.
+
+**What counts as use** (`wifi.c` policy task, every 30 s): `wifi on` / `set` / `scan`, a firmware update job (`nsn_wifi_hold`), an HTTP stream playing or loading (the busy hook `nsn_player_streaming`). Merely reading `wifi` status (the page does it every 10 s) does not.
+
+**What switches it on again:** playing an HTTP radio station (`start_u` calls `nsn_wifi_ensure(15 s)` and waits), `ota check` / `get` (waits for the connection and then for the clock, because the HTTPS check needs the date), `wifi on` / `set`, and the clock hunt: with Wi-Fi off and the clock never set, or the last NTP sync older than 7 days, it comes on every 10 minutes (once the 10 minutes since the stop have passed) until the clock is set, so a box that booted before the router did still gets its time for the schedule. Every start asks for a new time sync (`esp_sntp_restart`). A `wifi off` typed by hand is respected (no clock hunt, no auto-on except what the user asks for).
+
+**Status.** `wifi` keeps its old line and adds `wifi policy auto=<n> asleep=<0|1>` (old pages ignore the line). The page shows "off to save power" while asleep.

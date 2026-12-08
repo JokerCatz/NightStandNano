@@ -16,6 +16,12 @@ esp_err_t nsn_wifi_start(void);        /* idempotent; ESP_ERR_NOT_FOUND when the
 void      nsn_wifi_stop(void);
 bool      nsn_wifi_connected(void);
 bool      nsn_wifi_enabled(void);       /* started (connected or still trying): the radio is in use */
+bool      nsn_wifi_ensure(int timeout_ms);   /* on demand: start when off, wait for the connection; false = no network */
+void      nsn_wifi_touch(void);          /* something used Wi-Fi just now (restarts the idle time) */
+void      nsn_wifi_hold(int delta);      /* +1 / -1: a job (a firmware download) needs Wi-Fi until released */
+void      nsn_wifi_set_busy(bool (*f)(void));   /* polled: true while something streams over Wi-Fi */
+void      nsn_wifi_policy_line(char *out, int n);   /* "wifi policy auto=<minutes, 0 = never off> asleep=<0|1>" */
+const char *nsn_wifi_auto_set(const char *v);       /* "off" | "on" | minutes; NULL = stored, else the refusal */
 void      nsn_wifi_boot(void);          /* create the lock, quiet the driver's own logs (they print the network name); call before any other */
 void      nsn_wifi_status(char *out, int n);     /* state, ip, rssi, time, src, ssid */
 /* NULL = stored and connecting; otherwise the reason it was refused. Separator rule is the caller's: ssid and pass are already split. */

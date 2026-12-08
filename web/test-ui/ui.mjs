@@ -469,6 +469,18 @@ await check("restart: the button asks first, Cancel sends nothing, Restart sends
   return "ok";
 });
 
+await check("wifi: the auto-off setting is shown and changes with `wifi auto`", async () => {
+  await go("settings/wifi"); await sleep(1500);
+  need(!(await page.$eval("#wifiBox select", e => e.closest("label").hidden)), "no auto-off setting");
+  need((await page.$eval("#wifiBox select", e => e.value)) === "5", "default is not 5 minutes");
+  if (BOX) return "shown (not changed on the real box)";
+  await page.selectOption("#wifiBox select", "15"); await sleep(800);
+  need(/> wifi auto 15/.test(await page.$eval("#log", e => e.textContent)), "no `wifi auto 15`");
+  await page.selectOption("#wifiBox select", "0"); await sleep(800);
+  need(/> wifi auto off/.test(await page.$eval("#log", e => e.textContent)), "no `wifi auto off`");
+  return "ok";
+});
+
 await check("update: check shows the latest version; the update waits for the agreement, shows progress", async () => {
   await go("settings/update"); await sleep(1500);
   need(!(await page.$eval("#otaCheck", e => e.disabled)), "check button disabled");

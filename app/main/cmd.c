@@ -711,10 +711,15 @@ static void h_spec(o_t *o, char *args)
  * The line is never echoed or logged, and no reply contains the password. */
 static void h_wifi(o_t *o, char *args)
 {
-    if (!args) { char b[260]; nsn_wifi_status(b, sizeof b); say(o, "%s", b); }
+    if (!args) { char b[260]; nsn_wifi_status(b, sizeof b); say(o, "%s", b); nsn_wifi_policy_line(b, sizeof b); say(o, "%s", b); }
+    else if (!strncmp(args, "auto", 4) && (args[4] == 0 || args[4] == ' ')) {
+        if (args[4]) { const char *why = nsn_wifi_auto_set(args + 5); if (why) { say(o, "wifi auto: refused %s", why); return; } }
+        char b[80]; nsn_wifi_policy_line(b, sizeof b); say(o, "%s", b);
+    }
     else if (!strcmp(args, "on")) say(o, "wifi on: %s", esp_err_to_name(nsn_wifi_start()));
     else if (!strcmp(args, "off")) { nsn_wifi_stop(); say(o, "wifi off"); }
     else if (!strncmp(args, "set ", 4)) {
+        nsn_wifi_touch();
         char *sep = strchr(args + 4, '|');           /* the FIRST '|' separates: a password may contain '|' */
         if (!sep) { say(o, "wifi set: refused usage: wifi set <ssid>|<password>"); return; }
         *sep = 0;
