@@ -98,8 +98,9 @@ export function mountRadio({ favBox, findBox, send, refresh, connected }) {
   const file = el("input", { type: "file", hidden: true, accept: ".json,application/json" });
   const bExport = k(el("button", { type: "button", disabled: true }), "rn.export");
   const bImport = k(el("button", { type: "button" }), "rn.import");
+  const bSort = k(el("button", { type: "button", disabled: true }), "rn.sort");
   favBox.textContent = "";
-  favBox.append(favUl, el("div", { class: "row", style: "margin-top:.5rem" }, bExport, bImport, file), favNote);
+  favBox.append(favUl, el("div", { class: "row", style: "margin-top:.5rem" }, bExport, bImport, bSort, file), favNote);
 
   // empty: the key of the text shown when the list is empty
   function renderSaved(empty) {
@@ -110,10 +111,13 @@ export function mountRadio({ favBox, findBox, send, refresh, connected }) {
       const del = el("button", { type: "button", class: "star" }, "✕");
       ka(del, "aria", "rn.removeAria", { name: s.name }); ka(del, "title", "rn.removeTitle");
       del.onclick = () => removeAt(s.n);
-      favUl.append(el("li", { class: "rrow" }, main, del));
+      const up = el("button", { type: "button", class: "star", disabled: s.n === 1 }, "▲"), dn = el("button", { type: "button", class: "star", disabled: s.n === saved.length }, "▼");
+      ka(up, "aria", "rn.upAria", { name: s.name }); ka(up, "title", "rn.up"); ka(dn, "aria", "rn.downAria", { name: s.name }); ka(dn, "title", "rn.down");
+      up.onclick = () => moveTo(s.n, s.n - 1); dn.onclick = () => moveTo(s.n, s.n + 1);
+      favUl.append(el("li", { class: "rrow" }, main, up, dn, del));
     }
     if (!saved.length) favUl.append(k(el("li", { class: "mut rempty" }), empty || "rn.empty"));
-    bExport.disabled = !saved.length;
+    bExport.disabled = !saved.length; bSort.disabled = saved.length < 2;
     renderResults();
   }
   async function reload() {
@@ -123,6 +127,15 @@ export function mountRadio({ favBox, findBox, send, refresh, connected }) {
     for (const l of r) { const m = l.match(/^(\d+) (.*) (https?:\/\/\S+)\s*$/); if (m) saved.push({ n: +m[1], name: m[2], url: m[3] }); }
     renderSaved();
   }
+  // the order of the list is the order in radio.txt: `radio mv <from> <to>` (1-based) and `radio sort` (by name); an older firmware answers `?`
+  async function reorder(cmd, okKey) {
+    const r = await send(cmd), ok = r.some((l) => /^radio (mv|sort): ok/.test(l));
+    await reload();
+    const line = r.find((l) => /^radio (mv|sort)/.test(l));
+    say(favNote, ok ? okKey : "rn.moveFailed", ok ? null : { why: line || r[0] || { t: "rn.noReply" } }, !ok);
+  }
+  const moveTo = (from, to) => reorder(`radio mv ${from} ${to}`, "rn.moved");
+  bSort.onclick = () => reorder("radio sort", "rn.sorted");
   async function removeAt(n) {
     const r = await send("radio del " + n);
     const ok = r.some((l) => l.startsWith("radio del: ok"));

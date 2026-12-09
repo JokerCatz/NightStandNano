@@ -281,6 +281,19 @@ await check("radio: favourites listed, tap plays", async () => {
   return `${names[0]}; ${rs.trim().slice(0, 50)}`;
 });
 
+await check("radio: favourites move up and down and sort by name", async () => {
+  await go("radio");
+  await until(async () => { const t = await texts("#favBox .rmain .rname"); return t.length >= 3 ? t : null; }, 10000, "favourites");
+  need(await page.$eval("#favBox .rrow:first-child .star", e => e.disabled), "the first row can move up");
+  await page.locator("#favBox .rrow:nth-child(3) .star").first().click();
+  const moved = await until(async () => { const t = await texts("#favBox .rmain .rname"); return /Radio Paradise/.test(t[2]) ? t : null; }, 8000, "moved");
+  need(/Salad/.test(moved[0]) && /Radio Paradise/.test(moved[2]) && !/Radio Paradise/.test(moved[1]), "after a move: " + moved.join(" | "));
+  await page.click("#favBox .row button:nth-child(3)");
+  const sorted = await until(async () => { const t = await texts("#favBox .rmain .rname"); return /Radio Paradise/.test(t[0]) ? t : null; }, 8000, "sorted");
+  need(/SomaFM/.test(sorted[1]), "after the sort: " + sorted.join(" | "));
+  return sorted.join(" | ").slice(0, 80);
+});
+
 await check("radio: search, star saves with feedback, ✕ removes", async () => {
   const before = (await texts("#favBox .rmain .rname")).length;
   await page.fill("#findBox input[type=search]", BOX ? "lofi" : "");    // the demo fakes radio-browser with a few stations

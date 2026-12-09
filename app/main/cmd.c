@@ -364,6 +364,18 @@ static void h_radio(o_t *o, char *args)
         else say(o, "radio add: %s", k == -2 ? "list full" : k == -3 ? "cannot write the card" : "refused");
         return;
     }
+    if (!strncmp(args, "mv ", 3)) {                        /* radio mv <from> <to>: 1-based, the others shift */
+        int a, b;
+        if (sscanf(args + 3, "%d %d", &a, &b) != 2) { say(o, "radio mv: <from> <to>"); return; }
+        int r = nsn_radio_mv(a - 1, b - 1);
+        say(o, "radio mv: %s", r == 0 ? "ok" : r == -3 ? "cannot write the card" : "refused");
+        return;
+    }
+    if (!strcmp(args, "sort")) {
+        int r = nsn_radio_sort();
+        say(o, "radio sort: %s", r == 0 ? "ok" : r == -3 ? "cannot write the card" : "refused");
+        return;
+    }
     if (!strncmp(args, "del ", 4)) {
         say(o, "radio del: %s", nsn_radio_del(atoi(args + 4) - 1) == 0 ? "ok" : "failed");
         return;

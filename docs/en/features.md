@@ -16,7 +16,7 @@
     (the table is at the end of `docs/requirements.md`).
 - Internet radio: http / https, MP3 / AAC / Ogg, ICY titles, `.pls` / `.m3u`, HLS (`.m3u8`: TS / AAC and packed AAC / MP3 segments, live and finished playlists, the master
   playlist's audio variant picked automatically). fMP4 (CMAF), AC-3 / E-AC-3 and encrypted (AES-128 / SAMPLE-AES) streams are refused with the reason in the status line.
-  The control page can search stations (radio-browser); favourites are kept in `radio.txt` on the card.
+  The control page can search stations (radio-browser); favourites are kept in `radio.txt` on the card and can be moved up / down or sorted by name.
 - A phone streaming in over Bluetooth, played to the DAC (speaker mode, SBC / AAC).
 - White noise in 8 colours; scenes (up to 3 looping ambient layers mixed): read straight from a scene pack in `_player/sleep/` on the card, never unpacked:
   `library_nano.muk` (every sound MP3 44.1 kHz, made with `tools/make_nano_pack.py`) when it is there, else sleepmixer's `library.muk` (the same file and path as JukeDial).

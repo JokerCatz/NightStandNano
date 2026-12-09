@@ -552,6 +552,52 @@ int nsn_radio_add(const char *name, const char *url)
     if (save_list() != 0) { s_list_n--; return -3; }
     return s_list_n;
 }
+int nsn_radio_mv(int from, int to)
+{
+    nsn_radio_load();
+    if (!s_list || from < 0 || from >= s_list_n || to < 0 || to >= s_list_n) return -1;
+    if (from == to) return 0;
+    pc_station_t keep = s_list[from];
+    if (from < to) memmove(&s_list[from], &s_list[from + 1], sizeof(pc_station_t) * (size_t)(to - from));
+    else memmove(&s_list[to + 1], &s_list[to], sizeof(pc_station_t) * (size_t)(from - to));
+    s_list[to] = keep;
+    if (save_list() != 0) {                                  /* put it back */
+        pc_station_t k2 = s_list[to];
+        if (from < to) memmove(&s_list[from + 1], &s_list[from], sizeof(pc_station_t) * (size_t)(to - from));
+        else memmove(&s_list[to], &s_list[to + 1], sizeof(pc_station_t) * (size_t)(from - to));
+        s_list[from] = k2;
+        return -3;
+    }
+    return 0;
+}
+
+static int name_cmp(const char *a, const char *b)
+{
+    for (;; a++, b++) {
+        int x = (unsigned char)*a, y = (unsigned char)*b;
+        if (x >= 'A' && x <= 'Z') x += 32;
+        if (y >= 'A' && y <= 'Z') y += 32;
+        if (x != y) return x - y;
+        if (!x) return 0;
+    }
+}
+int nsn_radio_sort(void)
+{
+    nsn_radio_load();
+    if (!s_list || s_list_n < 1) return -1;
+    pc_station_t *old = malloc(sizeof(pc_station_t) * (size_t)s_list_n);
+    if (!old) return -3;
+    memcpy(old, s_list, sizeof(pc_station_t) * (size_t)s_list_n);
+    for (int i = 1; i < s_list_n; i++) {                     /* insertion sort: stable, at most a few dozen entries */
+        pc_station_t k = s_list[i]; int j = i - 1;
+        while (j >= 0 && name_cmp(s_list[j].name, k.name) > 0) { s_list[j + 1] = s_list[j]; j--; }
+        s_list[j + 1] = k;
+    }
+    int r = save_list() == 0 ? 0 : -3;
+    if (r) memcpy(s_list, old, sizeof(pc_station_t) * (size_t)s_list_n);
+    free(old);
+    return r;
+}
 int nsn_radio_del(int i)
 {
     nsn_radio_load();

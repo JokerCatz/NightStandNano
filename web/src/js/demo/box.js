@@ -361,6 +361,12 @@ export function startDemo() {
       if (i < 0) { if (stations.length >= 40) return ["radio add: list full"]; stations.push({ name, url }); i = stations.length - 1; }
       return ["radio add: " + (i + 1)];
     }
+    if (cmd.startsWith("radio mv ")) {
+      const [a, b] = cmd.slice(9).split(" ").map(Number);
+      if (!(a >= 1 && a <= stations.length && b >= 1 && b <= stations.length)) return ["radio mv: refused"];
+      stations.splice(b - 1, 0, stations.splice(a - 1, 1)[0]); return ["radio mv: ok"];
+    }
+    if (cmd === "radio sort") { if (!stations.length) return ["radio sort: refused"]; stations.sort((x, y) => (x.name.toLowerCase() < y.name.toLowerCase() ? -1 : x.name.toLowerCase() > y.name.toLowerCase() ? 1 : 0)); return ["radio sort: ok"]; }
     if (cmd.startsWith("radio del ")) { const n = +cmd.slice(10); if (n >= 1 && n <= stations.length) { stations.splice(n - 1, 1); return ["radio del: ok"]; } return ["radio del: failed"]; }
     if (cmd === "lrc") {
       const b = enc.encode(DEMO_LRC), out = ["lrc begin " + b.length];

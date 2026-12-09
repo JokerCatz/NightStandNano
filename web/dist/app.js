@@ -240,6 +240,14 @@
         "lang.auto": { en: "Browser default", "zh-TW": "\u8DDF\u96A8\u700F\u89BD\u5668", "zh-CN": "\u8DDF\u968F\u6D4F\u89C8\u5668" },
         "rn.needConn": { en: "Connect to the device first.", "zh-TW": "\u8ACB\u5148\u9023\u7DDA\u5230\u88DD\u7F6E\u3002", "zh-CN": "\u8BF7\u5148\u8FDE\u63A5\u5230\u8BBE\u5907\u3002" },
         "rn.sent": { en: "Sent. Waiting for the station to connect\u2026", "zh-TW": "\u5DF2\u9001\u51FA\uFF0C\u7B49\u5F85\u96FB\u53F0\u9023\u7DDA\u2026", "zh-CN": "\u5DF2\u53D1\u9001\uFF0C\u7B49\u5F85\u7535\u53F0\u8FDE\u63A5\u2026" },
+        "rn.up": { en: "Move up", "zh-TW": "\u4E0A\u79FB", "zh-CN": "\u4E0A\u79FB" },
+        "rn.down": { en: "Move down", "zh-TW": "\u4E0B\u79FB", "zh-CN": "\u4E0B\u79FB" },
+        "rn.upAria": { en: "Move {name} up", "zh-TW": "\u628A {name} \u4E0A\u79FB", "zh-CN": "\u628A {name} \u4E0A\u79FB" },
+        "rn.downAria": { en: "Move {name} down", "zh-TW": "\u628A {name} \u4E0B\u79FB", "zh-CN": "\u628A {name} \u4E0B\u79FB" },
+        "rn.sort": { en: "Sort by name", "zh-TW": "\u4F9D\u540D\u7A31\u6392\u5E8F", "zh-CN": "\u6309\u540D\u79F0\u6392\u5E8F" },
+        "rn.moved": { en: "Moved.", "zh-TW": "\u5DF2\u79FB\u52D5\u3002", "zh-CN": "\u5DF2\u79FB\u52A8\u3002" },
+        "rn.sorted": { en: "Sorted by name.", "zh-TW": "\u5DF2\u4F9D\u540D\u7A31\u6392\u5E8F\u3002", "zh-CN": "\u5DF2\u6309\u540D\u79F0\u6392\u5E8F\u3002" },
+        "rn.moveFailed": { en: "Could not reorder: {why}", "zh-TW": "\u7121\u6CD5\u8ABF\u6574\u9806\u5E8F\uFF1A{why}", "zh-CN": "\u65E0\u6CD5\u8C03\u6574\u987A\u5E8F\uFF1A{why}" },
         "rn.export": { en: "Export", "zh-TW": "\u532F\u51FA", "zh-CN": "\u5BFC\u51FA" },
         "rn.import": { en: "Import", "zh-TW": "\u532F\u5165", "zh-CN": "\u5BFC\u5165" },
         "rn.removeAria": { en: "Remove {name}", "zh-TW": "\u79FB\u9664 {name}", "zh-CN": "\u79FB\u9664 {name}" },
@@ -7369,8 +7377,9 @@
     const file = el2("input", { type: "file", hidden: true, accept: ".json,application/json" });
     const bExport = k(el2("button", { type: "button", disabled: true }), "rn.export");
     const bImport = k(el2("button", { type: "button" }), "rn.import");
+    const bSort = k(el2("button", { type: "button", disabled: true }), "rn.sort");
     favBox.textContent = "";
-    favBox.append(favUl, el2("div", { class: "row", style: "margin-top:.5rem" }, bExport, bImport, file), favNote);
+    favBox.append(favUl, el2("div", { class: "row", style: "margin-top:.5rem" }, bExport, bImport, bSort, file), favNote);
     function renderSaved(empty) {
       favUl.textContent = "";
       for (const s of saved2) {
@@ -7383,10 +7392,18 @@
         ka(del, "aria", "rn.removeAria", { name: s.name });
         ka(del, "title", "rn.removeTitle");
         del.onclick = () => removeAt(s.n);
-        favUl.append(el2("li", { class: "rrow" }, main, del));
+        const up = el2("button", { type: "button", class: "star", disabled: s.n === 1 }, "\u25B2"), dn = el2("button", { type: "button", class: "star", disabled: s.n === saved2.length }, "\u25BC");
+        ka(up, "aria", "rn.upAria", { name: s.name });
+        ka(up, "title", "rn.up");
+        ka(dn, "aria", "rn.downAria", { name: s.name });
+        ka(dn, "title", "rn.down");
+        up.onclick = () => moveTo(s.n, s.n - 1);
+        dn.onclick = () => moveTo(s.n, s.n + 1);
+        favUl.append(el2("li", { class: "rrow" }, main, up, dn, del));
       }
       if (!saved2.length) favUl.append(k(el2("li", { class: "mut rempty" }), empty || "rn.empty"));
       bExport.disabled = !saved2.length;
+      bSort.disabled = saved2.length < 2;
       renderResults();
     }
     async function reload() {
@@ -7403,6 +7420,14 @@
       }
       renderSaved();
     }
+    async function reorder(cmd, okKey) {
+      const r = await send2(cmd), ok2 = r.some((l) => /^radio (mv|sort): ok/.test(l));
+      await reload();
+      const line2 = r.find((l) => /^radio (mv|sort)/.test(l));
+      say(favNote, ok2 ? okKey : "rn.moveFailed", ok2 ? null : { why: line2 || r[0] || { t: "rn.noReply" } }, !ok2);
+    }
+    const moveTo = (from, to) => reorder(`radio mv ${from} ${to}`, "rn.moved");
+    bSort.onclick = () => reorder("radio sort", "rn.sorted");
     async function removeAt(n) {
       const r = await send2("radio del " + n);
       const ok2 = r.some((l) => l.startsWith("radio del: ok"));
@@ -8331,7 +8356,7 @@
       init_events();
       init_evfeed();
       init_sheet();
-      BUILD = true ? "187bef67" : "dev";
+      BUILD = true ? "072a19f6" : "dev";
       HIST = { c0: [], c1: [], mem: [] };
       HIST_N = 120;
       SYS = null;
@@ -10550,6 +10575,17 @@
           i = stations.length - 1;
         }
         return ["radio add: " + (i + 1)];
+      }
+      if (cmd.startsWith("radio mv ")) {
+        const [a, b] = cmd.slice(9).split(" ").map(Number);
+        if (!(a >= 1 && a <= stations.length && b >= 1 && b <= stations.length)) return ["radio mv: refused"];
+        stations.splice(b - 1, 0, stations.splice(a - 1, 1)[0]);
+        return ["radio mv: ok"];
+      }
+      if (cmd === "radio sort") {
+        if (!stations.length) return ["radio sort: refused"];
+        stations.sort((x, y) => x.name.toLowerCase() < y.name.toLowerCase() ? -1 : x.name.toLowerCase() > y.name.toLowerCase() ? 1 : 0);
+        return ["radio sort: ok"];
       }
       if (cmd.startsWith("radio del ")) {
         const n = +cmd.slice(10);
