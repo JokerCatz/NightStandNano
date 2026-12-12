@@ -113,7 +113,12 @@ static void runner(void *arg)
             if (gen != s_my_gen) { s_owner = false; ESP_LOGI(TAG, "somebody started something: the scheduled sound is replaced"); }          /* the player replaced our sound itself */
             else if (!act) { s_owner = false; if (s_key != -1) s_suppress = s_key; ESP_LOGI(TAG, "the scheduled sound ended or was stopped"); }
             else if (seg < 0 || key != s_key) {                                                                                         /* the window ended, was cut, or was edited */
-                if (seg < 0) { nsn_player_sleep_s(FADE_OUT_S); s_owner = false; ESP_LOGI(TAG, "schedule over: fading out"); }
+                if (seg < 0) {
+                    /* the timer set at the start of the run ends at this very minute, and its own fade (the last 30 s) has just played: setting a new 30 s
+                     * timer now would put the volume back to full and fade again (two fades). Only a run that ends early (cut, edited) gets the fade here. */
+                    nsn_player_info_t pi; nsn_player_info(&pi);
+                    if (!(nsn_player_sleep_armed() && pi.sleep_left_s <= FADE_OUT_S)) nsn_player_sleep_s(FADE_OUT_S);
+                    s_owner = false; ESP_LOGI(TAG, "schedule over: fading out"); }
                 else { s_key = key; nsn_player_sleep_s(left); s_run_left_set = left; }
             }
         }

@@ -1153,6 +1153,7 @@ int nsn_player_sink(void) { return s_sink; }
 void nsn_player_skip(int dir) { if (s_active) s_skip = dir < 0 ? -1 : 1; }
 bool nsn_player_active(void) { return s_active; }
 
+bool nsn_player_sleep_armed(void) { return s_sleep_deadline_us != 0; }
 void nsn_player_sleep_s(int seconds)
 {
     s_sleep_deadline_us = seconds > 0 ? esp_timer_get_time() + (int64_t)seconds * 1000000 : 0;

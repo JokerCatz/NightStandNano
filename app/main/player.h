@@ -43,6 +43,7 @@ void nsn_player_ramp_dump(char *out, int n);      /* debug */
 void nsn_player_set_mode(int m);                 /* 0 folder repeat, 1 shuffle, 2 repeat one, 3 once */
 int  nsn_player_mode(void);
 void nsn_player_skip(int dir);                 /* +1 next, -1 previous (folder play) */
+bool nsn_player_sleep_armed(void);             /* a sleep timer is set (also in its last seconds, when sleep_left_s in the info is already 0) */
 void nsn_player_sleep_s(int seconds);          /* the same in seconds (the schedule ends a run at a minute boundary) */
 esp_err_t nsn_player_play_fade(const char *path, int fade_s);   /* like nsn_player_play; the session fades in over fade_s seconds */
 uint32_t nsn_player_play_gen(void);            /* counts every start (play, scene, radio, phone stream): a change = somebody started something */
