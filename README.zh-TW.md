@@ -7,6 +7,12 @@
 無螢幕的 ESP32-S31 音樂盒：TF 卡、網路電台或手機串流進來；USB-C DAC、藍牙耳機（含 LDAC）或 Auracast 廣播出去；用藍牙從網頁遙控；只有一顆狀態 LED。
 可以放在床頭，也可以放在客廳或書桌；「NightStand」只是名字。控制頁與燒錄頁都有英文、繁體中文、簡體中文。
 
+## 控制頁面
+
+| 連線（Web Bluetooth） | 播放中 | 電台收藏 | 環境音 | 設定 |
+|---|---|---|---|---|
+| <img src="docs/images/connect.jpg" width="180" alt="連線（Web Bluetooth）"> | <img src="docs/images/now-playing.jpg" width="180" alt="播放中"> | <img src="docs/images/radio.jpg" width="180" alt="電台收藏"> | <img src="docs/images/ambient.jpg" width="180" alt="環境音"> | <img src="docs/images/settings.jpg" width="180" alt="設定"> |
+
 ## 快速開始
 
 1. 到 [Releases](https://github.com/JokerCatz/NightStandNano/releases/latest) 下載 `NightStandNano-<版本>-full.bin`。

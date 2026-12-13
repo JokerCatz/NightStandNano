@@ -8,6 +8,12 @@ A headless audio box on an ESP32-S31 board. **In:** a TF card, internet radio, o
 (LDAC / AAC / SBC) or an Auracast broadcast. **Control:** a web page over Bluetooth LE (Web Bluetooth): no app, no screen, one RGB status LED.
 It can sit on a nightstand, a desk or a shelf; "NightStand" is just the name. The control page and the flasher are in English, Traditional Chinese and Simplified Chinese.
 
+## The control page
+
+| Connect (Web Bluetooth) | Now playing | Radio favourites | Ambient sound | Settings |
+|---|---|---|---|---|
+| <img src="docs/images/connect.jpg" width="180" alt="Connect (Web Bluetooth)"> | <img src="docs/images/now-playing.jpg" width="180" alt="Now playing"> | <img src="docs/images/radio.jpg" width="180" alt="Radio favourites"> | <img src="docs/images/ambient.jpg" width="180" alt="Ambient sound"> | <img src="docs/images/settings.jpg" width="180" alt="Settings"> |
+
 ## Quick start
 
 1. Download `NightStandNano-<version>-full.bin` from the [latest release](https://github.com/JokerCatz/NightStandNano/releases/latest).
