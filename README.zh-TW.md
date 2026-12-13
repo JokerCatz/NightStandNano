@@ -9,9 +9,13 @@
 
 ## 控制頁面
 
-| 連線（Web Bluetooth） | 播放中 | 電台收藏 | 環境音 | 設定 |
-|---|---|---|---|---|
-| <img src="docs/images/connect.jpg" width="180" alt="連線（Web Bluetooth）"> | <img src="docs/images/now-playing.jpg" width="180" alt="播放中"> | <img src="docs/images/radio.jpg" width="180" alt="電台收藏"> | <img src="docs/images/ambient.jpg" width="180" alt="環境音"> | <img src="docs/images/settings.jpg" width="180" alt="設定"> |
+<p align="center">
+<img src="docs/images/connect.jpg" width="180" alt="連線（Web Bluetooth）">
+<img src="docs/images/now-playing.jpg" width="180" alt="播放中">
+<img src="docs/images/radio.jpg" width="180" alt="電台收藏">
+<img src="docs/images/ambient.jpg" width="180" alt="環境音">
+<img src="docs/images/settings.jpg" width="180" alt="設定">
+</p>
 
 ## 快速開始
 

@@ -10,9 +10,13 @@ It can sit on a nightstand, a desk or a shelf; "NightStand" is just the name. Th
 
 ## The control page
 
-| Connect (Web Bluetooth) | Now playing | Radio favourites | Ambient sound | Settings |
-|---|---|---|---|---|
-| <img src="docs/images/connect.jpg" width="180" alt="Connect (Web Bluetooth)"> | <img src="docs/images/now-playing.jpg" width="180" alt="Now playing"> | <img src="docs/images/radio.jpg" width="180" alt="Radio favourites"> | <img src="docs/images/ambient.jpg" width="180" alt="Ambient sound"> | <img src="docs/images/settings.jpg" width="180" alt="Settings"> |
+<p align="center">
+<img src="docs/images/connect.jpg" width="180" alt="Connect (Web Bluetooth)">
+<img src="docs/images/now-playing.jpg" width="180" alt="Now playing">
+<img src="docs/images/radio.jpg" width="180" alt="Radio favourites">
+<img src="docs/images/ambient.jpg" width="180" alt="Ambient sound">
+<img src="docs/images/settings.jpg" width="180" alt="Settings">
+</p>
 
 ## Quick start
 
